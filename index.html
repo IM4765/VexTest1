@@ -711,6 +711,19 @@
     height: clamp(92px, min(34cqi, calc(var(--vh) * 14)), 138px);
   }
 
+  .flag-frame.peel-stim {
+    width: min(94%, 440px);
+    min-height: clamp(104px, calc(var(--vh) * 14), 146px);
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .flag-frame.peel-stim > .flag-frame {
+    width: clamp(148px, min(48cqi, calc(var(--vh) * 19)), 210px);
+    height: clamp(96px, min(31cqi, calc(var(--vh) * 13)), 136px);
+    margin: 6px auto;
+  }
+
   .flag-frame.tile {
     width: clamp(72px, 22cqi, 112px);
     height: clamp(44px, 13.8cqi, 70px);
@@ -735,12 +748,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    background: rgba(7, 15, 34, 0.88);
+    gap: clamp(6px, 1.5vw, 10px);
+    background: rgba(7, 15, 34, 0.94);
     backdrop-filter: blur(8px);
-    padding: 6px;
+    padding: clamp(8px, 2vw, 14px) clamp(12px, 3vw, 18px);
     text-align: center;
     transition: opacity 0.25s ease;
+    z-index: 2;
   }
 
   .peel-veil.hidden {
@@ -750,14 +764,15 @@
 
   .peel-btn {
     margin-top: 2px;
-    padding: 5px 12px;
+    padding: clamp(6px, 1.4vw, 9px) clamp(14px, 3.4vw, 20px);
     border-radius: 999px;
-    border: 1px solid #7dd3fc;
-    background: rgba(14, 165, 233, 0.28);
+    border: 1.5px solid #7dd3fc;
+    background: rgba(14, 165, 233, 0.34);
     color: #ffffff;
-    font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
+    font-size: clamp(1.06rem, 3.1cqi, 1.38rem);
     font-weight: 850;
     line-height: 1.15;
+    white-space: nowrap;
     cursor: pointer;
   }
 
@@ -774,7 +789,8 @@
     color: #ffffff;
     text-align: center;
     text-wrap: balance;
-    word-break: break-word;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   .clue-box .clue-region {
@@ -783,12 +799,14 @@
   }
 
   .peel-clue-text {
-    font-size: clamp(1.42rem, 4.2cqi, 1.92rem);
+    font-size: clamp(1.18rem, 3.6cqi, 1.62rem);
     font-weight: 850;
-    line-height: 1.16;
+    line-height: 1.22;
     color: #ffffff;
+    max-width: 100%;
     text-wrap: balance;
-    word-break: break-word;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   /* STRICT 2x2 ANSWER GRID — 2X ANSWER PILL FONTS */
@@ -2657,13 +2675,14 @@
       if (tagRight) tagRight.textContent = `${diffCfg.points} PTS`;
 
       const hintBtn = document.getElementById('hintBtn');
+      const effectiveMaxHints = effMode === 'COMPARE' ? 1 : diffCfg.maxHints;
       if (hintBtn) {
         if (diffCfg.maxHints === 0) {
           hintBtn.disabled = true;
           hintBtn.textContent = '🚫 No Hints';
         } else {
           hintBtn.disabled = false;
-          hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${diffCfg.maxHints}`;
+          hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${effectiveMaxHints}`;
         }
       }
 
@@ -2727,8 +2746,8 @@
         if (stimWrap) {
           stimWrap.innerHTML = `
             <div class="pie-circle pie-md" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(target.colors)};"></div>
-            <div class="flag-frame stim" style="position:relative;">
-              ${renderFlagImageHtml(target, '', 'style="width:100%;height:100%;border:none;border-radius:0;box-shadow:none;"')}
+            <div class="flag-frame peel-stim" style="position:relative;">
+              ${renderFlagImageHtml(target, '', 'style="border:none;border-radius:8px;box-shadow:none;"')}
               <div class="peel-veil" id="peelVeil">
                 <span class="peel-clue-text">${target.clue}</span>
                 <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
@@ -2776,36 +2795,45 @@
     try {
       if (!roundState.active || roundState.answered) return;
       const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
-      if (diffCfg.maxHints <= 0) {
-        showToast2s('Hints disabled in Expert mode');
-        return;
+      if (diffCfg.maxHints <= 0) return;
+
+      const t = roundState.target;
+      const isCompareMode = getEffectiveRoundMode(roundState.mode, roundState.roundIndex) === 'COMPARE';
+      const effectiveMaxHints = isCompareMode ? 1 : diffCfg.maxHints;
+      if (roundState.hintsUsedRound >= effectiveMaxHints) return;
+
+      if (isCompareMode) {
+        const wrongSlots = Array.from(document.querySelectorAll('.compare-slot')).filter(
+          (slot) => slot.getAttribute('data-compare-id') !== t.id && !slot.disabled && slot.style.visibility !== 'hidden'
+        );
+        if (!wrongSlots.length) return;
+        const pick = wrongSlots[Math.floor(Math.random() * wrongSlots.length)];
+        pick.disabled = true;
+        pick.style.visibility = 'hidden';
+        pick.style.pointerEvents = 'none';
+      } else {
+        const wrongPills = Array.from(document.querySelectorAll('.ans-pill')).filter(
+          (pill) => pill.getAttribute('data-ans-id') !== t.id && !pill.disabled && pill.style.visibility !== 'hidden'
+        );
+        if (!wrongPills.length) return;
+        const pick = wrongPills[Math.floor(Math.random() * wrongPills.length)];
+        pick.disabled = true;
+        pick.style.visibility = 'hidden';
+        pick.style.pointerEvents = 'none';
       }
-      if (roundState.hintsUsedRound >= diffCfg.maxHints) {
-        showToast2s('No hints left this round');
-        return;
-      }
+
       roundState.hintsUsedRound += 1;
       roundState.totalHintsUsed += 1;
       roundState.score = Math.max(0, roundState.score - diffCfg.hintCost);
       syncRoundHudStats();
 
       const hintBtn = document.getElementById('hintBtn');
-      if (hintBtn) hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${diffCfg.maxHints}`;
-
-      const t = roundState.target;
-      const isCompareMode = getEffectiveRoundMode(roundState.mode, roundState.roundIndex) === 'COMPARE';
-      const clueMsg = isCompareMode
-        ? (roundState.hintsUsedRound === 1
-          ? `Seat/Ref: ${t.capital}`
-          : roundState.hintsUsedRound === 2
-            ? `Top HEX: ${t.colors[0][0]} (${t.colors[0][1]}%)`
-            : `Clue: ${t.clue}`)
-        : (roundState.hintsUsedRound === 1
-          ? `Region: ${t.region}`
-          : roundState.hintsUsedRound === 2
-            ? `Clue: ${t.clue}`
-            : `Seat/Ref: ${t.capital}`);
-      showToast2s(clueMsg);
+      if (hintBtn) {
+        hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${effectiveMaxHints}`;
+        if (roundState.hintsUsedRound >= effectiveMaxHints) {
+          hintBtn.disabled = true;
+        }
+      }
     } catch (_) {}
   }
 
@@ -3543,4 +3571,3 @@
 </script>
 </body>
 </html>
-```[cite: 7]
