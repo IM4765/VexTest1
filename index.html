@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.37.00</title>
+<title>VexilloPie v1.38.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.37.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
+     VEXILLOPIE v1.38.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -625,7 +625,6 @@
     color: var(--bad-text);
   }
 
-  /* 100% larger pie baseline dynamically clamped against width & remaining stage height */
   .pie-circle {
     position: relative;
     border-radius: 50%;
@@ -1473,7 +1472,7 @@
       <span class="brand-title">VexilloPie</span>
     </div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.37.00</span>
+      <span class="status-badge" id="topBadge">v1.38.00</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -1990,7 +1989,6 @@
     ['YE', 'Yemen', 'Arabian Peninsula', 'Sana’a', 'Red Sea & Gulf of Aden southern Arabia', [['#CE1126', 33.3], ['#FFFFFF', 33.3], ['#000000', 33.4]]],
     ['ZM', 'Zambia', 'Southern Africa', 'Lusaka', 'Zambezi & Victoria Falls southern state', [['#198A00', 72.0], ['#EF7D00', 9.0], ['#000000', 9.0], ['#DE2010', 10.0]]],
     ['ZW', 'Zimbabwe', 'Southern Africa', 'Harare', 'Zambezi-Limpopo Southern African state', [['#006400', 36.0], ['#FCD116', 18.0], ['#D40000', 22.0], ['#000000', 12.0], ['#FFFFFF', 12.0]]],
-    // Non-sovereign UN observer / associated states completing 197 sovereign nations count
     ['PS', 'Palestine', 'Western Asia', 'Jerusalem (Ramallah)', 'Levant & eastern Mediterranean state', [['#000000', 26.6], ['#FFFFFF', 26.6], ['#007A3D', 26.8], ['#CE1126', 20.0]]],
     ['CK', 'Cook Islands', 'Oceania', 'Avarua', 'Polynesian island nation in free association', [['#00247D', 78.4], ['#FFFFFF', 12.6], ['#CC142B', 9.0]]],
     ['NU', 'Niue', 'Oceania', 'Alofi', 'Polynesian coral island in free association', [['#FFCD00', 78.2], ['#00247D', 12.2], ['#CC142B', 8.8], ['#FFFFFF', 0.8]]]
@@ -2250,10 +2248,42 @@
   const STATE_KEY = 'vexillopie_v13500_state';
   const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
   const DIFF_CONFIG = {
-    EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showFlagThumbInPill: true, lookalikes: 1 },
-    MEDIUM: { label: 'Med', points: 115, hintCost: 15, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
-    HARD: { label: 'Hard', points: 135, hintCost: 20, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
-    EXPERT: { label: 'Exp', points: 165, hintCost: 0, maxHints: 0, showFlagThumbInPill: false, lookalikes: 3 }
+    EASY: {
+      label: 'Easy',
+      points: 100,
+      hintCost: 15,
+      maxHints: 3,
+      showFlagThumbInPill: true,
+      simFloor: 0.25,
+      jitter: 0.45
+    },
+    MEDIUM: {
+      label: 'Med',
+      points: 115,
+      hintCost: 15,
+      maxHints: 3,
+      showFlagThumbInPill: false,
+      simFloor: 1.35,
+      jitter: 0.25
+    },
+    HARD: {
+      label: 'Hard',
+      points: 135,
+      hintCost: 20,
+      maxHints: 3,
+      showFlagThumbInPill: false,
+      simFloor: 2.55,
+      jitter: 0.12
+    },
+    EXPERT: {
+      label: 'Exp',
+      points: 165,
+      hintCost: 0,
+      maxHints: 0,
+      showFlagThumbInPill: false,
+      simFloor: 3.75,
+      jitter: 0.04
+    }
   };
 
   let appState = {
@@ -2340,14 +2370,16 @@
   }
 
   function getActivePool(mode, categoryName) {
+    const subsetPool = getSubsetPool(categoryName);
     if (mode === 'WEAK') {
       const weakSet = new Set(appState.weakIds);
-      const weakList = FLAGS.filter((f) => weakSet.has(f.id));
-      if (weakList.length >= 2) return weakList;
+      const subsetWeak = subsetPool.filter((f) => weakSet.has(f.id));
+      if (subsetWeak.length >= 2) return subsetWeak;
+      const anyWeak = FLAGS.filter((f) => weakSet.has(f.id));
+      if (anyWeak.length >= 2 && (!categoryName || categoryName === 'All Flags')) return anyWeak;
       showToast2s('Weak pool low — drawing from selected subset');
     }
-    const base = getSubsetPool(categoryName);
-    return base.length >= 2 ? base : FLAGS.slice();
+    return subsetPool.length >= 2 ? subsetPool : FLAGS.slice();
   }
 
   function pickNextTarget(pool, deckKey, rng) {
@@ -2387,1109 +2419,979 @@
   function colorSimilarityScore(flagA, flagB) {
     if (flagA.id === flagB.id) return -999;
     let score = 0;
-    if (flagA.cat === flagB.cat) score += 2.2;
-    if (flagA.region === flagB.region) score += 1.4;
+    if (flagA.cat === flagB.cat) score += 1.4;
+    if (flagA.region === flagB.region) score += 1.1;
+
+    const sliceDiff = Math.abs(flagA.colors.length - flagB.colors.length);
+    score += Math.max(0, 1.25 - sliceDiff * 0.45);
+
     flagA.colors.forEach(([hA, pA]) => {
       const [r1, g1, b1] = hexToRgb(hA);
       flagB.colors.forEach(([hB, pB]) => {
         const [r2, g2, b2] = hexToRgb(hB);
         const dist = Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2) / 441.67;
         const pctDiff = Math.abs(pA - pB) / 100;
-        score += Math.max(0, (1 - dist) * 2.5 - pctDiff * 1.5);
+        const weight = Math.min(pA, pB) / 25;
+        score += Math.max(0, (1 - dist * 1.15) * (2.5 + Math.min(2.2, weight)) - pctDiff * 1.8);
       });
     });
     return score;
   }
 
-  function buildRoundOptions(target, pool, diffKey, rng) {
+  // Builds options strictly from `pool` (the selected subset), with no obvious odd-one-out
+  // distractor and tighter lookalike similarity as difficulty increases.
+  function buildRoundOptions(target, pool, diffKey, rng, desiredCount, requireUniquePieSig) {
     const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.MEDIUM;
-    const count = 4;
-    const sameSubsetCandidates = pool.filter((f) => f.id !== target.id);
-    const scored = shuffleArray(sameSubsetCandidates, rng)
-      .map((cand) => ({ flag: cand, sim: colorSimilarityScore(target, cand) }))
-      .sort((a, b) => b.sim - a.sim);
+    const count = Math.max(2, desiredCount || 4);
+    const rand = typeof rng === 'function' ? rng : () => Math.random();
+    const subsetOnly = pool.filter((f) => f.id !== target.id);
+    if (!subsetOnly.length) return [target];
+
+    const scored = subsetOnly.map((cand) => ({
+      flag: cand,
+      sim: colorSimilarityScore(target, cand)
+    }));
+
+    // Rank candidates by similarity with difficulty-appropriate variation so options stay plausible
+    const ranked = scored
+      .map((item) => ({
+        flag: item.flag,
+        sim: item.sim,
+        effectiveRank: item.sim + (rand() - 0.5) * cfg.jitter * 2.2
+      }))
+      .sort((a, b) => b.effectiveRank - a.effectiveRank);
 
     const usedIds = new Set([target.id]);
     const usedSigs = new Set([getPieSignature(target)]);
     const distractors = [];
 
-    const desiredLookalikes = Math.min(cfg.lookalikes, count - 1);
-    for (const item of scored) {
-      if (distractors.length >= desiredLookalikes) break;
-      const sig = getPieSignature(item.flag);
-      if (!usedIds.has(item.flag.id) && !usedSigs.has(sig)) {
-        usedIds.add(item.flag.id);
-        usedSigs.add(sig);
-        distractors.push(item.flag);
-      }
+    function tryAdd(entry, enforceThreshold) {
+      if (distractors.length >= count - 1) return;
+      const f = entry.flag;
+      if (usedIds.has(f.id)) return;
+      const sig = getPieSignature(f);
+      if (requireUniquePieSig && usedSigs.has(sig)) return;
+      if (enforceThreshold && entry.sim < cfg.simFloor) return;
+      usedIds.add(f.id);
+      usedSigs.add(sig);
+      distractors.push(f);
     }
 
-    const distinctPool = shuffleArray(scored.slice().reverse(), rng);
-    for (const item of distinctPool) {
-      if (distractors.length >= count - 1) break;
-      const sig = getPieSignature(item.flag);
-      if (!usedIds.has(item.flag.id) && !usedSigs.has(sig)) {
-        usedIds.add(item.flag.id);
-        usedSigs.add(sig);
-        distractors.push(item.flag);
+    // Pass 1: prefer candidates meeting the difficulty's similarity floor
+    ranked.forEach((entry) => tryAdd(entry, true));
+    // Pass 2: fill remaining slots from closest subset matches without unique-pie constraint
+    if (distractors.length < count - 1) {
+      const prevUnique = requireUniquePieSig;
+      for (const entry of ranked) {
+        if (distractors.length >= count - 1) break;
+        if (!usedIds.has(entry.flag.id)) {
+          usedIds.add(entry.flag.id);
+          distractors.push(entry.flag);
+        }
       }
+      void prevUnique;
     }
 
-    for (const item of scored) {
-      if (distractors.length >= count - 1) break;
-      if (!usedIds.has(item.flag.id)) {
-        usedIds.add(item.flag.id);
-        distractors.push(item.flag);
+    const combined = shuffleArray([target].concat(distractors.slice(0, count - 1)), rand);
+    if (combined.length >= 2 && appState.lastSlot >= 0 && appState.lastSlot < combined.length) {
+      const targetIdx = combined.findIndex((f) => f.id === target.id);
+      if (targetIdx === appState.lastSlot) {
+        const swapIdx = (targetIdx + 1) % combined.length;
+        const tmp = combined[targetIdx];
+        combined[targetIdx] = combined[swapIdx];
+        combined[swapIdx] = tmp;
       }
-    }
-
-    const combined = shuffleArray([target, ...distractors], rng);
-    const targetIdx = combined.findIndex((f) => f.id === target.id);
-    if (combined.length > 1 && targetIdx === appState.lastSlot) {
-      const swapIdx = (targetIdx + 1) % combined.length;
-      const tmp = combined[targetIdx];
-      combined[targetIdx] = combined[swapIdx];
-      combined[swapIdx] = tmp;
     }
     appState.lastSlot = combined.findIndex((f) => f.id === target.id);
     return combined;
   }
 
   /* ==========================================================================
-     7. NAVIGATION STACK, POPSTATE & ANDROID BACK HANDLER
-     ========================================================================== */
-  const navHistoryStack = ['lobbyView'];
-  let activeViewId = 'lobbyView';
-
-  function isDrawerOpen() {
-    return Boolean(document.getElementById('drawerPanel')?.classList.contains('open'));
-  }
-
-  function isModalOpen() {
-    return Boolean(document.getElementById('detailModal')?.classList.contains('open'));
-  }
-
-  function isSplashOpen() {
-    return Boolean(document.getElementById('splashScreen')?.classList.contains('open'));
-  }
-
-  function setDrawerOpen(open) {
-    try {
-      const panel = document.getElementById('drawerPanel');
-      const backdrop = document.getElementById('drawerBackdrop');
-      if (panel) panel.classList.toggle('open', Boolean(open));
-      if (backdrop) backdrop.classList.toggle('open', Boolean(open));
-    } catch (_) {}
-  }
-
-  function clearAdvanceTimer() {
-    if (roundState.advanceTimer) {
-      clearTimeout(roundState.advanceTimer);
-      roundState.advanceTimer = null;
-    }
-    const fill = document.getElementById('advanceFill');
-    const nextNow = document.getElementById('nextNowBtn');
-    if (fill) {
-      fill.style.transition = 'none';
-      fill.style.width = '0%';
-    }
-    if (nextNow) nextNow.style.display = 'none';
-  }
-
-  function switchView(viewId, pushStateEntry) {
-    try {
-      clearAdvanceTimer();
-      setDrawerOpen(false);
-      document.querySelectorAll('.view-pane').forEach((pane) => {
-        pane.classList.toggle('active', pane.id === viewId);
-      });
-      activeViewId = viewId;
-      if (pushStateEntry !== false) {
-        const existingIdx = navHistoryStack.indexOf(viewId);
-        if (existingIdx !== -1) {
-          navHistoryStack.splice(existingIdx, 1);
-        }
-        if (navHistoryStack[navHistoryStack.length - 1] !== viewId) {
-          navHistoryStack.push(viewId);
-        }
-        try {
-          if (window.history && typeof window.history.pushState === 'function') {
-            window.history.pushState({ vpView: viewId, ts: Date.now() }, '', '');
-          }
-        } catch (_) {}
-      }
-      if (viewId === 'atlasView') renderAtlas(true);
-      if (viewId === 'scorecardView') renderScorecard();
-      if (viewId === 'lobbyView') syncLobbyUi();
-    } catch (_) {}
-  }
-
-  function handleAndroidOrBrowserBack() {
-    try {
-      if (isModalOpen()) {
-        closeDetailModal();
-        return true;
-      }
-      if (isDrawerOpen()) {
-        setDrawerOpen(false);
-        return true;
-      }
-      if (isSplashOpen()) {
-        dismissSplashScreen();
-        return true;
-      }
-      if (activeViewId !== 'lobbyView') {
-        roundState.active = false;
-        clearAdvanceTimer();
-        if (navHistoryStack.length > 1) navHistoryStack.pop();
-        const prev = navHistoryStack[navHistoryStack.length - 1] || 'lobbyView';
-        switchView(prev === activeViewId ? 'lobbyView' : prev, false);
-        return true;
-      }
-      showToast2s('Already on Lobby');
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  window.addEventListener('popstate', () => {
-    handleAndroidOrBrowserBack();
-  });
-  window.onAndroidBackPressed = handleAndroidOrBrowserBack;
-  window.VexilloPieBackHandler = { handleBack: handleAndroidOrBrowserBack };
-
-  /* ==========================================================================
-     8. FULLSCREEN MODE WITH PERSISTENCE & WEBVIEW FALLBACK
-     ========================================================================== */
-  function applyFullscreenState(enable) {
-    try {
-      appState.fullscreenOn = Boolean(enable);
-      saveAppState();
-      const docEl = document.documentElement;
-      if (appState.fullscreenOn) {
-        document.body.classList.add('webview-fullscreen-fallback');
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
-        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
-          const p = req.call(docEl);
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      } else {
-        document.body.classList.remove('webview-fullscreen-fallback');
-        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-        if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
-          const p = exit.call(document);
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      }
-      const lbl = document.getElementById('menuFsState');
-      if (lbl) lbl.textContent = appState.fullscreenOn ? 'On' : 'Off';
-    } catch (_) {}
-  }
-
-  /* ==========================================================================
-     9. GAMEPLAY ENGINE — PIE2FLAG PRIMARY + FLAG2PIE, COMPARE, PEEL, DAILY, WEAK
+     7. QUIZ SESSION ENGINE (PIE2FLAG, FLAG2PIE, COMPARE, PEEL, DAILY, WEAK)
      ========================================================================== */
   const TOTAL_ROUNDS = 10;
-  let roundState = {
-    active: false,
-    mode: 'PIE2FLAG',
-    category: 'All Flags',
-    difficulty: 'MEDIUM',
-    roundIndex: 0,
-    score: 0,
-    streak: 0,
-    correctCount: 0,
-    hintsUsedRound: 0,
-    totalHintsUsed: 0,
-    peelRevealed: false,
-    answered: false,
-    target: null,
-    comparePair: null,
-    options: [],
-    records: [],
-    advanceTimer: null,
-    rng: null
-  };
+  let session = null;
+  let advanceTimerId = null;
 
-  function startQuizSession(overrideMode) {
-    try {
-      clearAdvanceTimer();
-      const chosenMode = MODES.includes(overrideMode) ? overrideMode : appState.mode;
-      appState.mode = chosenMode;
-      saveAppState();
-
-      const todayStr = formatDDMMYYYY(new Date());
-      const rng = chosenMode === 'DAILY'
-        ? createSeededRng('VEXILLOPIE_DAILY_' + todayStr + '_' + appState.category)
-        : () => Math.random();
-
-      roundState = {
-        active: true,
-        mode: chosenMode,
-        category: appState.category,
-        difficulty: appState.difficulty,
-        roundIndex: 0,
-        score: 0,
-        streak: 0,
-        correctCount: 0,
-        hintsUsedRound: 0,
-        totalHintsUsed: 0,
-        peelRevealed: false,
-        answered: false,
-        target: null,
-        comparePair: null,
-        options: [],
-        records: [],
-        advanceTimer: null,
-        rng
-      };
-
-      switchView('gameView');
-      setupRound(0);
-    } catch (err) {
-      console.error('startQuizSession error:', err);
-      showToast2s('Could not start session');
+  function clearAdvanceTimer() {
+    if (advanceTimerId) {
+      clearTimeout(advanceTimerId);
+      advanceTimerId = null;
     }
-  }
-
-  function getEffectiveRoundMode(sessionMode, idx) {
-    if (sessionMode === 'DAILY' || sessionMode === 'WEAK') {
-      const cycle = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'];
-      return cycle[idx % cycle.length];
-    }
-    return sessionMode;
-  }
-
-  function formatClueMarkup(flag) {
-    if (!flag) return '';
-    return `${flag.clue} • <span class="clue-region">Region: ${flag.region}</span>`;
-  }
-
-  function setupRound(idx) {
-    try {
-      clearAdvanceTimer();
-      roundState.roundIndex = idx;
-      roundState.hintsUsedRound = 0;
-      roundState.peelRevealed = false;
-      roundState.answered = false;
-
-      const effMode = getEffectiveRoundMode(roundState.mode, idx);
-      const pool = getActivePool(roundState.mode, roundState.category);
-      const deckKey = roundState.mode + '::' + roundState.category;
-      const target = pickNextTarget(pool, deckKey, roundState.rng);
-      roundState.target = target;
-
-      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
-      syncRoundHudStats();
-
-      const tagLeft = document.getElementById('qTagLeft');
-      const tagRight = document.getElementById('qTagRight');
-      if (tagLeft) tagLeft.textContent = `${effMode} • ${roundState.category.toUpperCase()}`;
-      if (tagRight) tagRight.textContent = `${diffCfg.points} PTS`;
-
-      const hintBtn = document.getElementById('hintBtn');
-      const effectiveMaxHints = effMode === 'COMPARE' ? 1 : diffCfg.maxHints;
-      if (hintBtn) {
-        if (diffCfg.maxHints === 0) {
-          hintBtn.disabled = true;
-          hintBtn.textContent = '🚫 No Hints';
-        } else {
-          hintBtn.disabled = false;
-          hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${effectiveMaxHints}`;
-        }
-      }
-
-      const stimWrap = document.getElementById('stimulusWrap');
-      const ansGrid = document.getElementById('answersGrid');
-      const statusText = document.getElementById('advanceStatusText');
-      if (statusText) statusText.textContent = 'Select an answer';
-
-      if (effMode === 'COMPARE') {
-        const distractors = buildRoundOptions(target, pool, roundState.difficulty, roundState.rng);
-        let foil = distractors.find((d) => d.id !== target.id);
-        if (!foil) {
-          const catalogCandidates = shuffleArray(FLAGS.filter((f) => f.id !== target.id), roundState.rng);
-          foil = catalogCandidates[0] || target;
-        }
-        const pair = shuffleArray([target, foil], roundState.rng);
-        roundState.comparePair = pair;
-        roundState.options = [];
-
-        if (stimWrap) {
-          stimWrap.innerHTML = `
-            <div class="clue-box">${formatClueMarkup(target)}</div>
-            <div class="compare-pair">
-              ${pair.map((item, sIdx) => `
-                <button type="button" class="compare-slot" data-compare-id="${item.id}" data-compare-slot="${sIdx === 0 ? 'A' : 'B'}">
-                  <span class="compare-slot-badge">${sIdx === 0 ? 'A' : 'B'}</span>
-                  <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(item.colors)};"></div>
-                  <strong class="compare-caption" data-compare-caption></strong>
-                  ${renderHexPillsHtml(item, -1)}
-                </button>
-              `).join('')}
-            </div>
-          `;
-          stimWrap.querySelectorAll('.compare-slot').forEach((btn) => {
-            btn.addEventListener('click', () => handleAnswerSubmit(btn.getAttribute('data-compare-id'), btn));
-          });
-        }
-        if (ansGrid) ansGrid.innerHTML = '';
-        showToast2s('Select the matching HEX pie');
-        return;
-      }
-
-      roundState.comparePair = null;
-      const options = buildRoundOptions(target, pool, roundState.difficulty, roundState.rng);
-      roundState.options = options;
-
-      if (effMode === 'PIE2FLAG') {
-        if (stimWrap) {
-          stimWrap.innerHTML = `
-            <div class="pie-circle pie-lg" id="mainPieCircle" style="background:${buildConicGradient(target.colors)};"></div>
-            ${renderHexPillsHtml(target, -1)}
-          `;
-        }
-        showToast2s('Match the HEX pie to the flag');
-      } else if (effMode === 'FLAG2PIE') {
-        if (stimWrap) {
-          stimWrap.innerHTML = renderFlagImageHtml(target, 'stim', '');
-        }
-        showToast2s('Select the matching HEX pie');
-      } else {
-        if (stimWrap) {
-          stimWrap.innerHTML = `
-            <div class="pie-circle pie-md" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(target.colors)};"></div>
-            <div class="flag-frame peel-stim" style="position:relative;">
-              ${renderFlagImageHtml(target, '', 'style="border:none;border-radius:8px;box-shadow:none;"')}
-              <div class="peel-veil" id="peelVeil">
-                <span class="peel-clue-text">${target.clue}</span>
-                <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
-              </div>
-            </div>
-          `;
-          document.getElementById('peelRevealBtn')?.addEventListener('click', () => {
-            if (roundState.answered || roundState.peelRevealed) return;
-            roundState.peelRevealed = true;
-            roundState.score = Math.max(0, roundState.score - 15);
-            syncRoundHudStats();
-            document.getElementById('peelVeil')?.classList.add('hidden');
-            showToast2s('Flag peeled (-15 pts)');
-          });
-        }
-        showToast2s('Peel the veil or answer directly');
-      }
-
-      if (ansGrid) {
-        const slotLetters = ['A', 'B', 'C', 'D'];
-        const showThumbInEasy = Boolean(diffCfg.showFlagThumbInPill) && (effMode === 'PIE2FLAG' || effMode === 'PEEL');
-        ansGrid.innerHTML = options.map((opt, oIdx) => {
-          const pillCls = showThumbInEasy ? 'ans-pill' : 'ans-pill name-only';
-          const thumbHtml = showThumbInEasy ? renderFlagImageHtml(opt, 'tile', '') : '';
-          return `
-            <button type="button" class="${pillCls}" data-ans-id="${opt.id}">
-              <span class="ans-slot-tag">${slotLetters[oIdx] || ''}</span>
-              ${thumbHtml}
-              <span class="ans-label">${opt.name}</span>
-            </button>
-          `;
-        }).join('');
-
-        ansGrid.querySelectorAll('.ans-pill').forEach((btn) => {
-          btn.addEventListener('click', () => handleAnswerSubmit(btn.getAttribute('data-ans-id'), btn));
-        });
-      }
-    } catch (err) {
-      console.error('setupRound error:', err);
-      showToast2s('Round rendering fallback');
-    }
-  }
-
-  function handleHintClick() {
-    try {
-      if (!roundState.active || roundState.answered) return;
-      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
-      if (diffCfg.maxHints <= 0) return;
-
-      const t = roundState.target;
-      const isCompareMode = getEffectiveRoundMode(roundState.mode, roundState.roundIndex) === 'COMPARE';
-      const effectiveMaxHints = isCompareMode ? 1 : diffCfg.maxHints;
-      if (roundState.hintsUsedRound >= effectiveMaxHints) return;
-
-      if (isCompareMode) {
-        const wrongSlots = Array.from(document.querySelectorAll('.compare-slot')).filter(
-          (slot) => slot.getAttribute('data-compare-id') !== t.id && !slot.disabled && slot.style.visibility !== 'hidden'
-        );
-        if (!wrongSlots.length) return;
-        const pick = wrongSlots[Math.floor(Math.random() * wrongSlots.length)];
-        pick.disabled = true;
-        pick.style.visibility = 'hidden';
-        pick.style.pointerEvents = 'none';
-      } else {
-        const wrongPills = Array.from(document.querySelectorAll('.ans-pill')).filter(
-          (pill) => pill.getAttribute('data-ans-id') !== t.id && !pill.disabled && pill.style.visibility !== 'hidden'
-        );
-        if (!wrongPills.length) return;
-        const pick = wrongPills[Math.floor(Math.random() * wrongPills.length)];
-        pick.disabled = true;
-        pick.style.visibility = 'hidden';
-        pick.style.pointerEvents = 'none';
-      }
-
-      roundState.hintsUsedRound += 1;
-      roundState.totalHintsUsed += 1;
-      roundState.score = Math.max(0, roundState.score - diffCfg.hintCost);
-      syncRoundHudStats();
-
-      const hintBtn = document.getElementById('hintBtn');
-      if (hintBtn) {
-        hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${effectiveMaxHints}`;
-        if (roundState.hintsUsedRound >= effectiveMaxHints) {
-          hintBtn.disabled = true;
-        }
-      }
-    } catch (_) {}
-  }
-
-  function handleAnswerSubmit(pickedId, clickedEl) {
-    try {
-      if (!roundState.active || roundState.answered) return;
-      roundState.answered = true;
-
-      const target = roundState.target;
-      const pickedFlag = FLAG_BY_ID.get(pickedId) || null;
-      const isCorrect = pickedId === target.id;
-      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
-
-      if (isCorrect) {
-        roundState.streak += 1;
-        roundState.correctCount += 1;
-        const streakBonus = Math.min(40, roundState.streak * 4);
-        roundState.score += diffCfg.points + streakBonus;
-        if (roundState.score > appState.bestScore) appState.bestScore = roundState.score;
-        if (roundState.streak > appState.streak) appState.streak = roundState.streak;
-        appState.weakIds = appState.weakIds.filter((id) => id !== target.id);
-        playTone(660, 0.14, 'triangle');
-        triggerHaptic(18);
-        showToast2s(`Correct! ${target.name}`);
-      } else {
-        roundState.streak = 0;
-        if (!appState.weakIds.includes(target.id)) {
-          appState.weakIds.unshift(target.id);
-        }
-        playTone(210, 0.2, 'sawtooth');
-        triggerHaptic([30, 35, 30]);
-        showToast2s(`Answer: ${target.name}`);
-      }
-
-      if (roundState.comparePair) {
-        const revealedNames = [];
-        document.querySelectorAll('.compare-slot').forEach((slot) => {
-          slot.disabled = true;
-          const cId = slot.getAttribute('data-compare-id');
-          const slotFlag = FLAG_BY_ID.get(cId);
-          const capEl = slot.querySelector('[data-compare-caption]');
-          const isMatch = cId === target.id;
-          if (isMatch) {
-            slot.classList.add(isCorrect && slot === clickedEl ? 'correct-pick' : 'reveal-correct');
-          } else if (slot === clickedEl && !isCorrect) {
-            slot.classList.add('wrong-pick');
-          }
-          if (slotFlag) {
-            revealedNames.push(slotFlag.name);
-            if (capEl) {
-              capEl.classList.add('revealed');
-              capEl.textContent = `${isMatch ? '✓' : '✕'} ${slotFlag.name}`;
-            }
-          }
-        });
-        if (revealedNames.length === 2) {
-          showToast2s(`${revealedNames[0]} vs ${revealedNames[1]}`);
-        }
-      } else {
-        document.querySelectorAll('.ans-pill').forEach((pill) => {
-          pill.disabled = true;
-          const aId = pill.getAttribute('data-ans-id');
-          if (aId === target.id) {
-            pill.classList.add(isCorrect && pill === clickedEl ? 'ans-correct' : 'ans-reveal');
-          } else if (pill === clickedEl && !isCorrect) {
-            pill.classList.add('ans-wrong');
-          }
-        });
-        if (roundState.peelRevealed) {
-          document.getElementById('peelVeil')?.classList.add('hidden');
-        }
-      }
-
-      roundState.records.push({
-        round: roundState.roundIndex + 1,
-        targetId: target.id,
-        targetName: target.name,
-        pickedName: pickedFlag ? pickedFlag.name : '—',
-        isCorrect
-      });
-
-      syncRoundHudStats();
-
-      saveAppState();
-      scheduleAutoAdvance();
-    } catch (err) {
-      console.error('handleAnswerSubmit error:', err);
-    }
-  }
-
-  function syncRoundHudStats() {
-    const hudStats = document.getElementById('hudStats');
-    if (hudStats) {
-      hudStats.textContent = `${roundState.roundIndex + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
-    }
-  }
-
-  function scheduleAutoAdvance() {
-    clearAdvanceTimer();
-    const delayMs = 1300;
-    const statusText = document.getElementById('advanceStatusText');
     const fill = document.getElementById('advanceFill');
-    const nextNow = document.getElementById('nextNowBtn');
-
-    if (statusText) {
-      statusText.textContent = roundState.roundIndex + 1 >= TOTAL_ROUNDS
-        ? 'Finishing scorecard…'
-        : 'Advancing to next round…';
-    }
-    if (nextNow) {
-      nextNow.style.display = 'inline-flex';
-      nextNow.onclick = () => advanceRoundNow();
-    }
     if (fill) {
       fill.style.transition = 'none';
       fill.style.width = '0%';
-      requestAnimationFrame(() => {
-        fill.style.transition = `width ${delayMs}ms linear`;
-        fill.style.width = '100%';
-      });
     }
-
-    roundState.advanceTimer = setTimeout(() => {
-      advanceRoundNow();
-    }, delayMs);
+    const nextBtn = document.getElementById('nextNowBtn');
+    if (nextBtn) nextBtn.style.display = 'none';
   }
 
-  function advanceRoundNow() {
+  function startSession() {
     clearAdvanceTimer();
-    if (!roundState.active) return;
-    if (roundState.roundIndex + 1 < TOTAL_ROUNDS) {
-      setupRound(roundState.roundIndex + 1);
-    } else {
-      finishSessionToScorecard();
-    }
+    const diffKey = appState.difficulty;
+    const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.MEDIUM;
+    const isDaily = appState.mode === 'DAILY';
+    const dailyDateStr = formatDDMMYYYY(new Date());
+    const rng = isDaily ? createSeededRng(`VEXILLOPIE_DAILY_${dailyDateStr}_${appState.category}_${diffKey}`) : null;
+    const pool = getActivePool(appState.mode, appState.category);
+
+    session = {
+      mode: appState.mode,
+      difficulty: diffKey,
+      category: appState.category,
+      isDaily,
+      dailyDate: dailyDateStr,
+      pool,
+      rng,
+      roundIndex: 0,
+      totalRounds: TOTAL_ROUNDS,
+      score: 0,
+      streak: appState.streak,
+      correctCount: 0,
+      hintsUsed: 0,
+      maxHints: cfg.maxHints,
+      currentRound: null,
+      records: []
+    };
+
+    switchView('gameView');
+    loadNextRound();
   }
 
-  function finishSessionToScorecard() {
-    roundState.active = false;
+  function loadNextRound() {
+    clearAdvanceTimer();
+    if (!session) return;
+    if (session.roundIndex >= session.totalRounds) {
+      finishSession();
+      return;
+    }
+
+    const deckKey = `${session.category}::${session.mode}::${session.difficulty}`;
+    const target = pickNextTarget(session.pool, deckKey, session.rng);
+    const effectiveMode = session.mode === 'DAILY'
+      ? MODES[session.roundIndex % 4]
+      : (session.mode === 'WEAK' ? 'PIE2FLAG' : session.mode);
+
+    const isCompare = effectiveMode === 'COMPARE';
+    const optionCount = isCompare ? 2 : 4;
+    const requireUniquePie = effectiveMode === 'FLAG2PIE';
+    const options = buildRoundOptions(target, session.pool, session.difficulty, session.rng, optionCount, requireUniquePie);
+
+    session.currentRound = {
+      roundNumber: session.roundIndex + 1,
+      effectiveMode,
+      target,
+      options,
+      answered: false,
+      peelStep: 0,
+      eliminatedIds: new Set(),
+      activeSliceIdx: -1
+    };
+
+    renderRound();
+  }
+
+  function renderRound() {
+    if (!session || !session.currentRound) return;
+    const r = session.currentRound;
+    const cfg = DIFF_CONFIG[session.difficulty] || DIFF_CONFIG.MEDIUM;
+    const t = r.target;
+
+    const hudStats = document.getElementById('hudStats');
+    if (hudStats) {
+      hudStats.textContent = `${r.roundNumber}/${session.totalRounds} • ${session.score} pts • 🔥 ${session.streak}`;
+    }
+
+    const hintBtn = document.getElementById('hintBtn');
+    if (hintBtn) {
+      if (session.maxHints <= 0) {
+        hintBtn.disabled = true;
+        hintBtn.textContent = '💡 Off';
+      } else {
+        const rem = Math.max(0, session.maxHints - session.hintsUsed);
+        hintBtn.disabled = rem <= 0 || r.answered;
+        hintBtn.textContent = `💡 ${rem}/${session.maxHints} (-${cfg.hintCost})`;
+      }
+    }
+
+    const modeLabels = {
+      PIE2FLAG: 'PIE → FLAG',
+      FLAG2PIE: 'FLAG → PIE',
+      COMPARE: 'COMPARE 2 PIES',
+      PEEL: 'PEEL-BACK'
+    };
+    const tagLeft = document.getElementById('qTagLeft');
+    const tagRight = document.getElementById('qTagRight');
+    if (tagLeft) tagLeft.textContent = `${modeLabels[r.effectiveMode] || r.effectiveMode} • ${session.category.toUpperCase()}`;
+    if (tagRight) tagRight.textContent = `${cfg.label.toUpperCase()} • ${cfg.points} PTS`;
+
+    const statusText = document.getElementById('advanceStatusText');
+    if (statusText) statusText.textContent = 'Select an answer';
+
+    const stimWrap = document.getElementById('stimulusWrap');
+    const ansGrid = document.getElementById('answersGrid');
+    if (!stimWrap || !ansGrid) return;
+
+    if (r.effectiveMode === 'PIE2FLAG') {
+      stimWrap.innerHTML = `
+        <div class="pie-circle pie-lg" style="background:${buildConicGradient(t.colors)};" aria-label="Target HEX Pie"></div>
+        ${renderHexPillsHtml(t, r.activeSliceIdx)}
+      `;
+      ansGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+      ansGrid.innerHTML = r.options.map((opt, i) => {
+        const slotChar = ['A', 'B', 'C', 'D'][i] || String(i + 1);
+        const isElim = r.eliminatedIds.has(opt.id);
+        const thumbHtml = cfg.showFlagThumbInPill ? renderFlagImageHtml(opt, 'tile', '') : '';
+        return `
+          <button type="button" class="ans-pill ${cfg.showFlagThumbInPill ? '' : 'name-only'}" data-opt-id="${opt.id}" ${isElim ? 'disabled style="opacity:0.25;"' : ''}>
+            <span class="ans-slot-tag">${slotChar}</span>
+            ${thumbHtml}
+            <span class="ans-label">${opt.name}</span>
+          </button>
+        `;
+      }).join('');
+    } else if (r.effectiveMode === 'FLAG2PIE') {
+      stimWrap.innerHTML = `
+        ${renderFlagImageHtml(t, 'stim', '')}
+        <div style="font-size:clamp(1.18rem, 3.5cqi, 1.56rem);font-weight:850;color:#e2e8f0;">${t.name}</div>
+      `;
+      ansGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+      ansGrid.innerHTML = r.options.map((opt, i) => {
+        const slotChar = ['A', 'B', 'C', 'D'][i] || String(i + 1);
+        const isElim = r.eliminatedIds.has(opt.id);
+        return `
+          <button type="button" class="ans-pill" data-opt-id="${opt.id}" ${isElim ? 'disabled style="opacity:0.25;"' : ''}>
+            <span class="ans-slot-tag">${slotChar}</span>
+            <div class="pie-circle pie-sm" style="background:${buildConicGradient(opt.colors)};"></div>
+          </button>
+        `;
+      }).join('');
+    } else if (r.effectiveMode === 'COMPARE') {
+      const pair = r.options.slice(0, 2);
+      stimWrap.innerHTML = `
+        <div class="clue-box">Which pie matches: <span class="clue-region">${t.clue}</span>?</div>
+        <div class="compare-pair">
+          ${pair.map((opt, idx) => {
+            const slotChar = idx === 0 ? '1' : '2';
+            return `
+              <button type="button" class="compare-slot" data-opt-id="${opt.id}">
+                <span class="compare-slot-badge">${slotChar}</span>
+                <div class="pie-circle pie-md" style="background:${buildConicGradient(opt.colors)};"></div>
+                <div class="compare-caption" id="cmpCap_${opt.id}">${opt.name}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      ansGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+      ansGrid.innerHTML = pair.map((opt, idx) => {
+        const slotChar = idx === 0 ? '1' : '2';
+        return `
+          <button type="button" class="ans-pill name-only" data-opt-id="${opt.id}">
+            <span class="ans-slot-tag">${slotChar}</span>
+            <span class="ans-label">Pie ${slotChar}</span>
+          </button>
+        `;
+      }).join('');
+    } else if (r.effectiveMode === 'PEEL') {
+      const veilHidden = r.peelStep >= 1 ? 'hidden' : '';
+      const clueRevealed = r.peelStep >= 2;
+      stimWrap.innerHTML = `
+        <div class="flag-frame peel-stim">
+          ${renderFlagImageHtml(t, 'stim', '')}
+          <div class="peel-veil ${veilHidden}" id="peelVeil">
+            <div class="peel-clue-text">Clue: ${t.clue} • ${t.region}</div>
+            <button type="button" class="peel-btn" id="peelStepBtn">Peel Layer (${r.peelStep + 1}/2)</button>
+          </div>
+        </div>
+        ${clueRevealed ? `<div class="clue-box"><span class="clue-region">${t.region}</span> • ${t.clue}</div>` : ''}
+      `;
+      ansGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+      ansGrid.innerHTML = r.options.map((opt, i) => {
+        const slotChar = ['A', 'B', 'C', 'D'][i] || String(i + 1);
+        const isElim = r.eliminatedIds.has(opt.id);
+        return `
+          <button type="button" class="ans-pill name-only" data-opt-id="${opt.id}" ${isElim ? 'disabled style="opacity:0.25;"' : ''}>
+            <span class="ans-slot-tag">${slotChar}</span>
+            <span class="ans-label">${opt.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const peelBtn = document.getElementById('peelStepBtn');
+      if (peelBtn) {
+        peelBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (r.answered) return;
+          r.peelStep = Math.min(2, r.peelStep + 1);
+          renderRound();
+        });
+      }
+    }
+
+    stimWrap.querySelectorAll('.hex-pill').forEach((pillEl) => {
+      pillEl.addEventListener('click', () => {
+        const idx = Number(pillEl.getAttribute('data-slice-idx'));
+        r.activeSliceIdx = r.activeSliceIdx === idx ? -1 : idx;
+        renderRound();
+      });
+    });
+
+    const bindAnswerClick = (el) => {
+      el.addEventListener('click', () => {
+        if (r.answered) return;
+        const pickedId = el.getAttribute('data-opt-id');
+        if (pickedId) handleAnswerSelection(pickedId);
+      });
+    };
+
+    ansGrid.querySelectorAll('.ans-pill').forEach(bindAnswerClick);
+    stimWrap.querySelectorAll('.compare-slot').forEach(bindAnswerClick);
+  }
+
+  function handleAnswerSelection(pickedId) {
+    if (!session || !session.currentRound || session.currentRound.answered) return;
+    const r = session.currentRound;
+    r.answered = true;
+
+    const cfg = DIFF_CONFIG[session.difficulty] || DIFF_CONFIG.MEDIUM;
+    const isCorrect = pickedId === r.target.id;
+    const hintPenalty = session.hintsUsed * cfg.hintCost;
+    const peelBonus = r.effectiveMode === 'PEEL' && r.peelStep === 0 ? 25 : 0;
+    const delta = isCorrect ? Math.max(25, cfg.points + peelBonus - hintPenalty) : 0;
+
+    if (isCorrect) {
+      session.score += delta;
+      session.streak += 1;
+      session.correctCount += 1;
+      appState.streak = session.streak;
+      if (session.score > appState.bestScore) appState.bestScore = session.score;
+      appState.weakIds = appState.weakIds.filter((id) => id !== r.target.id);
+      playTone(660, 0.14, 'triangle');
+      triggerHaptic(18);
+    } else {
+      session.streak = 0;
+      appState.streak = 0;
+      if (!appState.weakIds.includes(r.target.id)) {
+        appState.weakIds.unshift(r.target.id);
+      }
+      playTone(220, 0.22, 'sawtooth');
+      triggerHaptic([35, 30, 35]);
+    }
+
+    session.records.push({
+      round: r.roundNumber,
+      mode: r.effectiveMode,
+      targetId: r.target.id,
+      targetName: r.target.name,
+      pickedId,
+      pickedName: (FLAG_BY_ID.get(pickedId) || {}).name || pickedId,
+      correct: isCorrect,
+      delta
+    });
+
+    saveAppState();
+    updateLobbyStats();
+
+    document.querySelectorAll('#answersGrid .ans-pill').forEach((btn) => {
+      btn.disabled = true;
+      const oid = btn.getAttribute('data-opt-id');
+      btn.classList.remove('ans-correct', 'ans-wrong', 'ans-reveal');
+      if (oid === pickedId) {
+        btn.classList.add(isCorrect ? 'ans-correct' : 'ans-wrong');
+      } else if (!isCorrect && oid === r.target.id) {
+        btn.classList.add('ans-reveal');
+      }
+    });
+
+    document.querySelectorAll('#stimulusWrap .compare-slot').forEach((slot) => {
+      const oid = slot.getAttribute('data-opt-id');
+      slot.classList.remove('correct-pick', 'wrong-pick', 'reveal-correct');
+      if (oid === pickedId) {
+        slot.classList.add(isCorrect ? 'correct-pick' : 'wrong-pick');
+      } else if (!isCorrect && oid === r.target.id) {
+        slot.classList.add('reveal-correct');
+      }
+      const cap = slot.querySelector('.compare-caption');
+      if (cap) cap.classList.add('revealed');
+    });
+
+    const veil = document.getElementById('peelVeil');
+    if (veil) veil.classList.add('hidden');
+
+    const hudStats = document.getElementById('hudStats');
+    if (hudStats) {
+      hudStats.textContent = `${r.roundNumber}/${session.totalRounds} • ${session.score} pts • 🔥 ${session.streak}`;
+    }
+
+    const statusText = document.getElementById('advanceStatusText');
+    if (statusText) {
+      statusText.textContent = isCorrect
+        ? `✓ ${r.target.name} (+${delta})`
+        : `✕ ${r.target.name}`;
+    }
+
+    const fill = document.getElementById('advanceFill');
+    const nextBtn = document.getElementById('nextNowBtn');
+    if (nextBtn) nextBtn.style.display = 'inline-flex';
+    if (fill) {
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      void fill.offsetWidth;
+      fill.style.transition = 'width 1500ms linear';
+      fill.style.width = '100%';
+    }
+
+    advanceTimerId = setTimeout(() => {
+      session.roundIndex += 1;
+      loadNextRound();
+    }, 1500);
+  }
+
+  function useHint() {
+    if (!session || !session.currentRound || session.currentRound.answered) return;
+    const r = session.currentRound;
+    if (session.maxHints <= 0 || session.hintsUsed >= session.maxHints) {
+      showToast2s('No hints remaining');
+      return;
+    }
+
+    const wrongOptions = r.options.filter((o) => o.id !== r.target.id && !r.eliminatedIds.has(o.id));
+    if (!wrongOptions.length) {
+      showToast2s('No more wrong options to trim');
+      return;
+    }
+
+    const toEliminate = wrongOptions[0];
+    r.eliminatedIds.add(toEliminate.id);
+    session.hintsUsed += 1;
+    playTone(520, 0.1, 'sine');
+    renderRound();
+  }
+
+  function finishSession() {
+    if (!session) return;
     appState.lastSession = {
       date: formatDDMMYYYY(new Date()),
-      mode: roundState.mode,
-      category: roundState.category,
-      difficulty: roundState.difficulty,
-      score: roundState.score,
-      correctCount: roundState.correctCount,
-      totalRounds: TOTAL_ROUNDS,
-      hintsUsed: roundState.totalHintsUsed,
-      records: roundState.records.slice()
+      mode: session.mode,
+      category: session.category,
+      difficulty: session.difficulty,
+      score: session.score,
+      correctCount: session.correctCount,
+      totalRounds: session.totalRounds,
+      records: session.records
     };
     saveAppState();
+    updateLobbyStats();
+    renderScorecard();
     switchView('scorecardView');
   }
 
   /* ==========================================================================
-     10. ATLAS BROWSER, HEX COLOR FILTER, PIE INSPECTOR & SCORECARD
+     8. ATLAS, DETAIL MODAL & SCORECARD RENDERERS
      ========================================================================== */
   let activeHexFilter = 'ALL';
   let modalFlagList = FLAGS.slice();
   let modalFlagIndex = 0;
 
-  function renderHexFilterChips() {
-    const container = document.getElementById('hexChips');
-    if (!container) return;
-    const quickHexes = [
-      ['ALL', 'All Colors'],
-      ['#FF0000', 'Red'],
-      ['#0057B7', 'Blue'],
-      ['#008751', 'Green'],
-      ['#FCD116', 'Gold'],
-      ['#FFFFFF', 'White'],
-      ['#000000', 'Black']
+  function populateCategorySelects() {
+    const lobbySel = document.getElementById('categorySelect');
+    const atlasSel = document.getElementById('atlasCatSelect');
+    const optionsHtml = SUBSETS.map((s) => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+    if (lobbySel) {
+      lobbySel.innerHTML = optionsHtml;
+      lobbySel.value = appState.category;
+    }
+    if (atlasSel) {
+      atlasSel.innerHTML = optionsHtml;
+      atlasSel.value = appState.category;
+    }
+  }
+
+  function renderHexChips() {
+    const chipsWrap = document.getElementById('hexChips');
+    if (!chipsWrap) return;
+    const palettes = [
+      ['ALL', 'All HEX'],
+      ['#FF', 'Reds'],
+      ['#00', 'Darks / Navy'],
+      ['#FFCC00', 'Golds'],
+      ['#009', 'Greens'],
+      ['#FFFFFF', 'Whites']
     ];
-    container.innerHTML = quickHexes.map(([hex, label]) => {
-      const act = activeHexFilter === hex ? 'chip-btn active' : 'chip-btn';
-      return `<button type="button" class="${act}" data-hex="${hex}">${label}</button>`;
+    chipsWrap.innerHTML = palettes.map(([code, label]) => {
+      const active = activeHexFilter === code ? 'active' : '';
+      return `<button type="button" class="chip-btn ${active}" data-hex="${code}">${label}</button>`;
     }).join('');
-    container.querySelectorAll('.chip-btn').forEach((btn) => {
+
+    chipsWrap.querySelectorAll('.chip-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeHexFilter = btn.getAttribute('data-hex') || 'ALL';
-        renderHexFilterChips();
-        renderAtlas();
+        renderHexChips();
+        renderAtlasGrid();
       });
     });
   }
 
-  let atlasSyncedCategory = null;
+  function renderAtlasGrid() {
+    const grid = document.getElementById('atlasGrid');
+    const searchEl = document.getElementById('atlasSearchInput');
+    const catEl = document.getElementById('atlasCatSelect');
+    if (!grid) return;
 
-  function renderAtlas(syncFromLobbyCategory) {
-    try {
-      const catSel = document.getElementById('atlasCatSelect');
-      if (catSel) {
-        if (catSel.options.length === 0) {
-          catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
-          catSel.addEventListener('change', () => renderAtlas(false));
-        }
-        if (syncFromLobbyCategory || atlasSyncedCategory !== appState.category) {
-          catSel.value = appState.category;
-          atlasSyncedCategory = appState.category;
-        }
+    const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    const cat = catEl ? catEl.value : 'All Flags';
+
+    const filtered = FLAGS.filter((f) => {
+      if (cat !== 'All Flags' && f.cat !== cat) return false;
+      if (activeHexFilter !== 'ALL') {
+        const matchesHex = f.colors.some(([hex]) => hex.toUpperCase().includes(activeHexFilter.toUpperCase()));
+        if (!matchesHex) return false;
       }
+      if (!q) return true;
+      const hay = `${f.name} ${f.cat} ${f.region} ${f.capital} ${f.colors.map((c) => c[0]).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
 
-      const query = (document.getElementById('atlasSearchInput')?.value || '').trim().toLowerCase();
-      const selectedCat = catSel ? catSel.value : 'All Flags';
+    modalFlagList = filtered.length ? filtered : FLAGS.slice();
 
-      const filtered = FLAGS.filter((f) => {
-        if (selectedCat !== 'All Flags' && f.cat !== selectedCat) return false;
-        if (activeHexFilter !== 'ALL') {
-          const hasHex = f.colors.some(([h]) => h.toUpperCase() === activeHexFilter);
-          if (!hasHex) return false;
-        }
-        if (query) {
-          const hay = (f.name + ' ' + f.cat + ' ' + f.region + ' ' + f.colors.map((c) => c[0]).join(' ')).toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
+    grid.innerHTML = filtered.slice(0, 80).map((f, idx) => `
+      <button type="button" class="atlas-card" data-atlas-idx="${idx}">
+        ${renderFlagImageHtml(f, 'atlas-thumb', '')}
+        <div class="atlas-name">${f.name}</div>
+        <div class="atlas-cat">${f.cat} • ${f.colors.length} HEX</div>
+      </button>
+    `).join('');
+
+    grid.querySelectorAll('.atlas-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = Number(card.getAttribute('data-atlas-idx'));
+        openDetailModal(filtered, idx);
       });
-
-      modalFlagList = filtered.length ? filtered : FLAGS;
-      const grid = document.getElementById('atlasGrid');
-      if (!grid) return;
-
-      grid.innerHTML = modalFlagList.map((flag, idx) => `
-        <button type="button" class="atlas-card" data-modal-idx="${idx}">
-          ${renderFlagImageHtml(flag, 'atlas-thumb', '')}
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div class="pie-circle pie-sm" style="width:56px;height:56px;max-height:none;background:${buildConicGradient(flag.colors)};"></div>
-            <div style="min-width:0;flex:1;">
-              <div class="atlas-name">${flag.name}</div>
-              <div class="atlas-cat">${flag.cat}</div>
-            </div>
-          </div>
-        </button>
-      `).join('');
-
-      grid.querySelectorAll('.atlas-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          const i = Number(card.getAttribute('data-modal-idx') || 0);
-          openDetailModal(modalFlagList, i);
-        });
-      });
-    } catch (_) {}
+    });
   }
 
   function openDetailModal(list, idx) {
-    try {
-      modalFlagList = Array.isArray(list) && list.length ? list : FLAGS;
-      modalFlagIndex = ((idx % modalFlagList.length) + modalFlagList.length) % modalFlagList.length;
-      const flag = modalFlagList[modalFlagIndex];
-      const modal = document.getElementById('detailModal');
-      const title = document.getElementById('modalTitle');
-      const body = document.getElementById('modalBody');
-      const twins = document.getElementById('modalTwins');
-      if (!modal || !flag) return;
+    modalFlagList = Array.isArray(list) && list.length ? list : FLAGS.slice();
+    modalFlagIndex = ((idx % modalFlagList.length) + modalFlagList.length) % modalFlagList.length;
+    renderDetailModal();
+    const modal = document.getElementById('detailModal');
+    if (modal) modal.classList.add('open');
+  }
 
-      if (title) title.textContent = `${flag.name} (${modalFlagIndex + 1}/${modalFlagList.length})`;
-      if (body) {
-        body.innerHTML = `
-          ${renderFlagImageHtml(flag, 'stim', '')}
-          <div class="pie-circle pie-md" id="modalPieCircle" style="max-height:28dvh;background:${buildConicGradient(flag.colors)};"></div>
-          ${renderHexPillsHtml(flag, -1)}
-          <div class="clue-box">
-            <strong>${flag.cat}</strong> • ${flag.region}<br/>
-            ${flag.clue}
-          </div>
-        `;
-        body.querySelectorAll('.hex-pill').forEach((pillEl) => {
-          pillEl.addEventListener('click', () => {
-            const sIdx = Number(pillEl.getAttribute('data-slice-idx'));
-            const slices = computePieSlices(flag.colors);
-            const targetSlice = slices[sIdx];
-            const pieEl = document.getElementById('modalPieCircle');
-            body.querySelectorAll('.hex-pill').forEach((p) => p.classList.remove('active-slice'));
-            pillEl.classList.add('active-slice');
-            if (pieEl && targetSlice) {
-              const midDeg = (targetSlice.startDeg + targetSlice.endDeg) * 0.5;
-              pieEl.style.transform = `rotate(${(90 - midDeg).toFixed(1)}deg)`;
-            }
-          });
+  function renderDetailModal() {
+    const flag = modalFlagList[modalFlagIndex] || FLAGS[0];
+    const titleEl = document.getElementById('modalTitle');
+    const bodyEl = document.getElementById('modalBody');
+    const twinsEl = document.getElementById('modalTwins');
+    if (!flag || !bodyEl) return;
+
+    if (titleEl) titleEl.textContent = flag.name;
+    bodyEl.innerHTML = `
+      ${renderFlagImageHtml(flag, 'stim', '')}
+      <div class="pie-circle pie-md" style="background:${buildConicGradient(flag.colors)};"></div>
+      <div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">${flag.cat} • ${flag.region} • ${flag.capital}</div>
+      <div style="font-size:0.78rem;color:#e2e8f0;text-align:center;">${flag.clue}</div>
+      ${renderHexPillsHtml(flag, -1)}
+    `;
+
+    if (twinsEl) {
+      const similar = FLAGS
+        .filter((other) => other.id !== flag.id)
+        .map((other) => ({ flag: other, sim: colorSimilarityScore(flag, other) }))
+        .sort((a, b) => b.sim - a.sim)
+        .slice(0, 3)
+        .map((x) => x.flag);
+
+      twinsEl.innerHTML = similar.map((simFlag) => `
+        <button type="button" class="twin-card" data-twin-id="${simFlag.id}">
+          <div class="pie-circle" style="width:46px;height:46px;background:${buildConicGradient(simFlag.colors)};"></div>
+          <span style="width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${simFlag.name}</span>
+        </button>
+      `).join('');
+
+      twinsEl.querySelectorAll('.twin-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tid = btn.getAttribute('data-twin-id');
+          const foundIdx = modalFlagList.findIndex((item) => item.id === tid);
+          if (foundIdx >= 0) {
+            modalFlagIndex = foundIdx;
+            renderDetailModal();
+          } else {
+            const globalIdx = FLAGS.findIndex((item) => item.id === tid);
+            if (globalIdx >= 0) openDetailModal(FLAGS, globalIdx);
+          }
         });
-      }
-
-      if (twins) {
-        const similar = FLAGS
-          .filter((other) => other.id !== flag.id)
-          .map((other) => ({ other, sim: colorSimilarityScore(flag, other) }))
-          .sort((a, b) => b.sim - a.sim)
-          .slice(0, 3)
-          .map((x) => x.other);
-
-        twins.innerHTML = similar.map((simFlag) => `
-          <button type="button" class="twin-card" data-twin-id="${simFlag.id}">
-            <div class="pie-circle pie-sm" style="width:84px;height:84px;max-height:none;background:${buildConicGradient(simFlag.colors)};"></div>
-            <span style="width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${simFlag.name}</span>
-          </button>
-        `).join('');
-
-        twins.querySelectorAll('.twin-card').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tId = btn.getAttribute('data-twin-id');
-            const foundIdx = modalFlagList.findIndex((f) => f.id === tId);
-            if (foundIdx >= 0) {
-              openDetailModal(modalFlagList, foundIdx);
-            } else {
-              const single = FLAG_BY_ID.get(tId);
-              if (single) openDetailModal([single, ...modalFlagList], 0);
-            }
-          });
-        });
-      }
-
-      modal.classList.add('open');
-    } catch (_) {}
-  }
-
-  function closeDetailModal() {
-    try {
-      document.getElementById('detailModal')?.classList.remove('open');
-    } catch (_) {}
-  }
-
-  function stepModalFlag(delta) {
-    if (!modalFlagList.length) return;
-    openDetailModal(modalFlagList, modalFlagIndex + delta);
-  }
-
-  function renderScorecard() {
-    try {
-      const summaryEl = document.getElementById('scoreSummary');
-      const listEl = document.getElementById('roundList');
-      const sess = appState.lastSession;
-
-      if (!sess) {
-        if (summaryEl) summaryEl.innerHTML = '';
-        if (listEl) {
-          listEl.innerHTML = `<div class="clue-box">No completed session yet on ${formatDDMMYYYY(new Date())}. Start a session to record your scorecard.</div>`;
-        }
-        return;
-      }
-
-      const acc = Math.round(((sess.correctCount || 0) / (sess.totalRounds || 10)) * 100);
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <div class="stat-box"><div class="stat-val">${sess.score}</div><div class="stat-lbl">Score</div></div>
-          <div class="stat-box"><div class="stat-val">${acc}%</div><div class="stat-lbl">Accuracy</div></div>
-          <div class="stat-box"><div class="stat-val">${sess.date}</div><div class="stat-lbl">${sess.mode}</div></div>
-        `;
-      }
-
-      if (listEl) {
-        listEl.innerHTML = (sess.records || []).map((r) => `
-          <div class="round-item ${r.isCorrect ? 'ok' : 'bad'}">
-            <div>
-              <strong>#${r.round} ${r.targetName}</strong><br/>
-              <span style="color:var(--text-muted);">Picked: ${r.pickedName}</span>
-            </div>
-            <strong style="color:${r.isCorrect ? 'var(--ok-text)' : 'var(--bad-text)'};">${r.isCorrect ? '✓ RIGHT' : '✕ WRONG'}</strong>
-          </div>
-        `).join('');
-      }
-    } catch (_) {}
-  }
-
-  /* ==========================================================================
-     11. LOBBY SYNCHRONIZATION & 7-SECOND 3D WIREFRAME GLOBE SPLASH SCREEN
-     ========================================================================== */
-  const GLOBE_OMEGA_Y = 0.24; // calm angular velocity in rad/s
-  const ORBIT_OMEGA = 0.28;   // calm flag carousel angular velocity in rad/s
-  const BOB_OMEGA = 0.35;     // gentle vertical wave speed in rad/s
-
-  function syncLobbyUi() {
-    try {
-      const bestEl = document.getElementById('statBest');
-      const streakEl = document.getElementById('statStreak');
-      const weakEl = document.getElementById('statWeak');
-      const dailyEl = document.getElementById('statDailyDate');
-      const dailySub = document.getElementById('dailySubLabel');
-      const weakSub = document.getElementById('weakSubLabel');
-      const dateFormatted = formatDDMMYYYY(new Date());
-
-      if (bestEl) bestEl.textContent = String(appState.bestScore);
-      if (streakEl) streakEl.textContent = String(appState.streak);
-      if (weakEl) weakEl.textContent = String(appState.weakIds.length);
-      if (dailyEl) dailyEl.textContent = dateFormatted;
-      if (dailySub) dailySub.textContent = `Seeded ${dateFormatted}`;
-      if (weakSub) weakSub.textContent = `${appState.weakIds.length} saved missed banners`;
-
-      const catSel = document.getElementById('categorySelect');
-      if (catSel) {
-        if (catSel.options.length === 0) {
-          catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
-        }
-        catSel.value = appState.category;
-      }
-
-      document.querySelectorAll('.diff-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
       });
-
-      document.querySelectorAll('.mode-card').forEach((card) => {
-        card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
-      });
-
-      const fsLbl = document.getElementById('menuFsState');
-      const sndLbl = document.getElementById('menuSoundState');
-      const hapLbl = document.getElementById('menuHapticsState');
-      if (fsLbl) fsLbl.textContent = appState.fullscreenOn ? 'On' : 'Off';
-      if (sndLbl) sndLbl.textContent = appState.soundOn ? 'On' : 'Off';
-      if (hapLbl) hapLbl.textContent = appState.hapticsOn ? 'On' : 'Off';
-    } catch (_) {}
-  }
-
-  let splashRafId = null;
-  let splashTimeoutId = null;
-  let splashWatchdogId = null;
-  let splashDismissed = false;
-
-  function stopSplashTimers() {
-    if (splashRafId) cancelAnimationFrame(splashRafId);
-    if (splashTimeoutId) clearTimeout(splashTimeoutId);
-    if (splashWatchdogId) clearInterval(splashWatchdogId);
-    splashRafId = null;
-    splashTimeoutId = null;
-    splashWatchdogId = null;
-  }
-
-  function dismissSplashScreen() {
-    try {
-      if (splashDismissed) return;
-      splashDismissed = true;
-      stopSplashTimers();
-      const splash = document.getElementById('splashScreen');
-      if (splash) splash.classList.remove('open');
-      syncLobbyUi();
-    } catch (_) {}
-  }
-
-  function startSplash7s() {
-    try {
-      stopSplashTimers();
-      splashDismissed = false;
-      const splash = document.getElementById('splashScreen');
-      const canvas = document.getElementById('splashCanvas');
-      const wrap = document.getElementById('splashCanvasWrap');
-      const barFill = document.getElementById('splashBarFill');
-      if (!splash || !canvas) return;
-
-      splash.classList.add('open');
-
-      const pool = getSubsetPool(appState.category);
-      const orbitFlags = shuffleArray(pool.length ? pool : FLAGS).slice(0, 12);
-      const orbitImgs = orbitFlags.map((f) => {
-        const im = new Image();
-        im.src = getFlagImageSource(f);
-        return { flag: f, img: im };
-      });
-
-      const durationMs = 7000;
-      const startedAt = performance.now();
-      let lastFrameNow = startedAt;
-      let globeAngleY = 0;
-      let carouselAngle = 0;
-      let bobPhase = 0;
-
-      function drawGlobeFrame(now) {
-        try {
-          const dtSec = Math.min(0.1, Math.max(0, (now - lastFrameNow) / 1000));
-          lastFrameNow = now;
-          globeAngleY += GLOBE_OMEGA_Y * dtSec;
-          carouselAngle += ORBIT_OMEGA * dtSec;
-          bobPhase += BOB_OMEGA * dtSec;
-
-          const rect = wrap ? wrap.getBoundingClientRect() : { width: 320, height: 260 };
-          const w = Math.max(240, Math.floor(rect.width || 320));
-          const h = Math.max(200, Math.floor(rect.height || 260));
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-          }
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return;
-
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, w, h);
-
-          const elapsed = Math.max(0, now - startedAt);
-          const ratio = Math.min(1, elapsed / durationMs);
-          if (barFill) barFill.style.width = `${(ratio * 100).toFixed(1)}%`;
-
-          const cx = w * 0.5;
-          const cy = h * 0.5;
-          const radius = Math.min(w, h) * 0.28;
-
-          // Wireframe meridians & parallels
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-          ctx.stroke();
-
-          [-0.5, 0, 0.5].forEach((lat) => {
-            const ry = cy + lat * radius;
-            const rx = Math.max(6, Math.cos(Math.asin(lat)) * radius);
-            ctx.beginPath();
-            ctx.ellipse(cx, ry, rx, rx * 0.22, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          });
-
-          for (let m = 0; m < 6; m++) {
-            const ang = globeAngleY + (m * Math.PI) / 6;
-            const mx = Math.abs(Math.cos(ang)) * radius;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, Math.max(2, mx), radius, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          const itemsToDraw = orbitImgs.map((entry, idx) => {
-            const theta = (idx / orbitImgs.length) * Math.PI * 2 + carouselAngle;
-            const phi = ((idx % 3) - 1) * 0.45 + Math.sin(bobPhase + idx) * 0.18;
-            const orbitR = radius * 1.38;
-            const x3 = orbitR * Math.cos(phi) * Math.cos(theta);
-            const y3 = orbitR * Math.sin(phi);
-            const z3 = orbitR * Math.cos(phi) * Math.sin(theta);
-            const depth = (z3 + orbitR) / (2 * orbitR);
-            const scale = 0.65 + depth * 0.55;
-            return { entry, sx: cx + x3, sy: cy + y3, z3, scale };
-          }).sort((a, b) => a.z3 - b.z3);
-
-          itemsToDraw.forEach(({ entry, sx, sy, scale }) => {
-            const fw = 34 * scale;
-            const fh = 22 * scale;
-            ctx.save();
-            ctx.translate(sx - fw * 0.5, sy - fh * 0.5);
-            ctx.fillStyle = entry.flag.colors[0][0] || '#1E3A8A';
-            ctx.fillRect(0, 0, fw, fh);
-            if (entry.img && entry.img.complete && entry.img.naturalWidth > 0) {
-              ctx.drawImage(entry.img, 0, 0, fw, fh);
-            }
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(0, 0, fw, fh);
-            ctx.restore();
-          });
-
-          ctx.restore();
-
-          if (elapsed >= durationMs) {
-            dismissSplashScreen();
-          } else if (!splashDismissed) {
-            splashRafId = requestAnimationFrame(drawGlobeFrame);
-          }
-        } catch (_) {
-          dismissSplashScreen();
-        }
-      }
-
-      drawGlobeFrame(startedAt);
-      splashTimeoutId = setTimeout(dismissSplashScreen, durationMs);
-      splashWatchdogId = setInterval(() => {
-        if (performance.now() - startedAt >= durationMs) {
-          dismissSplashScreen();
-        }
-      }, 250);
-    } catch (_) {
-      dismissSplashScreen();
     }
   }
 
+  function renderScorecard() {
+    const summaryEl = document.getElementById('scoreSummary');
+    const listEl = document.getElementById('roundList');
+    if (!summaryEl || !listEl) return;
+
+    const last = appState.lastSession;
+    if (!last) {
+      summaryEl.innerHTML = `
+        <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Score</div></div>
+        <div class="stat-box"><div class="stat-val">0/10</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat-box"><div class="stat-val">${appState.bestScore}</div><div class="stat-lbl">Best</div></div>
+      `;
+      listEl.innerHTML = `<div class="round-item"><span>No completed session yet. Start a round from Lobby.</span></div>`;
+      return;
+    }
+
+    summaryEl.innerHTML = `
+      <div class="stat-box"><div class="stat-val">${last.score}</div><div class="stat-lbl">Score</div></div>
+      <div class="stat-box"><div class="stat-val">${last.correctCount}/${last.totalRounds}</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-val">${last.difficulty}</div><div class="stat-lbl">Level</div></div>
+    `;
+
+    listEl.innerHTML = (last.records || []).map((rec) => `
+      <div class="round-item ${rec.correct ? 'ok' : 'bad'}">
+        <div>
+          <strong>#${rec.round} ${rec.targetName}</strong>
+          <div style="color:var(--text-muted);font-size:0.68rem;">${rec.mode} • Picked: ${rec.pickedName}</div>
+        </div>
+        <strong>${rec.correct ? `+${rec.delta}` : '0'}</strong>
+      </div>
+    `).join('');
+  }
+
   /* ==========================================================================
-     12. EVENT WIRING & DEFENSIVE SINGLE-FIRE INITIALIZATION
+     9. NAVIGATION, FULLSCREEN & LOBBY SYNC
      ========================================================================== */
-  let eventsBound = false;
-  let appInitialized = false;
+  function switchView(viewId) {
+    document.querySelectorAll('.view-pane').forEach((pane) => {
+      pane.classList.toggle('active', pane.id === viewId);
+    });
+    const stage = document.getElementById('mainStage');
+    if (stage) stage.scrollTop = 0;
+    if (viewId === 'atlasView') {
+      renderHexChips();
+      renderAtlasGrid();
+    } else if (viewId === 'scorecardView') {
+      renderScorecard();
+    }
+  }
 
+  function openDrawer(open) {
+    const backdrop = document.getElementById('drawerBackdrop');
+    const panel = document.getElementById('drawerPanel');
+    if (backdrop) backdrop.classList.toggle('open', !!open);
+    if (panel) panel.classList.toggle('open', !!open);
+  }
+
+  function toggleFullscreen() {
+    try {
+      const doc = document;
+      const root = document.documentElement;
+      const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.body.classList.contains('webview-fullscreen-fallback'));
+      if (!isFs) {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) {
+          const p = req.call(root);
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              doc.body.classList.add('webview-fullscreen-fallback');
+            });
+          }
+        } else {
+          doc.body.classList.add('webview-fullscreen-fallback');
+        }
+        appState.fullscreenOn = true;
+      } else {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (exit && (doc.fullscreenElement || doc.webkitFullscreenElement)) {
+          const p = exit.call(doc);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+        doc.body.classList.remove('webview-fullscreen-fallback');
+        appState.fullscreenOn = false;
+      }
+      saveAppState();
+      updateLobbyStats();
+    } catch (_) {}
+  }
+
+  function updateLobbyStats() {
+    const bestEl = document.getElementById('statBest');
+    const streakEl = document.getElementById('statStreak');
+    const weakEl = document.getElementById('statWeak');
+    const dailyEl = document.getElementById('statDailyDate');
+    const dailySub = document.getElementById('dailySubLabel');
+    const weakSub = document.getElementById('weakSubLabel');
+    const fsState = document.getElementById('menuFsState');
+    const sndState = document.getElementById('menuSoundState');
+    const hapState = document.getElementById('menuHapticsState');
+
+    const todayStr = formatDDMMYYYY(new Date());
+    if (bestEl) bestEl.textContent = String(appState.bestScore);
+    if (streakEl) streakEl.textContent = String(appState.streak);
+    if (weakEl) weakEl.textContent = String(appState.weakIds.length);
+    if (dailyEl) dailyEl.textContent = todayStr;
+    if (dailySub) dailySub.textContent = `Seeded ${todayStr}`;
+    if (weakSub) weakSub.textContent = `${appState.weakIds.length} saved missed banners`;
+
+    const activeFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('webview-fullscreen-fallback'));
+    if (fsState) fsState.textContent = activeFs ? 'On' : 'Off';
+    if (sndState) sndState.textContent = appState.soundOn ? 'On' : 'Off';
+    if (hapState) hapState.textContent = appState.hapticsOn ? 'On' : 'Off';
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
+    });
+    document.querySelectorAll('.mode-card').forEach((card) => {
+      card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
+    });
+  }
+
+  /* ==========================================================================
+     10. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
+     ========================================================================== */
+  let splashTimerId = null;
+  let splashRafId = null;
+
+  function stopSplash() {
+    if (splashTimerId) {
+      clearTimeout(splashTimerId);
+      splashTimerId = null;
+    }
+    if (splashRafId) {
+      cancelAnimationFrame(splashRafId);
+      splashRafId = null;
+    }
+    const splash = document.getElementById('splashScreen');
+    if (splash) splash.classList.remove('open');
+  }
+
+  function startSplash7s() {
+    stopSplash();
+    const splash = document.getElementById('splashScreen');
+    const canvas = document.getElementById('splashCanvas');
+    const wrap = document.getElementById('splashCanvasWrap');
+    const barFill = document.getElementById('splashBarFill');
+    if (!splash || !canvas || !wrap) return;
+
+    splash.classList.add('open');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      splashTimerId = setTimeout(stopSplash, 7000);
+      return;
+    }
+
+    const seed = Math.random();
+    const rotSpeedY = (0.45 + seed * 0.55) * (seed > 0.5 ? 1 : -1);
+    const tiltX = 0.28 + ((seed * 7) % 0.35);
+    const accentHue = seed > 0.5 ? '#38bdf8' : '#818cf8';
+    const durationMs = 7000;
+    const startTime = performance.now();
+
+    const sampleFlags = shuffleArray(FLAGS).slice(0, 12).map((f, idx) => {
+      const phi = Math.acos(1 - (2 * (idx + 0.5)) / 12);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * idx;
+      return {
+        flag: f,
+        lat: phi - Math.PI / 2,
+        lon: theta,
+        img: null
+      };
+    });
+
+    sampleFlags.forEach((item) => {
+      try {
+        const im = new Image();
+        im.src = getFlagImageSource(item.flag);
+        item.img = im;
+      } catch (_) {}
+    });
+
+    function resizeCanvas() {
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(120, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      return { w, h, dpr };
+    }
+
+    function frame(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      if (barFill) barFill.style.width = `${(progress * 100).toFixed(1)}%`;
+
+      const { w, h, dpr } = resizeCanvas();
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.max(46, Math.min(w, h) * 0.36);
+      const angleY = (elapsed / 1000) * rotSpeedY;
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
+        const lat = (latDeg * Math.PI) / 180;
+        const rLat = Math.cos(lat) * radius;
+        const yBase = -Math.sin(lat) * radius;
+        ctx.beginPath();
+        for (let step = 0; step <= 36; step++) {
+          const lon = (step / 36) * Math.PI * 2 + angleY;
+          const x3 = Math.cos(lat) * Math.cos(lon) * radius;
+          const z3 = Math.cos(lat) * Math.sin(lon) * radius;
+          const yRot = yBase * Math.cos(tiltX) - z3 * Math.sin(tiltX);
+          const zRot = yBase * Math.sin(tiltX) + z3 * Math.cos(tiltX);
+          if (zRot >= -radius * 0.15) {
+            const px = cx + x3;
+            const py = cy + yRot;
+            if (step === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+        }
+        ctx.strokeStyle = latDeg === 0 ? accentHue : 'rgba(148, 184, 255, 0.16)';
+        ctx.stroke();
+      }
+
+      for (let m = 0; m < 6; m++) {
+        const baseLon = (m / 6) * Math.PI + angleY;
+        ctx.beginPath();
+        for (let s = 0; s <= 24; s++) {
+          const v = -Math.PI / 2 + (s / 24) * Math.PI;
+          const x3 = Math.cos(v) * Math.cos(baseLon) * radius;
+          const y3 = Math.sin(v) * radius;
+          const z3 = Math.cos(v) * Math.sin(baseLon) * radius;
+          const yRot = y3 * Math.cos(tiltX) - z3 * Math.sin(tiltX);
+          const zRot = y3 * Math.sin(tiltX) + z3 * Math.cos(tiltX);
+          const px = cx + x3;
+          const py = cy + yRot;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = 'rgba(148, 184, 255, 0.14)';
+        ctx.stroke();
+      }
+
+      const projected = sampleFlags.map((item) => {
+        const lon = item.lon + angleY;
+        const x3 = Math.cos(item.lat) * Math.cos(lon) * radius;
+        const y3 = Math.sin(item.lat) * radius;
+        const z3 = Math.cos(item.lat) * Math.sin(lon) * radius;
+        const yRot = y3 * Math.cos(tiltX) - z3 * Math.sin(tiltX);
+        const zRot = y3 * Math.sin(tiltX) + z3 * Math.cos(tiltX);
+        return { item, px: cx + x3, py: cy + yRot, zRot };
+      }).sort((a, b) => a.zRot - b.zRot);
+
+      projected.forEach(({ item, px, py, zRot }) => {
+        if (zRot < -10) return;
+        const depthScale = 0.72 + ((zRot + radius) / (2 * radius)) * 0.45;
+        const fw = Math.round(28 * depthScale);
+        const fh = Math.round(18 * depthScale);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.35, Math.min(1, (zRot + radius * 0.4) / (radius * 1.4)));
+        if (item.img && item.img.complete && item.img.naturalWidth > 0) {
+          ctx.drawImage(item.img, px - fw / 2, py - fh / 2, fw, fh);
+        } else {
+          ctx.fillStyle = item.flag.colors[0][0] || '#38bdf8';
+          ctx.fillRect(px - fw / 2, py - fh / 2, fw, fh);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px - fw / 2, py - fh / 2, fw, fh);
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      if (elapsed < durationMs) {
+        splashRafId = requestAnimationFrame(frame);
+      } else {
+        stopSplash();
+      }
+    }
+
+    splashRafId = requestAnimationFrame(frame);
+    splashTimerId = setTimeout(stopSplash, durationMs);
+  }
+
+  /* ==========================================================================
+     11. EVENT WIRING & INITIALIZATION
+     ========================================================================== */
   function bindEvents() {
-    if (eventsBound) return;
-    eventsBound = true;
-
+    syncViewportMetrics();
     window.addEventListener('resize', syncViewportMetrics, { passive: true });
     window.addEventListener('orientationchange', () => {
       syncViewportMetrics();
-      setTimeout(syncViewportMetrics, 160);
+      setTimeout(syncViewportMetrics, 120);
     }, { passive: true });
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', syncViewportMetrics, { passive: true });
       window.visualViewport.addEventListener('scroll', syncViewportMetrics, { passive: true });
     }
-    if (typeof ResizeObserver !== 'undefined') {
-      try {
-        const shellObserver = new ResizeObserver(() => syncViewportMetrics());
-        const shellNode = document.getElementById('appShell');
-        if (shellNode) shellObserver.observe(shellNode);
-      } catch (_) {}
-    }
 
-    document.getElementById('splashSkipBtn')?.addEventListener('click', dismissSplashScreen);
-    document.getElementById('brandHomeBtn')?.addEventListener('click', () => switchView('lobbyView'));
-    document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
-      applyFullscreenState(!appState.fullscreenOn);
-      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
+      clearAdvanceTimer();
+      switchView('lobbyView');
     });
+    document.getElementById('fullscreenBtn')?.addEventListener('click', toggleFullscreen);
+    document.getElementById('burgerBtn')?.addEventListener('click', () => openDrawer(true));
+    document.getElementById('closeDrawerBtn')?.addEventListener('click', () => openDrawer(false));
+    document.getElementById('drawerBackdrop')?.addEventListener('click', () => openDrawer(false));
 
-    document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawerOpen(true));
-    document.getElementById('closeDrawerBtn')?.addEventListener('click', () => setDrawerOpen(false));
-    document.getElementById('drawerBackdrop')?.addEventListener('click', () => setDrawerOpen(false));
-
-    document.getElementById('menuLobbyBtn')?.addEventListener('click', () => switchView('lobbyView'));
-    document.getElementById('menuAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
-    document.getElementById('menuScoreBtn')?.addEventListener('click', () => switchView('scorecardView'));
+    document.getElementById('menuLobbyBtn')?.addEventListener('click', () => {
+      openDrawer(false);
+      clearAdvanceTimer();
+      switchView('lobbyView');
+    });
+    document.getElementById('menuAtlasBtn')?.addEventListener('click', () => {
+      openDrawer(false);
+      switchView('atlasView');
+    });
+    document.getElementById('menuScoreBtn')?.addEventListener('click', () => {
+      openDrawer(false);
+      switchView('scorecardView');
+    });
     document.getElementById('menuReplaySplashBtn')?.addEventListener('click', () => {
-      setDrawerOpen(false);
+      openDrawer(false);
       startSplash7s();
     });
     document.getElementById('menuFullscreenBtn')?.addEventListener('click', () => {
-      applyFullscreenState(!appState.fullscreenOn);
-      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
+      toggleFullscreen();
     });
     document.getElementById('menuSoundBtn')?.addEventListener('click', () => {
       appState.soundOn = !appState.soundOn;
       saveAppState();
-      syncLobbyUi();
-      showToast2s(appState.soundOn ? 'Sound On' : 'Sound Off');
+      updateLobbyStats();
+      showToast2s(appState.soundOn ? 'Sound effects On' : 'Sound effects Off');
     });
     document.getElementById('menuHapticsBtn')?.addEventListener('click', () => {
       appState.hapticsOn = !appState.hapticsOn;
       saveAppState();
-      syncLobbyUi();
+      updateLobbyStats();
       showToast2s(appState.hapticsOn ? 'Haptics On' : 'Haptics Off');
     });
     document.getElementById('menuResetWeakBtn')?.addEventListener('click', () => {
       appState.weakIds = [];
       saveAppState();
-      syncLobbyUi();
+      updateLobbyStats();
       showToast2s('Weak flags cleared');
     });
 
     document.getElementById('categorySelect')?.addEventListener('change', (e) => {
-      appState.category = e.target.value;
+      appState.category = e.target.value || 'All Flags';
+      const atlasCat = document.getElementById('atlasCatSelect');
+      if (atlasCat) atlasCat.value = appState.category;
       saveAppState();
-      syncLobbyUi();
     });
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
@@ -3498,7 +3400,7 @@
         if (DIFF_CONFIG[d]) {
           appState.difficulty = d;
           saveAppState();
-          syncLobbyUi();
+          updateLobbyStats();
         }
       });
     });
@@ -3509,78 +3411,57 @@
         if (MODES.includes(m)) {
           appState.mode = m;
           saveAppState();
-          syncLobbyUi();
+          updateLobbyStats();
         }
       });
     });
 
-    document.getElementById('startQuizBtn')?.addEventListener('click', () => startQuizSession(appState.mode));
+    document.getElementById('startQuizBtn')?.addEventListener('click', startSession);
     document.getElementById('openAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
     document.getElementById('openScorecardBtn')?.addEventListener('click', () => switchView('scorecardView'));
-    document.getElementById('atlasBackBtn')?.addEventListener('click', () => handleAndroidOrBrowserBack());
-    document.getElementById('scoreBackBtn')?.addEventListener('click', () => handleAndroidOrBrowserBack());
+
     document.getElementById('backLobbyBtn')?.addEventListener('click', () => {
-      roundState.active = false;
       clearAdvanceTimer();
       switchView('lobbyView');
     });
-    document.getElementById('hintBtn')?.addEventListener('click', handleHintClick);
-
-    document.getElementById('atlasSearchInput')?.addEventListener('input', () => renderAtlas());
-    document.getElementById('modalCloseBtn')?.addEventListener('click', closeDetailModal);
-    document.getElementById('detailModal')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'detailModal') closeDetailModal();
+    document.getElementById('hintBtn')?.addEventListener('click', useHint);
+    document.getElementById('nextNowBtn')?.addEventListener('click', () => {
+      if (!session) return;
+      clearAdvanceTimer();
+      session.roundIndex += 1;
+      loadNextRound();
     });
-    document.getElementById('modalPrevBtn')?.addEventListener('click', () => stepModalFlag(-1));
-    document.getElementById('modalNextBtn')?.addEventListener('click', () => stepModalFlag(1));
 
-    let touchX = 0;
-    let touchY = 0;
-    const modalBox = document.getElementById('detailModalBox');
-    modalBox?.addEventListener('touchstart', (e) => {
-      try {
-        if (e.touches && e.touches.length === 1) {
-          touchX = e.touches[0].clientX;
-          touchY = e.touches[0].clientY;
-        }
-      } catch (_) {}
-    }, { passive: true });
-    modalBox?.addEventListener('touchend', (e) => {
-      try {
-        if (e.changedTouches && e.changedTouches.length === 1) {
-          const dx = e.changedTouches[0].clientX - touchX;
-          const dy = e.changedTouches[0].clientY - touchY;
-          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-            stepModalFlag(dx < 0 ? 1 : -1);
-          }
-        }
-      } catch (_) {}
-    }, { passive: true });
+    document.getElementById('atlasBackBtn')?.addEventListener('click', () => switchView('lobbyView'));
+    document.getElementById('atlasSearchInput')?.addEventListener('input', renderAtlasGrid);
+    document.getElementById('atlasCatSelect')?.addEventListener('change', renderAtlasGrid);
+    document.getElementById('scoreBackBtn')?.addEventListener('click', () => switchView('lobbyView'));
+
+    document.getElementById('modalCloseBtn')?.addEventListener('click', () => {
+      document.getElementById('detailModal')?.classList.remove('open');
+    });
+    document.getElementById('detailModal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'detailModal') {
+        document.getElementById('detailModal')?.classList.remove('open');
+      }
+    });
+    document.getElementById('modalPrevBtn')?.addEventListener('click', () => {
+      modalFlagIndex = (modalFlagIndex - 1 + modalFlagList.length) % modalFlagList.length;
+      renderDetailModal();
+    });
+    document.getElementById('modalNextBtn')?.addEventListener('click', () => {
+      modalFlagIndex = (modalFlagIndex + 1) % modalFlagList.length;
+      renderDetailModal();
+    });
+
+    document.getElementById('splashSkipBtn')?.addEventListener('click', stopSplash);
   }
 
-  function initVexilloPie() {
-    if (appInitialized) return;
-    appInitialized = true;
-    try {
-      syncViewportMetrics();
-      loadAppState();
-      bindEvents();
-      syncLobbyUi();
-      renderHexFilterChips();
-      renderAtlas();
-      if (appState.fullscreenOn) applyFullscreenState(true);
-      startSplash7s();
-    } catch (err) {
-      console.error('initVexilloPie fallback:', err);
-      dismissSplashScreen();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initVexilloPie, { once: true });
-  } else {
-    initVexilloPie();
-  }
+  loadAppState();
+  populateCategorySelects();
+  updateLobbyStats();
+  bindEvents();
+  startSplash7s();
 })();
 </script>
 </body>
