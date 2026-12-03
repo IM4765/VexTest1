@@ -1188,6 +1188,10 @@
             <span class="mode-name">Weak Drill</span>
             <span class="mode-sub" id="weakSubLabel">0 saved missed banners</span>
           </button>
+          <button type="button" class="mode-card" data-mode="UNLIMITED">
+            <span class="mode-name">Unlimited Subset</span>
+            <span class="mode-sub" id="unlimitedSubLabel">All flags in subset</span>
+          </button>
         </div>
       </div>
 
@@ -1998,7 +2002,7 @@
 4. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
      ========================================================================== */
   const STATE_KEY = 'vexillopie_v13500_state';
-  const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
+  const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK', 'UNLIMITED'];
   const DAILY_ROUND_MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'];
   const DIFF_CONFIG = {
     EASY: {
@@ -2310,6 +2314,7 @@
 5. QUIZ SESSION ENGINE (PIE2FLAG, FLAG2PIE, COMPARE, PEEL, DAILY, WEAK)
      ========================================================================== */
   const TOTAL_ROUNDS = 10;
+  const MAX_MISTAKES_10_ROUND = 3;
   let session = null;
   let advanceTimerId = null;
 
@@ -2327,26 +2332,47 @@
     if (nextBtn) nextBtn.style.display = 'none';
   }
 
+  function buildUnlimitedSubsetQueue(pool) {
+    const list = Array.isArray(pool) ? pool.slice() : [];
+    const deckKey = `${appState.category}::UNLIMITED::${appState.difficulty}`;
+    const existing = Array.isArray(appState.decks[deckKey]) ? appState.decks[deckKey] : [];
+    const poolIds = new Set(list.map((f) => f.id));
+    const validExisting = existing.filter((id) => poolIds.has(id));
+    const queueIds = validExisting.length === list.length && list.length > 0
+      ? validExisting
+      : shuffleArray(list.map((f) => f.id));
+    appState.decks[deckKey] = queueIds.slice();
+    return queueIds.map((id) => FLAG_BY_ID.get(id)).filter(Boolean);
+  }
+
   function startSession() {
     clearAdvanceTimer();
     const diffKey = appState.difficulty;
     const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.MEDIUM;
     const isDaily = appState.mode === 'DAILY';
+    const isUnlimited = appState.mode === 'UNLIMITED';
     const dailyDateStr = formatDDMMYYYY(new Date());
     const rng = isDaily ? createSeededRng(`VEXILLOPIE_DAILY_${dailyDateStr}_${appState.category}_${diffKey}`) : null;
     const pool = getActivePool(appState.mode, appState.category);
+    const unlimitedQueue = isUnlimited ? buildUnlimitedSubsetQueue(pool) : null;
 
     session = {
       mode: appState.mode,
       difficulty: diffKey,
       category: appState.category,
       isDaily,
+      isUnlimited,
       dailyDate: dailyDateStr,
       pool,
+      unlimitedQueue,
+      unlimitedIndex: 0,
       rng,
       seededState: isDaily ? { decks: {}, recentTargets: {} } : null,
       roundIndex: 0,
-      totalRounds: TOTAL_ROUNDS,
+      totalRounds: isUnlimited ? pool.length : TOTAL_ROUNDS,
+      mistakes: 0,
+      maxMistakes: isUnlimited ? Infinity : MAX_MISTAKES_10_ROUND,
+      endedByMistakes: false,
       score: 0,
       streak: 0,
       correctCount: 0,
@@ -2363,16 +2389,40 @@
   function loadNextRound() {
     clearAdvanceTimer();
     if (!session) return;
-    if (session.roundIndex >= session.totalRounds) {
+    if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+      session.endedByMistakes = true;
+      finishSession();
+      return;
+    }
+    if (!session.isUnlimited && session.roundIndex >= session.totalRounds) {
       finishSession();
       return;
     }
 
     const deckKey = `${session.category}::${session.mode}::${session.difficulty}`;
-    const target = pickNextTarget(session.pool, deckKey, session.rng, session.seededState);
+    let target;
+    if (session.isUnlimited) {
+      if (!Array.isArray(session.unlimitedQueue) || session.unlimitedQueue.length === 0) {
+        session.unlimitedQueue = buildUnlimitedSubsetQueue(session.pool);
+        session.unlimitedIndex = 0;
+      }
+      if (session.unlimitedIndex >= session.unlimitedQueue.length) {
+        session.unlimitedQueue = shuffleArray(session.pool).slice();
+        session.unlimitedIndex = 0;
+        appState.decks[deckKey] = session.unlimitedQueue.map((f) => f.id);
+        saveAppState();
+        showToast2s(`Subset completed — reshuffled ${session.unlimitedQueue.length} flags`);
+      }
+      target = session.unlimitedQueue[session.unlimitedIndex] || session.pool[0];
+      session.unlimitedIndex += 1;
+      appState.decks[deckKey] = session.unlimitedQueue.slice(session.unlimitedIndex).map((f) => f.id);
+      saveAppState();
+    } else {
+      target = pickNextTarget(session.pool, deckKey, session.rng, session.seededState);
+    }
     const effectiveMode = session.mode === 'DAILY'
       ? DAILY_ROUND_MODES[session.roundIndex % DAILY_ROUND_MODES.length]
-      : (session.mode === 'WEAK' ? 'PIE2FLAG' : session.mode);
+      : ((session.mode === 'WEAK' || session.mode === 'UNLIMITED') ? 'PIE2FLAG' : session.mode);
 
     const isCompare = effectiveMode === 'COMPARE';
     const optionCount = isCompare ? 2 : 4;
@@ -2393,8 +2443,13 @@
     renderRound();
   }
 
-  function formatHudText(roundNum, totalRounds, score, streak) {
-    return `${roundNum}/${totalRounds} • ${score} pts • Streak ${streak}`;
+  function formatHudText(roundNum, totalRounds, score, streak, mistakes, maxMistakes, isUnlimited) {
+    if (isUnlimited) {
+      const countLabel = totalRounds > 0 ? `${roundNum}/${totalRounds}` : `#${roundNum}`;
+      return `${countLabel} • ${score} pts • Streak ${streak}`;
+    }
+    const remLives = Math.max(0, (maxMistakes || MAX_MISTAKES_10_ROUND) - (mistakes || 0));
+    return `${roundNum}/${totalRounds} • ${score} pts • Streak ${streak} • ♥ ${remLives}/${maxMistakes || MAX_MISTAKES_10_ROUND}`;
   }
 
   function formatHintText(rem, maxHints, hintCost) {
@@ -2418,7 +2473,7 @@
 
     const hudStats = document.getElementById('hudStats');
     if (hudStats) {
-      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak);
+      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited);
     }
 
     const hintBtn = document.getElementById('hintBtn');
@@ -2437,11 +2492,13 @@
       PIE2FLAG: 'PIE → FLAG',
       FLAG2PIE: 'FLAG → PIE',
       COMPARE: 'COMPARE 2 PIES',
-      PEEL: 'PEEL-BACK'
+      PEEL: 'PEEL-BACK',
+      UNLIMITED: 'UNLIMITED SUBSET'
     };
     const tagLeft = document.getElementById('qTagLeft');
     const tagRight = document.getElementById('qTagRight');
-    if (tagLeft) tagLeft.textContent = `${modeLabels[r.effectiveMode] || r.effectiveMode} • ${session.category.toUpperCase()}`;
+    const scopeLabel = session.isUnlimited ? `UNLIMITED • ${session.category.toUpperCase()}` : session.category.toUpperCase();
+    if (tagLeft) tagLeft.textContent = `${modeLabels[r.effectiveMode] || r.effectiveMode} • ${scopeLabel}`;
     if (tagRight) tagRight.textContent = `${cfg.label.toUpperCase()} • ${cfg.points} PTS`;
 
     const statusText = document.getElementById('advanceStatusText');
@@ -2590,6 +2647,9 @@
     } else {
       session.streak = 0;
       appState.streak = 0;
+      if (!session.isUnlimited) {
+        session.mistakes = (session.mistakes || 0) + 1;
+      }
       recordWeakFlag(r.target.id);
       playTone(220, 0.22, 'sawtooth');
       triggerHaptic([35, 30, 35]);
@@ -2637,14 +2697,15 @@
 
     const hudStats = document.getElementById('hudStats');
     if (hudStats) {
-      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak);
+      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited);
     }
 
+    const reachedThreeMistakes = !session.isUnlimited && session.mistakes >= session.maxMistakes;
     const statusText = document.getElementById('advanceStatusText');
     if (statusText) {
       statusText.textContent = isCorrect
         ? `✓ ${r.target.name} (+${delta})`
-        : `✕ ${r.target.name}`;
+        : (reachedThreeMistakes ? `✕ ${r.target.name} • 3 mistakes — ending round` : `✕ ${r.target.name}`);
     }
 
     const fill = document.getElementById('advanceFill');
@@ -2660,6 +2721,11 @@
 
     advanceTimerId = setTimeout(() => {
       session.roundIndex += 1;
+      if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+        session.endedByMistakes = true;
+        finishSession();
+        return;
+      }
       loadNextRound();
     }, 1500);
   }
@@ -2689,14 +2755,19 @@
 
   function finishSession() {
     if (!session) return;
+    const roundsPlayed = session.records.length;
     appState.lastSession = {
       date: formatDDMMYYYY(new Date()),
       mode: session.mode,
       category: session.category,
       difficulty: session.difficulty,
+      isUnlimited: !!session.isUnlimited,
+      endedByMistakes: !!session.endedByMistakes,
+      mistakes: session.mistakes || 0,
+      maxMistakes: session.maxMistakes || MAX_MISTAKES_10_ROUND,
       score: session.score,
       correctCount: session.correctCount,
-      totalRounds: session.totalRounds,
+      totalRounds: session.isUnlimited ? roundsPlayed : session.totalRounds,
       records: session.records
     };
     saveAppState();
@@ -2880,10 +2951,12 @@
       return;
     }
 
+    const accuracyLabel = last.totalRounds > 0 ? `${last.correctCount}/${last.totalRounds}` : `${last.correctCount}/0`;
+    const levelDetail = last.endedByMistakes ? `${escapeHtml(last.difficulty)} (3 Mistakes)` : escapeHtml(last.difficulty);
     summaryEl.innerHTML = `
       <div class="stat-box"><div class="stat-val">${last.score}</div><div class="stat-lbl">Score</div></div>
-      <div class="stat-box"><div class="stat-val">${last.correctCount}/${last.totalRounds}</div><div class="stat-lbl">Correct</div></div>
-      <div class="stat-box"><div class="stat-val">${escapeHtml(last.difficulty)}</div><div class="stat-lbl">Level</div></div>
+      <div class="stat-box"><div class="stat-val">${accuracyLabel}</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-val">${levelDetail}</div><div class="stat-lbl">Status</div></div>
     `;
 
     listEl.innerHTML = (last.records || []).map((rec) => `
@@ -3019,6 +3092,7 @@
     const dailyEl = document.getElementById('statDailyDate');
     const dailySub = document.getElementById('dailySubLabel');
     const weakSub = document.getElementById('weakSubLabel');
+    const unlimitedSub = document.getElementById('unlimitedSubLabel');
     const fsState = document.getElementById('menuFsState');
     const sndState = document.getElementById('menuSoundState');
     const hapState = document.getElementById('menuHapticsState');
@@ -3030,8 +3104,10 @@
     if (streakEl) streakEl.textContent = String(Math.max(0, Number(appState.streak) || 0));
     if (weakEl) weakEl.textContent = String(weakCount);
     if (dailyEl) dailyEl.textContent = todayStr;
+    const subsetSize = getSubsetPool(appState.category).length;
     if (dailySub) dailySub.textContent = `Seeded ${todayStr}`;
     if (weakSub) weakSub.textContent = `${weakCount} saved missed banner${weakCount === 1 ? '' : 's'}`;
+    if (unlimitedSub) unlimitedSub.textContent = `${subsetSize} flags in subset`;
 
     const activeFs = syncFullscreenState();
     if (fsState) fsState.textContent = activeFs ? 'On' : 'Off';
@@ -3419,6 +3495,7 @@
       const atlasCat = document.getElementById('atlasCatSelect');
       if (atlasCat) atlasCat.value = appState.category;
       saveAppState();
+      updateLobbyStats();
     });
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
@@ -3456,6 +3533,11 @@
       if (!session) return;
       clearAdvanceTimer();
       session.roundIndex += 1;
+      if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+        session.endedByMistakes = true;
+        finishSession();
+        return;
+      }
       loadNextRound();
     });
 
@@ -3500,3 +3582,4 @@
 </script>
 </body>
 </html>
+Processed and analysed in code
