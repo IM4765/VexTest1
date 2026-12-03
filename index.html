@@ -2473,6 +2473,10 @@
       });
       activeViewId = viewId;
       if (pushStateEntry !== false) {
+        const existingIdx = navHistoryStack.indexOf(viewId);
+        if (existingIdx !== -1) {
+          navHistoryStack.splice(existingIdx, 1);
+        }
         if (navHistoryStack[navHistoryStack.length - 1] !== viewId) {
           navHistoryStack.push(viewId);
         }
@@ -2645,10 +2649,7 @@
       roundState.target = target;
 
       const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
-      const hudStats = document.getElementById('hudStats');
-      if (hudStats) {
-        hudStats.textContent = `${idx + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
-      }
+      syncRoundHudStats();
 
       const tagLeft = document.getElementById('qTagLeft');
       const tagRight = document.getElementById('qTagRight');
@@ -2727,7 +2728,7 @@
           stimWrap.innerHTML = `
             <div class="pie-circle pie-md" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(target.colors)};"></div>
             <div class="flag-frame stim" style="position:relative;">
-              <img src="${getFlagImageSource(target)}" alt="Peel target" />
+              ${renderFlagImageHtml(target, '', 'style="width:100%;height:100%;border:none;border-radius:0;box-shadow:none;"')}
               <div class="peel-veil" id="peelVeil">
                 <span class="peel-clue-text">${target.clue}</span>
                 <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
@@ -2738,6 +2739,7 @@
             if (roundState.answered || roundState.peelRevealed) return;
             roundState.peelRevealed = true;
             roundState.score = Math.max(0, roundState.score - 15);
+            syncRoundHudStats();
             document.getElementById('peelVeil')?.classList.add('hidden');
             showToast2s('Flag peeled (-15 pts)');
           });
@@ -2785,16 +2787,24 @@
       roundState.hintsUsedRound += 1;
       roundState.totalHintsUsed += 1;
       roundState.score = Math.max(0, roundState.score - diffCfg.hintCost);
+      syncRoundHudStats();
 
       const hintBtn = document.getElementById('hintBtn');
       if (hintBtn) hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${diffCfg.maxHints}`;
 
       const t = roundState.target;
-      const clueMsg = roundState.hintsUsedRound === 1
-        ? `Region: ${t.region}`
-        : roundState.hintsUsedRound === 2
-          ? `Clue: ${t.clue}`
-          : `Seat/Ref: ${t.capital}`;
+      const isCompareMode = getEffectiveRoundMode(roundState.mode, roundState.roundIndex) === 'COMPARE';
+      const clueMsg = isCompareMode
+        ? (roundState.hintsUsedRound === 1
+          ? `Seat/Ref: ${t.capital}`
+          : roundState.hintsUsedRound === 2
+            ? `Top HEX: ${t.colors[0][0]} (${t.colors[0][1]}%)`
+            : `Clue: ${t.clue}`)
+        : (roundState.hintsUsedRound === 1
+          ? `Region: ${t.region}`
+          : roundState.hintsUsedRound === 2
+            ? `Clue: ${t.clue}`
+            : `Seat/Ref: ${t.capital}`);
       showToast2s(clueMsg);
     } catch (_) {}
   }
@@ -2877,15 +2887,19 @@
         isCorrect
       });
 
-      const hudStats = document.getElementById('hudStats');
-      if (hudStats) {
-        hudStats.textContent = `${roundState.roundIndex + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
-      }
+      syncRoundHudStats();
 
       saveAppState();
       scheduleAutoAdvance();
     } catch (err) {
       console.error('handleAnswerSubmit error:', err);
+    }
+  }
+
+  function syncRoundHudStats() {
+    const hudStats = document.getElementById('hudStats');
+    if (hudStats) {
+      hudStats.textContent = `${roundState.roundIndex + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
     }
   }
 
@@ -3351,7 +3365,6 @@
       }
 
       drawGlobeFrame(startedAt);
-      splashRafId = requestAnimationFrame(drawGlobeFrame);
       splashTimeoutId = setTimeout(dismissSplashScreen, durationMs);
       splashWatchdogId = setInterval(() => {
         if (performance.now() - startedAt >= durationMs) {
@@ -3530,3 +3543,4 @@
 </script>
 </body>
 </html>
+```[cite: 7]
