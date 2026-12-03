@@ -159,3 +159,3374 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: clamp(0.9rem, 3.2cqi, 1.05rem);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  .burger-lines {
+    width: clamp(15px, 4.2cqi, 18px);
+    height: clamp(12px, 3.4cqi, 14px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .burger-lines span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: #f8fafc;
+  }
+
+  /* ==========================================================================
+     MAIN VIEWPORT STAGE — FULL FLEXIBLE HEIGHT WITHOUT DEAD BOTTOM SPACE
+     ========================================================================== */
+  .main-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: clip;
+    padding: clamp(7px, 1.8vw, 12px) clamp(8px, 2.6vw, 14px) clamp(10px, 2.4vw, 14px);
+    display: flex;
+    flex-direction: column;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .view-pane {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 100%;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .view-pane.active {
+    display: flex;
+  }
+
+  /* ==========================================================================
+     LOBBY VIEW — FULL-HEIGHT SPREAD, STATS, FILTER/DIFFICULTY, MODES & ACTIONS
+     ========================================================================== */
+  .lobby-wrap {
+    flex: 1 1 auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(6px, 1.6vw, 10px);
+  }
+
+  .hero-banner {
+    text-align: center;
+    padding: clamp(2px, 0.8vw, 6px) clamp(6px, 2vw, 10px) 2px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(1.32rem, 6.2cqi, 2.15rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    background: linear-gradient(120deg, #ffffff 10%, #38bdf8 55%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin: 3px 0 0;
+    font-size: clamp(0.68rem, 2.3cqi, 0.8rem);
+    color: var(--text-muted);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(5px, 1.6vw, 8px);
+  }
+
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: clamp(5px, 1.5vw, 8px) clamp(4px, 1.2vw, 6px);
+    text-align: center;
+    min-width: 0;
+  }
+
+  .stat-val {
+    font-size: clamp(0.76rem, 3.1cqi, 1.04rem);
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-lbl {
+    margin-top: 2px;
+    font-size: clamp(0.56rem, 1.9cqi, 0.66rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .controls-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: clamp(6px, 1.8vw, 9px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 0.65fr));
+    gap: clamp(4px, 1.3vw, 6px);
+    align-items: center;
+  }
+
+  .cat-select {
+    width: 100%;
+    height: clamp(32px, 8.6cqi, 38px);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(148, 184, 255, 0.24);
+    background: #09152c;
+    color: #f8fafc;
+    font-size: clamp(0.7rem, 2.3cqi, 0.8rem);
+    font-weight: 650;
+    padding: 0 clamp(5px, 1.6vw, 8px);
+    outline: none;
+    min-width: 0;
+  }
+
+  .diff-btn {
+    height: clamp(32px, 8.6cqi, 38px);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(148, 184, 255, 0.2);
+    background: rgba(15, 31, 62, 0.85);
+    color: var(--text-muted);
+    font-size: clamp(0.66rem, 2.2cqi, 0.76rem);
+    font-weight: 750;
+    cursor: pointer;
+    padding: 0 3px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .diff-btn.active {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border-color: #7dd3fc;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+  }
+
+  .modes-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.8vw, 9px);
+    align-content: stretch;
+  }
+
+  .mode-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    padding: clamp(7px, 2vw, 11px) clamp(8px, 2.4vw, 12px);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    min-height: clamp(50px, 13cqi, 66px);
+    min-width: 0;
+  }
+
+  .mode-card.active {
+    border-color: #38bdf8;
+    background: linear-gradient(145deg, rgba(14, 116, 144, 0.36), rgba(30, 41, 89, 0.72));
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 10px 22px rgba(2, 132, 199, 0.22);
+  }
+
+  .mode-card:active {
+    transform: scale(0.98);
+  }
+
+  .mode-top {
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 1.5vw, 7px);
+    font-size: clamp(0.78rem, 2.8cqi, 0.92rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .mode-sub {
+    margin-top: 2px;
+    font-size: clamp(0.62rem, 2.0cqi, 0.72rem);
+    color: var(--text-muted);
+    line-height: 1.25;
+  }
+
+  .lobby-actions {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.6vw, 8px);
+    padding-top: 2px;
+  }
+
+  .start-btn {
+    width: 100%;
+    height: clamp(42px, 11cqi, 50px);
+    border: none;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #6366f1 100%);
+    color: #ffffff;
+    font-size: clamp(0.88rem, 3.2cqi, 1.04rem);
+    font-weight: 850;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
+    transition: transform 0.12s ease;
+  }
+
+  .start-btn:active {
+    transform: scale(0.985);
+  }
+
+  .secondary-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.8vw, 8px);
+  }
+
+  .sec-btn {
+    height: clamp(36px, 9.6cqi, 42px);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: rgba(18, 35, 68, 0.88);
+    color: #e2e8f0;
+    font-size: clamp(0.74rem, 2.5cqi, 0.84rem);
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     GAMEPLAY VIEW — 2X (100% LARGER) GAME BOARD TYPOGRAPHY & 2x2 ANSWER GRID
+     ========================================================================== */
+  .game-wrap {
+    flex: 1 1 auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--stage-gap);
+  }
+
+  .quiz-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(4px, 1.4vw, 8px);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: clamp(5px, 1.3vw, 8px) clamp(6px, 1.6vw, 10px);
+  }
+
+  .hud-btn {
+    height: clamp(28px, 7.6cqi, 34px);
+    padding: 0 clamp(7px, 2.2vw, 11px);
+    border-radius: clamp(7px, 2cqi, 9px);
+    border: 1px solid rgba(148, 184, 255, 0.24);
+    background: rgba(21, 41, 80, 0.9);
+    color: #f8fafc;
+    font-size: clamp(0.68rem, 2.2cqi, 0.78rem);
+    font-weight: 750;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hud-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #gameView .hud-btn {
+    height: auto;
+    min-height: clamp(36px, 9.2cqi, 46px);
+    padding: clamp(5px, 1.2vw, 8px) clamp(8px, 2.2vw, 13px);
+    font-size: clamp(1.15rem, 3.6cqi, 1.56rem);
+    font-weight: 800;
+    line-height: 1.12;
+  }
+
+  .hud-stats {
+    font-size: clamp(1.24rem, 4.1cqi, 1.64rem);
+    font-weight: 850;
+    line-height: 1.12;
+    color: #e0f2fe;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .quiz-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--stage-gap);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: clamp(7px, 1.8vw, 11px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(1.1rem, 3.3cqi, 1.4rem);
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+  }
+
+  .q-meta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .q-prompt {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1.65rem, 5.2vw, 2.25rem);
+    font-weight: 850;
+    line-height: 1.18;
+    color: #ffffff;
+  }
+
+  .stimulus-wrap {
+    flex: 1 1 auto;
+    min-height: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, 1.3vw, 8px);
+  }
+
+  .compare-pair {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.8vw, 9px);
+  }
+
+  .compare-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: clamp(6px, 1.6vw, 9px) clamp(5px, 1.4vw, 7px);
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(148, 184, 255, 0.24);
+    background: rgba(8, 18, 38, 0.76);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    min-width: 0;
+  }
+
+  .compare-slot-badge {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
+    font-weight: 850;
+    color: var(--text-muted);
+    background: rgba(15, 31, 62, 0.86);
+    border: 1px solid rgba(148, 184, 255, 0.24);
+    border-radius: 7px;
+    padding: 2px 8px;
+    line-height: 1.15;
+  }
+
+  .compare-slot.correct-pick {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+
+  .compare-slot.wrong-pick {
+    border-color: var(--bad-border);
+    background: var(--bad-bg);
+    color: var(--bad-text);
+  }
+
+  .compare-slot.reveal-correct {
+    border-color: var(--ok-border);
+    background: rgba(16, 185, 129, 0.14);
+  }
+
+  .compare-caption {
+    display: none;
+    font-size: clamp(1.45rem, 4.4cqi, 1.95rem);
+    font-weight: 850;
+    line-height: 1.16;
+    text-align: center;
+    max-width: 100%;
+    word-break: break-word;
+    transition: color 0.16s ease, transform 0.16s ease;
+  }
+
+  .compare-caption.revealed {
+    display: block;
+    font-size: clamp(1.52rem, 4.6cqi, 2.08rem);
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+
+  .compare-slot.correct-pick .compare-caption.revealed,
+  .compare-slot.reveal-correct .compare-caption.revealed {
+    color: var(--ok-text);
+  }
+
+  .compare-slot.wrong-pick .compare-caption.revealed {
+    color: var(--bad-text);
+  }
+
+  /* 100% larger pie baseline dynamically clamped against width & remaining stage height */
+  .pie-circle {
+    position: relative;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .pie-lg {
+    width: clamp(164px, min(52cqi, calc(var(--vh) * 31)), 256px);
+    height: clamp(164px, min(52cqi, calc(var(--vh) * 31)), 256px);
+    max-height: 33dvh;
+  }
+
+  .pie-md {
+    width: clamp(134px, min(42cqi, calc(var(--vh) * 24)), 202px);
+    height: clamp(134px, min(42cqi, calc(var(--vh) * 24)), 202px);
+    max-height: 26dvh;
+  }
+
+  .pie-sm {
+    width: clamp(88px, 24cqi, 118px);
+    height: clamp(88px, 24cqi, 118px);
+  }
+
+  .hex-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(4px, 1.1vw, 7px);
+    max-height: clamp(64px, calc(var(--vh) * 12.5), 104px);
+    overflow-y: auto;
+    padding: 0 2px;
+    width: 100%;
+  }
+
+  .hex-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px clamp(7px, 1.8vw, 10px);
+    border-radius: 999px;
+    background: rgba(7, 15, 32, 0.88);
+    border: 1px solid rgba(148, 184, 255, 0.22);
+    font-size: clamp(1.06rem, 3.1cqi, 1.36rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #e2e8f0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hex-pill.active-slice {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.25);
+    color: #ffffff;
+  }
+
+  .hex-dot {
+    width: clamp(12px, 3cqi, 16px);
+    height: clamp(12px, 3cqi, 16px);
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    flex: 0 0 auto;
+  }
+
+  .flag-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: clamp(7px, 2vw, 10px);
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: #0a162e;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    flex: 0 0 auto;
+  }
+
+  .flag-frame.stim {
+    width: clamp(148px, min(54cqi, calc(var(--vh) * 21)), 220px);
+    height: clamp(92px, min(34cqi, calc(var(--vh) * 14)), 138px);
+  }
+
+  .flag-frame.tile {
+    width: clamp(72px, 22cqi, 112px);
+    height: clamp(44px, 13.8cqi, 70px);
+  }
+
+  .flag-frame.atlas-thumb {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+  }
+
+  .flag-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .peel-veil {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: rgba(7, 15, 34, 0.88);
+    backdrop-filter: blur(8px);
+    padding: 6px;
+    text-align: center;
+    transition: opacity 0.25s ease;
+  }
+
+  .peel-veil.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .peel-btn {
+    margin-top: 2px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #7dd3fc;
+    background: rgba(14, 165, 233, 0.28);
+    color: #ffffff;
+    font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
+    font-weight: 850;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+
+  .clue-box {
+    width: 100%;
+    background: rgba(8, 18, 38, 0.9);
+    border: 1px solid rgba(125, 211, 252, 0.34);
+    border-radius: var(--radius-sm);
+    padding: clamp(8px, 2vw, 13px) clamp(10px, 2.4vw, 15px);
+    font-size: clamp(1.65rem, 4.9cqi, 2.35rem);
+    font-weight: 850;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    text-align: center;
+    text-wrap: balance;
+    word-break: break-word;
+  }
+
+  .clue-box .clue-region {
+    color: #7dd3fc;
+    font-weight: 900;
+  }
+
+  .peel-clue-text {
+    font-size: clamp(1.42rem, 4.2cqi, 1.92rem);
+    font-weight: 850;
+    line-height: 1.16;
+    color: #ffffff;
+    text-wrap: balance;
+    word-break: break-word;
+  }
+
+  /* STRICT 2x2 ANSWER GRID — 2X ANSWER PILL FONTS */
+  .answers-grid {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(5px, 1.6vw, 8px);
+  }
+
+  .ans-pill {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 0.9vw, 6px);
+    min-height: clamp(66px, calc(var(--vh) * 10.2), 94px);
+    padding: clamp(6px, 1.5vw, 10px) clamp(7px, 1.8vw, 11px) clamp(6px, 1.5vw, 10px) clamp(24px, 6cqi, 32px);
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(148, 184, 255, 0.22);
+    background: rgba(11, 23, 48, 0.92);
+    color: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    min-width: 0;
+  }
+
+  .ans-pill.name-only {
+    min-height: clamp(58px, calc(var(--vh) * 8.6), 82px);
+    padding: clamp(7px, 1.6vw, 11px) clamp(8px, 2vw, 12px) clamp(7px, 1.6vw, 11px) clamp(24px, 6cqi, 34px);
+  }
+
+  .ans-pill:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .ans-pill:disabled {
+    cursor: default;
+  }
+
+  .ans-pill.ans-correct {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
+  }
+
+  .ans-pill.ans-wrong {
+    border-color: var(--bad-border);
+    background: var(--bad-bg);
+    color: var(--bad-text);
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.45);
+  }
+
+  .ans-pill.ans-reveal {
+    border-color: var(--ok-border);
+    background: rgba(16, 185, 129, 0.13);
+  }
+
+  .ans-slot-tag {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: clamp(1.06rem, 3cqi, 1.36rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text-muted);
+  }
+
+  .ans-label {
+    font-size: clamp(1.36rem, 4.1cqi, 1.78rem);
+    font-weight: 850;
+    line-height: 1.14;
+    text-align: center;
+    max-width: 100%;
+    word-break: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .advance-bar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+    font-size: clamp(1.1rem, 3.2cqi, 1.42rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-muted);
+  }
+
+  #gameView #nextNowBtn {
+    height: auto !important;
+    min-height: 30px;
+    padding: 3px 10px !important;
+    font-size: clamp(1.08rem, 3.1cqi, 1.36rem) !important;
+  }
+
+  .advance-track {
+    flex: 1 1 auto;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 184, 255, 0.16);
+    overflow: hidden;
+  }
+
+  .advance-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    transition: width linear;
+  }
+
+  /* ==========================================================================
+     ATLAS & SCORECARD VIEWS
+     ========================================================================== */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: clamp(0.92rem, 3.2cqi, 1.08rem);
+    font-weight: 850;
+  }
+
+  .atlas-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .search-input {
+    height: clamp(32px, 8.6cqi, 38px);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: #09152c;
+    color: #ffffff;
+    font-size: clamp(0.74rem, 2.4cqi, 0.84rem);
+    padding: 0 10px;
+    outline: none;
+    min-width: 0;
+  }
+
+  .hex-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chip-btn {
+    flex: 0 0 auto;
+    height: clamp(26px, 7cqi, 30px);
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(15, 31, 62, 0.85);
+    color: var(--text-muted);
+    font-size: clamp(0.64rem, 2cqi, 0.72rem);
+    font-weight: 750;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .chip-btn.active {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.25);
+    color: #ffffff;
+  }
+
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.8vw, 9px);
+  }
+
+  .atlas-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: clamp(6px, 1.6vw, 9px);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-main);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .atlas-name {
+    font-size: clamp(0.7rem, 2.3cqi, 0.8rem);
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .atlas-cat {
+    font-size: clamp(0.58rem, 1.85cqi, 0.66rem);
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .score-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .round-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .round-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    font-size: clamp(0.7rem, 2.2cqi, 0.78rem);
+  }
+
+  .round-item.ok {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .round-item.bad {
+    border-color: rgba(244, 63, 94, 0.55);
+  }
+
+  /* ==========================================================================
+     3-STRIPE DRAWER & DETAIL MODAL
+     ========================================================================== */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 16, 0.68);
+    backdrop-filter: blur(4px);
+    display: none;
+    z-index: 40;
+  }
+
+  .drawer-backdrop.open {
+    display: block;
+  }
+
+  .drawer-panel {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: min(292px, 84vw);
+    height: 100vh;
+    height: 100svh;
+    height: calc(var(--vh) * 100);
+    background: #0b1730;
+    border-left: 1px solid var(--card-border);
+    padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 45;
+    transition: right 0.2s ease;
+    overflow-y: auto;
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drawer-panel.open {
+    right: 0;
+  }
+
+  .drawer-item {
+    width: 100%;
+    min-height: clamp(36px, 9.5cqi, 42px);
+    padding: 0 clamp(9px, 2.6vw, 12px);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: rgba(18, 36, 72, 0.85);
+    color: #f8fafc;
+    font-size: clamp(0.74rem, 2.4cqi, 0.84rem);
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 16, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(10px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: min(460px, 94vw);
+    max-height: min(88dvh, calc(var(--vh) * 90));
+    overflow-y: auto;
+    overflow-x: clip;
+    background: #0c1934;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    border-radius: var(--radius-lg);
+    padding: clamp(10px, 2.8vw, 14px);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(7px, 2vw, 10px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .twin-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .twin-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--card-border);
+    background: rgba(8, 18, 38, 0.85);
+    color: var(--text-main);
+    font-size: clamp(0.6rem, 1.9cqi, 0.7rem);
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  /* ==========================================================================
+     2-SECOND TOAST NOTIFICATION
+     ========================================================================== */
+  .toast-banner {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + var(--safe-bottom));
+    transform: translate(-50%, 16px);
+    max-width: min(92vw, 420px);
+    padding: clamp(6px, 1.8vw, 8px) clamp(11px, 3vw, 14px);
+    border-radius: 999px;
+    background: rgba(10, 22, 48, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #f8fafc;
+    font-size: clamp(0.68rem, 2.2cqi, 0.8rem);
+    font-weight: 750;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 60;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ==========================================================================
+     7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
+     ========================================================================== */
+  #splashScreen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+    background: radial-gradient(circle at 50% 42%, #132954 0%, #081226 62%, #040914 100%);
+    z-index: 80;
+    overflow-x: clip;
+  }
+
+  #splashScreen.open {
+    display: flex;
+  }
+
+  .splash-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .splash-brand {
+    font-size: clamp(1.25rem, 5.6vw, 2rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(100deg, #ffffff, #7dd3fc 55%, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .splash-skip {
+    height: clamp(30px, 8vw, 35px);
+    padding: 0 clamp(10px, 2.8vw, 13px);
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    background: rgba(15, 34, 72, 0.85);
+    color: #e0f2fe;
+    font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .splash-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: clamp(150px, calc(var(--vh) * 28), 320px);
+    width: 100%;
+    margin: 6px 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(125, 168, 255, 0.16);
+    background: rgba(5, 11, 24, 0.55);
+    overflow: hidden;
+  }
+
+  #splashCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .splash-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .splash-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 184, 255, 0.16);
+    overflow: hidden;
+  }
+
+  .splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+  }
+
+  /* ==========================================================================
+     SHORT / LANDSCAPE PHONE ADAPTATION & ULTRA-COMPACT WIDTHS
+     ========================================================================== */
+  @media (max-width: 360px) {
+    .filter-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cat-select {
+      grid-column: 1 / -1;
+    }
+    .atlas-filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-height: 540px) and (orientation: landscape) {
+    :root {
+      --stage-gap: 4px;
+    }
+    .clue-box {
+      font-size: clamp(1.32rem, 3.6vw, 1.72rem);
+      padding: 6px 10px;
+      line-height: 1.15;
+    }
+    .peel-clue-text {
+      font-size: clamp(1.18rem, 3.2vw, 1.54rem);
+      line-height: 1.14;
+    }
+    .hero-sub,
+    .mode-sub {
+      display: none;
+    }
+    .lobby-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .hero-banner {
+      grid-column: 1;
+      text-align: left;
+      padding: 0 4px;
+    }
+    .stats-strip {
+      grid-column: 2;
+      gap: 4px;
+    }
+    .controls-card {
+      grid-column: 1 / -1;
+      padding: 5px 7px;
+    }
+    .modes-grid {
+      grid-column: 1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .mode-card {
+      min-height: 40px;
+      padding: 5px 7px;
+    }
+    .lobby-actions {
+      grid-column: 2;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .start-btn {
+      height: 36px;
+      font-size: 0.84rem;
+    }
+    .sec-btn {
+      height: 32px;
+      font-size: 0.72rem;
+    }
+    .game-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 5px;
+    }
+    .quiz-hud {
+      grid-column: 1 / -1;
+      padding: 4px 7px;
+    }
+    #gameView .hud-btn {
+      min-height: 30px;
+      padding: 3px 8px;
+      font-size: clamp(1.02rem, 2.7vw, 1.28rem);
+    }
+    .hud-stats {
+      font-size: clamp(1.08rem, 2.9vw, 1.36rem);
+    }
+    .quiz-card {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      padding: 6px 8px;
+      gap: 5px 10px;
+    }
+    .q-meta {
+      grid-column: 1 / -1;
+      font-size: clamp(0.98rem, 2.5vw, 1.22rem);
+    }
+    .stimulus-wrap {
+      grid-column: 1;
+      grid-row: 2;
+      min-height: 0;
+    }
+    .answers-grid {
+      grid-column: 2;
+      grid-row: 2;
+      gap: 5px;
+    }
+    .advance-bar-wrap {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      min-height: 20px;
+      font-size: clamp(0.98rem, 2.5vw, 1.22rem);
+    }
+    .pie-lg {
+      width: clamp(112px, calc(var(--vh) * 32), 168px);
+      height: clamp(112px, calc(var(--vh) * 32), 168px);
+      max-height: 39dvh;
+    }
+    .pie-md {
+      width: clamp(96px, calc(var(--vh) * 26), 144px);
+      height: clamp(96px, calc(var(--vh) * 26), 144px);
+      max-height: 32dvh;
+    }
+    .ans-pill {
+      min-height: 46px;
+      padding: 4px 6px 4px 22px;
+    }
+    .ans-pill.name-only {
+      min-height: 42px;
+      padding: 4px 8px 4px 24px;
+    }
+    .ans-label {
+      font-size: clamp(1.16rem, 3.1vw, 1.48rem);
+    }
+    .ans-slot-tag {
+      font-size: clamp(0.96rem, 2.4vw, 1.18rem);
+    }
+    .hex-pill {
+      font-size: clamp(0.96rem, 2.4vw, 1.18rem);
+    }
+    .compare-caption.revealed {
+      font-size: clamp(1.24rem, 3.3vw, 1.56rem);
+    }
+    .clue-box .clue-region {
+      font-size: clamp(1.22rem, 3.3vw, 1.58rem);
+    }
+    .splash-canvas-wrap {
+      min-height: 110px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">⛶</button>
+    </div>
+    <div class="brand-center" id="brandHomeBtn" title="VexilloPie">
+      <span class="brand-title">VexilloPie</span>
+    </div>
+    <div class="top-right">
+      <span class="status-badge" id="topBadge">v1.37.00</span>
+      <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
+        <span class="burger-lines"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE -->
+  <main class="main-stage" id="mainStage">
+    <!-- LOBBY VIEW -->
+    <section id="lobbyView" class="view-pane active" aria-label="Lobby">
+      <div class="lobby-wrap">
+        <div class="hero-banner">
+          <h1 class="hero-title">VexilloPie</h1>
+          <p class="hero-sub">Exact HEX Flag Proportions • Sub-1% Slice Engine • PIE → FLAG Primary</p>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div class="stat-val" id="statBest">0</div>
+            <div class="stat-lbl">Best</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statStreak">0</div>
+            <div class="stat-lbl">Streak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statWeak">0</div>
+            <div class="stat-lbl">Weak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statDailyDate">--/--/----</div>
+            <div class="stat-lbl">Daily</div>
+          </div>
+        </div>
+
+        <div class="controls-card">
+          <div class="filter-row">
+            <select id="categorySelect" class="cat-select" aria-label="Select Flag Subset"></select>
+            <button type="button" class="diff-btn" data-diff="EASY">Easy</button>
+            <button type="button" class="diff-btn active" data-diff="MEDIUM">Med</button>
+            <button type="button" class="diff-btn" data-diff="HARD">Hard</button>
+            <button type="button" class="diff-btn" data-diff="EXPERT">Exp</button>
+          </div>
+        </div>
+
+        <div class="modes-grid" id="modesGrid">
+          <button type="button" class="mode-card active" data-mode="PIE2FLAG">
+            <div class="mode-top"><span>🥧</span><span>Pie → Flag</span></div>
+            <div class="mode-sub">Primary mode • Match HEX pie to flag</div>
+          </button>
+          <button type="button" class="mode-card" data-mode="FLAG2PIE">
+            <div class="mode-top"><span>🚩</span><span>Flag → Pie</span></div>
+            <div class="mode-sub">Match flag to distinct HEX pie</div>
+          </button>
+          <button type="button" class="mode-card" data-mode="COMPARE">
+            <div class="mode-top"><span>⚖️</span><span>Compare 2 Pies</span></div>
+            <div class="mode-sub">Entity clue vs two side-by-side pies</div>
+          </button>
+          <button type="button" class="mode-card" data-mode="PEEL">
+            <div class="mode-top"><span>🧩</span><span>Peel-Back</span></div>
+            <div class="mode-sub">Progressive reveal &amp; clue peel</div>
+          </button>
+          <button type="button" class="mode-card" data-mode="DAILY">
+            <div class="mode-top"><span>📅</span><span>Daily Challenge</span></div>
+            <div class="mode-sub" id="dailySubLabel">Seeded DD/MM/YYYY</div>
+          </button>
+          <button type="button" class="mode-card" data-mode="WEAK">
+            <div class="mode-top"><span>🔁</span><span>Weak Flags</span></div>
+            <div class="mode-sub" id="weakSubLabel">0 saved missed banners</div>
+          </button>
+        </div>
+
+        <div class="lobby-actions">
+          <button type="button" class="start-btn" id="startQuizBtn">▶ Start Session</button>
+          <div class="secondary-row">
+            <button type="button" class="sec-btn" id="openAtlasBtn">🗺️ Flag Atlas</button>
+            <button type="button" class="sec-btn" id="openScorecardBtn">📊 Scorecard</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY VIEW -->
+    <section id="gameView" class="view-pane" aria-label="Game">
+      <div class="game-wrap">
+        <div class="quiz-hud">
+          <button type="button" class="hud-btn" id="backLobbyBtn">← Lobby</button>
+          <div class="hud-stats" id="hudStats">1/10 • 0 pts • 🔥 0</div>
+          <button type="button" class="hud-btn" id="hintBtn">💡 Hint 0/3</button>
+        </div>
+
+        <div class="quiz-card">
+          <div class="q-meta">
+            <span id="qTagLeft">PIE → FLAG • ALL FLAGS</span>
+            <span id="qTagRight">115 PTS</span>
+          </div>
+
+          <div class="stimulus-wrap" id="stimulusWrap"></div>
+
+          <div class="answers-grid" id="answersGrid"></div>
+
+          <div class="advance-bar-wrap">
+            <span id="advanceStatusText">Select an answer</span>
+            <div class="advance-track">
+              <div class="advance-fill" id="advanceFill"></div>
+            </div>
+            <button type="button" class="hud-btn" id="nextNowBtn" style="display:none;">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATLAS VIEW -->
+    <section id="atlasView" class="view-pane" aria-label="Flag Atlas">
+      <div class="panel-header">
+        <h2 class="panel-title">Flag &amp; HEX Atlas</h2>
+        <button type="button" class="hud-btn" id="atlasBackBtn">← Back</button>
+      </div>
+      <div class="atlas-filters">
+        <input type="search" id="atlasSearchInput" class="search-input" placeholder="Search country, group, or #HEX..." />
+        <select id="atlasCatSelect" class="cat-select" style="width:auto;min-width:118px;"></select>
+      </div>
+      <div class="hex-chips" id="hexChips"></div>
+      <div class="atlas-grid" id="atlasGrid"></div>
+    </section>
+
+    <!-- SCORECARD VIEW -->
+    <section id="scorecardView" class="view-pane" aria-label="Scorecard">
+      <div class="panel-header">
+        <h2 class="panel-title">Session Scorecard</h2>
+        <button type="button" class="hud-btn" id="scoreBackBtn">← Back</button>
+      </div>
+      <div class="score-summary" id="scoreSummary"></div>
+      <div class="round-list" id="roundList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 3-STRIPE MENU DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer-panel" id="drawerPanel" aria-label="Menu Drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <strong style="font-size:0.95rem;">VexilloPie Menu</strong>
+    <button type="button" class="hud-btn" id="closeDrawerBtn">✕</button>
+  </div>
+  <button type="button" class="drawer-item" id="menuLobbyBtn"><span>🏠 Lobby</span><span>›</span></button>
+  <button type="button" class="drawer-item" id="menuAtlasBtn"><span>🗺️ Flag Atlas</span><span>›</span></button>
+  <button type="button" class="drawer-item" id="menuScoreBtn"><span>📊 Scorecard</span><span>›</span></button>
+  <button type="button" class="drawer-item" id="menuReplaySplashBtn"><span>🌐 Replay 7s Globe</span><span>›</span></button>
+  <button type="button" class="drawer-item" id="menuFullscreenBtn"><span>⛶ Fullscreen Mode</span><span id="menuFsState">Off</span></button>
+  <button type="button" class="drawer-item" id="menuSoundBtn"><span>🔊 Sound Effects</span><span id="menuSoundState">On</span></button>
+  <button type="button" class="drawer-item" id="menuHapticsBtn"><span>📳 Haptics</span><span id="menuHapticsState">On</span></button>
+  <button type="button" class="drawer-item" id="menuResetWeakBtn" style="border-color:rgba(244,63,94,0.35);color:#fda4af;"><span>🗑️ Clear Weak Flags</span><span>×</span></button>
+</aside>
+
+<!-- FLAG & PIE DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="Flag Inspector">
+  <div class="modal-box" id="detailModalBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <button type="button" class="hud-btn" id="modalPrevBtn">‹ Prev</button>
+      <strong id="modalTitle" style="font-size:0.95rem;text-align:center;flex:1;">Flag</strong>
+      <button type="button" class="hud-btn" id="modalNextBtn">Next ›</button>
+      <button type="button" class="hud-btn" id="modalCloseBtn">✕</button>
+    </div>
+    <div id="modalBody" style="display:flex;flex-direction:column;align-items:center;gap:8px;"></div>
+    <div>
+      <div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">SIMILAR HEX PIES</div>
+      <div class="twin-row" id="modalTwins"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2-SECOND TOAST -->
+<div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+<!-- 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN -->
+<div id="splashScreen" class="open" role="dialog" aria-label="VexilloPie 7-Second Globe Splash">
+  <div class="splash-top">
+    <div class="splash-brand">VexilloPie</div>
+    <button type="button" class="splash-skip" id="splashSkipBtn">Skip →</button>
+  </div>
+  <div class="splash-canvas-wrap" id="splashCanvasWrap">
+    <canvas id="splashCanvas"></canvas>
+  </div>
+  <div class="splash-footer">
+    <div class="splash-bar">
+      <div class="splash-bar-fill" id="splashBarFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. SAFE STORAGE WRAPPER (LOCALSTORAGE WITH IN-MEMORY FALLBACK)
+     ========================================================================== */
+  const memoryStore = new Map();
+
+  function syncViewportMetrics() {
+    try {
+      const vv = window.visualViewport;
+      const rawH = vv && typeof vv.height === 'number' && vv.height > 0
+        ? vv.height
+        : (window.innerHeight || document.documentElement.clientHeight || 640);
+      const vhPx = rawH * 0.01;
+      document.documentElement.style.setProperty('--vh', `${vhPx.toFixed(3)}px`);
+      const appShellEl = document.getElementById('appShell');
+      if (appShellEl) {
+        appShellEl.style.height = `${Math.round(rawH)}px`;
+        appShellEl.style.minHeight = `${Math.round(rawH)}px`;
+      }
+    } catch (_) {}
+  }
+
+  function safeGetItem(key) {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem(key);
+      }
+    } catch (_) {}
+    return memoryStore.has(key) ? memoryStore.get(key) : null;
+  }
+
+  function safeSetItem(key, val) {
+    try {
+      memoryStore.set(key, String(val));
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(key, String(val));
+      }
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     2. DATE FORMATTING (DD/MM/YYYY) & TOAST ENGINE (2 SECONDS)
+     ========================================================================== */
+  function formatDDMMYYYY(dateObj) {
+    try {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(d.getFullYear());
+      return dd + '/' + mm + '/' + yyyy;
+    } catch (_) {
+      return '01/01/2026';
+    }
+  }
+
+  let toastTimerId = null;
+  function showToast2s(message) {
+    try {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = String(message || '');
+      el.classList.add('show');
+      if (toastTimerId) clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => {
+        try {
+          el.classList.remove('show');
+        } catch (_) {}
+      }, 2000);
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     3. AUDIO & HAPTICS FEEDBACK
+     ========================================================================== */
+  let audioCtx = null;
+  function playTone(freq, duration, type) {
+    try {
+      if (!appState.soundOn) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + (duration || 0.14));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.14));
+    } catch (_) {}
+  }
+
+  function triggerHaptic(pattern) {
+    try {
+      if (!appState.hapticsOn) return;
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern || 18);
+      }
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     4. VEXILLOLOGICAL CATALOG — 197 SOVEREIGN NATIONS + 15 NON-COUNTRY CATS
+        WITH EXACT #RRGGBB HEX PROPORTIONS & SUB-1% (0.1%-0.9%) DETAILS
+     ========================================================================== */
+  const NON_COUNTRY_CATEGORIES = [
+    'Sub-National NA & EU',
+    'Sub-National Global',
+    'Famous Cities',
+    'Historical & Defunct',
+    'Micronations & Unrecognized',
+    'International Organizations',
+    'Heraldic & Royal Standards',
+    'ICS Maritime Signal Flags',
+    'Racing & Motorsport',
+    'Military & Naval',
+    'Cultural & Indigenous',
+    'Linguistic & Conlang',
+    'Sports & Yachting',
+    'Territories & Dependencies',
+    'Vexillological Standards'
+  ];
+
+  // 197 Sovereign Nations (193 UN members + 2 UN observers + Cook Islands & Niue)
+  const SOVEREIGN_NATIONS = [
+    ['AF', 'Afghanistan', 'Central Asia', 'Kabul', 'Hindu Kush & Amu Darya basin', [['#FFFFFF', 74.0], ['#000000', 25.2], ['#1B5E20', 0.8]]],
+    ['AL', 'Albania', 'Balkans', 'Tirana', 'Adriatic & Ionian mountain republic', [['#E41E20', 91.5], ['#000000', 8.0], ['#D4AF37', 0.5]]],
+    ['DZ', 'Algeria', 'North Africa', 'Algiers', 'Largest country in Africa by area', [['#006233', 48.6], ['#FFFFFF', 46.8], ['#D21034', 4.6]]],
+    ['AD', 'Andorra', 'Pyrenees', 'Andorra la Vella', 'Co-principality in the eastern Pyrenees', [['#10069F', 34.0], ['#FEDD00', 34.0], ['#D50032', 31.2], ['#9A3324', 0.5], ['#00843D', 0.3]]],
+    ['AO', 'Angola', 'Southern Africa', 'Luanda', 'Atlantic coast nation with Cabinda exclave', [['#CC092F', 49.5], ['#000000', 48.8], ['#FFCB00', 1.7]]],
+    ['AG', 'Antigua and Barbuda', 'Caribbean', 'St. John’s', 'Eastern Caribbean twin-island nation', [['#CE1126', 44.0], ['#000000', 22.0], ['#0072C6', 18.0], ['#FFFFFF', 15.1], ['#FCD116', 0.9]]],
+    ['AR', 'Argentina', 'South America', 'Buenos Aires', 'Spans from subtropical north to Patagonia', [['#74ACDF', 65.8], ['#FFFFFF', 32.8], ['#F6B40E', 1.1], ['#5B3A1E', 0.3]]],
+    ['AM', 'Armenia', 'Caucasus', 'Yerevan', 'Highland republic in the South Caucasus', [['#D90012', 33.3], ['#0033A0', 33.3], ['#F2A800', 33.4]]],
+    ['AU', 'Australia', 'Oceania', 'Canberra', 'Mainland continent & Tasmania', [['#00008B', 78.2], ['#FFFFFF', 14.4], ['#FF0000', 7.4]]],
+    ['AT', 'Austria', 'Central Europe', 'Vienna', 'Danube & Alpine republic', [['#ED2939', 66.7], ['#FFFFFF', 33.3]]],
+    ['AZ', 'Azerbaijan', 'Caucasus', 'Baku', 'Caspian Sea nation at Europe-Asia boundary', [['#00B5E2', 33.3], ['#EF3340', 32.1], ['#509E2F', 33.3], ['#FFFFFF', 1.3]]],
+    ['BS', 'Bahamas', 'Caribbean', 'Nassau', 'Atlantic coral archipelago of ~700 islands', [['#00778B', 66.6], ['#FFC72C', 16.7], ['#000000', 16.7]]],
+    ['BH', 'Bahrain', 'Persian Gulf', 'Manama', 'Persian Gulf island kingdom', [['#CE1126', 75.0], ['#FFFFFF', 25.0]]],
+    ['BD', 'Bangladesh', 'South Asia', 'Dhaka', 'Ganges-Brahmaputra delta nation', [['#006A4E', 84.0], ['#F42A41', 16.0]]],
+    ['BB', 'Barbados', 'Caribbean', 'Bridgetown', 'Eastern Caribbean coral island', [['#00267F', 66.6], ['#FFC726', 31.8], ['#000000', 1.6]]],
+    ['BY', 'Belarus', 'Eastern Europe', 'Minsk', 'Landlocked Eastern European republic', [['#C8313E', 62.0], ['#4AA657', 28.0], ['#FFFFFF', 9.2], ['#B22222', 0.8]]],
+    ['BE', 'Belgium', 'Western Europe', 'Brussels', 'North Sea nation in the Low Countries', [['#000000', 33.3], ['#FDDA24', 33.3], ['#EF3340', 33.4]]],
+    ['BZ', 'Belize', 'Central America', 'Belmopan', 'Caribbean coast & Mesoamerican barrier reef', [['#003F87', 74.0], ['#D90F19', 18.0], ['#FFFFFF', 6.4], ['#228B22', 0.9], ['#8B4513', 0.7]]],
+    ['BJ', 'Benin', 'West Africa', 'Porto-Novo', 'Gulf of Guinea nation in West Africa', [['#008751', 33.3], ['#FCD116', 33.3], ['#E8112D', 33.4]]],
+    ['BT', 'Bhutan', 'Himalayas', 'Thimphu', 'Druk Yul in the eastern Himalayas', [['#FFCD00', 48.2], ['#FF671F', 48.0], ['#FFFFFF', 3.4], ['#3B4252', 0.4]]],
+    ['BO', 'Bolivia', 'South America', 'Sucre / La Paz', 'Andean & Amazonian South American state', [['#D52B1E', 33.3], ['#F9E300', 33.3], ['#007934', 33.4]]],
+    ['BA', 'Bosnia and Herzegovina', 'Balkans', 'Sarajevo', 'Dinaric Alps nation in western Balkans', [['#002395', 74.5], ['#FECB00', 21.5], ['#FFFFFF', 4.0]]],
+    ['BW', 'Botswana', 'Southern Africa', 'Gaborone', 'Okavango Delta & Kalahari nation', [['#75AADB', 77.8], ['#000000', 11.1], ['#FFFFFF', 11.1]]],
+    ['BR', 'Brazil', 'South America', 'Brasília', 'Largest country in Latin America', [['#009739', 64.2], ['#FEDD00', 22.4], ['#002776', 11.8], ['#FFFFFF', 1.6]]],
+    ['BN', 'Brunei', 'Southeast Asia', 'Bandar Seri Begawan', 'Sultanate on northern Borneo', [['#F7E017', 58.0], ['#FFFFFF', 21.0], ['#000000', 19.6], ['#CF142B', 1.4]]],
+    ['BG', 'Bulgaria', 'Balkans', 'Sofia', 'Black Sea Balkan republic', [['#FFFFFF', 33.3], ['#00966E', 33.3], ['#D62612', 33.4]]],
+    ['BF', 'Burkina Faso', 'West Africa', 'Ouagadougou', 'Sahelian nation in West Africa', [['#EF2B2D', 48.6], ['#009E49', 48.6], ['#FCD116', 2.8]]],
+    ['BI', 'Burundi', 'East Africa', 'Gitega', 'African Great Lakes republic', [['#CE1126', 34.0], ['#1EB53A', 34.0], ['#FFFFFF', 31.2], ['#E11D48', 0.8]]],
+    ['CV', 'Cabo Verde', 'Atlantic / West Africa', 'Praia', 'Macaronesian island archipelago', [['#003893', 78.0], ['#FFFFFF', 10.0], ['#CF2027', 8.3], ['#F7D116', 3.7]]],
+    ['KH', 'Cambodia', 'Southeast Asia', 'Phnom Penh', 'Mekong & Angkor kingdom in Southeast Asia', [['#032EA1', 50.0], ['#E00025', 42.2], ['#FFFFFF', 7.8]]],
+    ['CM', 'Cameroon', 'Central Africa', 'Yaoundé', 'Gulf of Guinea & Central African state', [['#007A5E', 33.3], ['#CE1126', 30.8], ['#FCD116', 35.9]]],
+    ['CA', 'Canada', 'North America', 'Ottawa', 'Second-largest country by land area', [['#FF0000', 56.2], ['#FFFFFF', 43.8]]],
+    ['CF', 'Central African Republic', 'Central Africa', 'Bangui', 'Landlocked north-central African state', [['#003082', 23.0], ['#FFFFFF', 22.4], ['#289728', 23.0], ['#FFCE00', 23.0], ['#D21034', 8.6]]],
+    ['TD', 'Chad', 'Central Africa', 'N’Djamena', 'Lake Chad & Sahel nation', [['#002664', 33.3], ['#FECB00', 33.3], ['#C60C30', 33.4]]],
+    ['CL', 'Chile', 'South America', 'Santiago', 'Pacific strip between Andes & ocean', [['#D52B1E', 50.0], ['#FFFFFF', 38.2], ['#0039A6', 11.8]]],
+    ['CN', 'China', 'East Asia', 'Beijing', 'East Asian continental power', [['#DE2910', 95.6], ['#FFDE00', 4.4]]],
+    ['CO', 'Colombia', 'South America', 'Bogotá', 'Borders both Pacific and Caribbean', [['#FCD116', 50.0], ['#003893', 25.0], ['#CE1126', 25.0]]],
+    ['KM', 'Comoros', 'Indian Ocean', 'Moroni', 'Volcanic islands in Mozambique Channel', [['#FFC61E', 24.2], ['#FFFFFF', 25.4], ['#EF2B2D', 24.2], ['#003DA5', 24.2], ['#3A75C4', 0.4], ['#239F40', 1.6]]],
+    ['CG', 'Congo, Republic of the', 'Central Africa', 'Brazzaville', 'Congo Basin & Atlantic state', [['#009543', 42.5], ['#FBDE4A', 15.0], ['#DC241F', 42.5]]],
+    ['CD', 'Congo, Democratic Republic of the', 'Central Africa', 'Kinshasa', 'Second-largest African country by area', [['#007FFF', 84.5], ['#F7D618', 6.8], ['#CE1021', 8.7]]],
+    ['CR', 'Costa Rica', 'Central America', 'San José', 'Central American isthmus republic', [['#002B7F', 33.4], ['#FFFFFF', 33.2], ['#CE1126', 33.4]]],
+    ['CI', 'Côte d\'Ivoire', 'West Africa', 'Yamoussoukro', 'Gulf of Guinea West African nation', [['#F77F00', 33.3], ['#FFFFFF', 33.3], ['#009E60', 33.4]]],
+    ['HR', 'Croatia', 'Adriatic / Balkans', 'Zagreb', 'Adriatic & Dinaric republic', [['#FF0000', 36.4], ['#FFFFFF', 35.8], ['#171796', 26.9], ['#0093DD', 0.5], ['#F7D117', 0.4]]],
+    ['CU', 'Cuba', 'Caribbean', 'Havana', 'Largest island in the Caribbean', [['#002A8F', 40.8], ['#FFFFFF', 41.2], ['#CF142B', 18.0]]],
+    ['CY', 'Cyprus', 'Eastern Mediterranean', 'Nicosia', 'Eastern Mediterranean island republic', [['#FFFFFF', 88.2], ['#D47600', 9.2], ['#4E7E36', 2.6]]],
+    ['CZ', 'Czechia', 'Central Europe', 'Prague', 'Bohemian & Moravian Central European state', [['#FFFFFF', 41.5], ['#D7141A', 41.5], ['#11457E', 17.0]]],
+    ['DK', 'Denmark', 'Nordic Europe', 'Copenhagen', 'Jutland & Danish archipelago kingdom', [['#C8102E', 76.2], ['#FFFFFF', 23.8]]],
+    ['DJ', 'Djibouti', 'Horn of Africa', 'Djibouti City', 'Bab el-Mandeb & Gulf of Aden nation', [['#6AB2E7', 44.0], ['#12AD2B', 44.0], ['#FFFFFF', 10.6], ['#D7141A', 1.4]]],
+    ['DM', 'Dominica', 'Caribbean', 'Roseau', 'Windward Islands nature island', [['#006B3F', 76.0], ['#FCD116', 7.2], ['#000000', 7.2], ['#FFFFFF', 6.4], ['#D41C30', 2.4], ['#5B2C6F', 0.8]]],
+    ['DO', 'Dominican Republic', 'Caribbean', 'Santo Domingo', 'Eastern Hispaniola Caribbean nation', [['#002D62', 38.0], ['#CE1126', 38.0], ['#FFFFFF', 22.6], ['#006633', 0.8], ['#FCD116', 0.6]]],
+    ['EC', 'Ecuador', 'South America', 'Quito', 'Equatorial Andes, coast & Galápagos', [['#FFDD00', 44.6], ['#034EA2', 33.4], ['#ED1C24', 21.2], ['#6B3E26', 0.5], ['#00853F', 0.3]]],
+    ['EG', 'Egypt', 'North Africa / Sinai', 'Cairo', 'Nile & Sinai transcontinental nation', [['#CE1126', 33.3], ['#FFFFFF', 32.1], ['#000000', 33.3], ['#C09300', 1.3]]],
+    ['SV', 'El Salvador', 'Central America', 'San Salvador', 'Pacific Central American republic', [['#0F47AF', 64.5], ['#FFFFFF', 34.2], ['#00853F', 0.7], ['#FCD116', 0.6]]],
+    ['GQ', 'Equatorial Guinea', 'Central Africa', 'Malabo / Ciudad de la Paz', 'Río Muni & Gulf of Guinea islands', [['#3E9A04', 29.0], ['#FFFFFF', 29.5], ['#E32118', 29.0], ['#0073CE', 11.4], ['#6B4423', 0.6], ['#FCD116', 0.5]]],
+    ['ER', 'Eritrea', 'Horn of Africa', 'Asmara', 'Red Sea Horn of Africa nation', [['#EA0437', 48.0], ['#4189DD', 26.0], ['#12AD2B', 24.4], ['#FCD116', 1.6]]],
+    ['EE', 'Estonia', 'Baltic Europe', 'Tallinn', 'Northernmost Baltic republic', [['#0072CE', 33.3], ['#000000', 33.3], ['#FFFFFF', 33.4]]],
+    ['SZ', 'Eswatini', 'Southern Africa', 'Mbabane / Lobamba', 'Southern African monarchy', [['#3E5EB9', 46.0], ['#FCD116', 11.0], ['#B11623', 35.0], ['#FFFFFF', 4.4], ['#111111', 3.6]]],
+    ['ET', 'Ethiopia', 'Horn of Africa', 'Addis Ababa', 'Ethiopian Highlands nation', [['#078930', 33.3], ['#FCDD09', 32.1], ['#DA121A', 33.3], ['#0F47AF', 1.3]]],
+    ['FJ', 'Fiji', 'Oceania', 'Suva', 'Melanesian Pacific island nation', [['#68BFE5', 74.0], ['#FFFFFF', 14.2], ['#CE1126', 8.2], ['#00247D', 2.8], ['#FCD116', 0.8]]],
+    ['FI', 'Finland', 'Nordic Europe', 'Helsinki', 'Baltic & lake-rich Nordic republic', [['#FFFFFF', 69.4], ['#003580', 30.6]]],
+    ['FR', 'France', 'Western Europe', 'Paris', 'Western European republic & overseas', [['#002654', 33.3], ['#FFFFFF', 33.3], ['#ED2939', 33.4]]],
+    ['GA', 'Gabon', 'Central Africa', 'Libreville', 'Equatorial Atlantic Central African state', [['#009E60', 33.3], ['#FCD116', 33.3], ['#3A75C4', 33.4]]],
+    ['GM', 'Gambia', 'West Africa', 'Banjul', 'Gambia River basin in West Africa', [['#CE1126', 33.3], ['#0C1C8C', 24.4], ['#3A7728', 33.3], ['#FFFFFF', 9.0]]],
+    ['GE', 'Georgia', 'Caucasus', 'Tbilisi', 'Black Sea & Caucasus republic', [['#FFFFFF', 74.8], ['#FF0000', 25.2]]],
+    ['DE', 'Germany', 'Central Europe', 'Berlin', 'Central European federal republic', [['#000000', 33.3], ['#DD0000', 33.3], ['#FFCE00', 33.4]]],
+    ['GH', 'Ghana', 'West Africa', 'Accra', 'Gulf of Guinea West African nation', [['#CE1126', 33.3], ['#FCD116', 32.5], ['#006B3F', 33.3], ['#000000', 0.9]]],
+    ['GR', 'Greece', 'Southern Europe', 'Athens', 'Aegean & Ionian Southern European state', [['#0D5EAF', 55.6], ['#FFFFFF', 44.4]]],
+    ['GD', 'Grenada', 'Caribbean', 'St. George’s', 'Southeastern Caribbean spice island', [['#CE1126', 38.0], ['#FCD116', 24.5], ['#007A5E', 36.2], ['#6B3E26', 1.3]]],
+    ['GT', 'Guatemala', 'Central America', 'Guatemala City', 'Highland & volcanic Central America', [['#4997D0', 65.4], ['#FFFFFF', 32.8], ['#007A3D', 1.0], ['#8B5A2B', 0.8]]],
+    ['GN', 'Guinea', 'West Africa', 'Conakry', 'Atlantic West African republic', [['#CE1126', 33.3], ['#FCD116', 33.3], ['#009460', 33.4]]],
+    ['GW', 'Guinea-Bissau', 'West Africa', 'Bissau', 'Atlantic & Bijagós West African state', [['#CE1126', 33.3], ['#FCD116', 33.3], ['#009E49', 31.4], ['#000000', 2.0]]],
+    ['GY', 'Guyana', 'South America', 'Georgetown', 'Guiana Shield northern South America', [['#009E49', 49.0], ['#FCD116', 24.0], ['#CE1126', 18.0], ['#FFFFFF', 5.2], ['#000000', 3.8]]],
+    ['HT', 'Haiti', 'Caribbean', 'Port-au-Prince', 'Western Hispaniola Caribbean republic', [['#00209F', 46.8], ['#D21034', 46.8], ['#FFFFFF', 4.8], ['#00853F', 0.9], ['#FCD116', 0.7]]],
+    ['HN', 'Honduras', 'Central America', 'Tegucigalpa', 'Central American nation with Bay Islands', [['#0073CF', 64.6], ['#FFFFFF', 35.4]]],
+    ['HU', 'Hungary', 'Central Europe', 'Budapest', 'Carpathian Basin republic', [['#CD2A3E', 33.3], ['#FFFFFF', 33.3], ['#436F4D', 33.4]]],
+    ['IS', 'Iceland', 'North Atlantic / Nordic', 'Reykjavík', 'North Atlantic volcanic island state', [['#02529C', 67.2], ['#FFFFFF', 18.4], ['#DC1E35', 14.4]]],
+    ['IN', 'India', 'South Asia', 'New Delhi', 'South Asian federal republic', [['#FF9933', 33.3], ['#FFFFFF', 31.8], ['#138808', 33.3], ['#000080', 1.6]]],
+    ['ID', 'Indonesia', 'Southeast Asia', 'Jakarta', 'Equatorial Southeast Asian archipelago', [['#FF0000', 50.0], ['#FFFFFF', 50.0]]],
+    ['IR', 'Iran', 'Western Asia', 'Tehran', 'Iranian Plateau nation', [['#239F40', 32.4], ['#FFFFFF', 32.8], ['#DA0000', 34.8]]],
+    ['IQ', 'Iraq', 'Western Asia', 'Baghdad', 'Tigris-Euphrates Mesopotamian nation', [['#CE1126', 33.3], ['#FFFFFF', 31.8], ['#000000', 33.3], ['#007A3D', 1.6]]],
+    ['IE', 'Ireland', 'Northern Europe', 'Dublin', 'North Atlantic island republic', [['#169B62', 33.3], ['#FFFFFF', 33.3], ['#FF883E', 33.4]]],
+    ['IL', 'Israel', 'Western Asia', 'Jerusalem', 'Eastern Mediterranean & Red Sea state', [['#FFFFFF', 74.0], ['#0038B8', 26.0]]],
+    ['IT', 'Italy', 'Southern Europe', 'Rome', 'Mediterranean peninsula & islands', [['#009246', 33.3], ['#FFFFFF', 33.3], ['#CE2B37', 33.4]]],
+    ['JM', 'Jamaica', 'Caribbean', 'Kingston', 'Greater Antilles Caribbean island', [['#009B3A', 33.0], ['#000000', 33.0], ['#FED100', 34.0]]],
+    ['JP', 'Japan', 'East Asia', 'Tokyo', 'Pacific East Asian island nation', [['#FFFFFF', 84.0], ['#BC002D', 16.0]]],
+    ['JO', 'Jordan', 'Western Asia', 'Amman', 'Levant, Dead Sea & Gulf of Aqaba state', [['#000000', 26.6], ['#FFFFFF', 26.6], ['#007A3D', 26.8], ['#CE1126', 18.6], ['#F8F9FA', 1.4]]],
+    ['KZ', 'Kazakhstan', 'Central Asia', 'Astana', 'Largest landlocked country in the world', [['#00AFCA', 91.2], ['#FEC50C', 8.8]]],
+    ['KE', 'Kenya', 'East Africa', 'Nairobi', 'Indian Ocean & Rift Valley nation', [['#006600', 31.2], ['#BB0000', 28.4], ['#000000', 29.8], ['#FFFFFF', 10.6]]],
+    ['KI', 'Kiribati', 'Oceania', 'South Tarawa', 'Central Pacific atoll nation', [['#CE1126', 44.0], ['#003F87', 31.0], ['#FFFFFF', 15.0], ['#FCD116', 10.0]]],
+    ['KP', 'North Korea', 'East Asia', 'Pyongyang', 'Northern Korean Peninsula state', [['#024FA2', 27.6], ['#FFFFFF', 15.2], ['#ED1C27', 57.2]]],
+    ['KR', 'South Korea', 'East Asia', 'Seoul', 'Southern Korean Peninsula republic', [['#FFFFFF', 80.5], ['#CD2E3A', 9.2], ['#0047A0', 9.2], ['#000000', 1.1]]],
+    ['KW', 'Kuwait', 'Persian Gulf', 'Kuwait City', 'Northern Persian Gulf state', [['#007A3D', 29.0], ['#FFFFFF', 29.0], ['#CE1126', 29.0], ['#000000', 13.0]]],
+    ['KG', 'Kyrgyzstan', 'Central Asia', 'Bishkek', 'Tian Shan & Pamir mountain republic', [['#E8112D', 90.4], ['#FFEF00', 9.6]]],
+    ['LA', 'Laos', 'Southeast Asia', 'Vientiane', 'Landlocked Indochina republic', [['#CE1126', 50.0], ['#002868', 42.4], ['#FFFFFF', 7.6]]],
+    ['LV', 'Latvia', 'Baltic Europe', 'Riga', 'Baltic republic on Gulf of Riga', [['#9E3039', 80.0], ['#FFFFFF', 20.0]]],
+    ['LB', 'Lebanon', 'Western Asia', 'Beirut', 'Eastern Mediterranean cedar nation', [['#ED1C24', 50.0], ['#FFFFFF', 44.5], ['#00A651', 4.7], ['#6B3E26', 0.8]]],
+    ['LS', 'Lesotho', 'Southern Africa', 'Maseru', 'Highland kingdom enclaved in South Africa', [['#00209F', 30.0], ['#FFFFFF', 38.2], ['#009543', 30.0], ['#000000', 1.8]]],
+    ['LR', 'Liberia', 'West Africa', 'Monrovia', 'West African Atlantic republic', [['#BF0A30', 48.2], ['#FFFFFF', 37.4], ['#002868', 14.4]]],
+    ['LY', 'Libya', 'North Africa', 'Tripoli', 'Central Mediterranean North African state', [['#E70013', 25.0], ['#000000', 48.2], ['#239E46', 25.0], ['#FFFFFF', 1.8]]],
+    ['LI', 'Liechtenstein', 'Central Europe', 'Vaduz', 'Double-landlocked Alpine principality', [['#002B7F', 48.8], ['#CE1126', 48.8], ['#FFD100', 2.4]]],
+    ['LT', 'Lithuania', 'Baltic Europe', 'Vilnius', 'Southernmost Baltic republic', [['#FDB913', 33.3], ['#006A44', 33.3], ['#C1272D', 33.4]]],
+    ['LU', 'Luxembourg', 'Western Europe', 'Luxembourg City', 'Western European grand duchy', [['#EF3340', 33.3], ['#FFFFFF', 33.3], ['#00A3E0', 33.4]]],
+    ['MG', 'Madagascar', 'Indian Ocean', 'Antananarivo', 'Large Indian Ocean island nation', [['#FFFFFF', 33.3], ['#FC3D32', 33.3], ['#007E3A', 33.4]]],
+    ['MW', 'Malawi', 'Southern / East Africa', 'Lilongwe', 'Lake Malawi southeastern African state', [['#000000', 27.5], ['#CE1126', 38.8], ['#339E35', 33.7]]],
+    ['MY', 'Malaysia', 'Southeast Asia', 'Kuala Lumpur / Putrajaya', 'Peninsular & Borneo federation', [['#CC0001', 42.0], ['#FFFFFF', 36.2], ['#010066', 18.2], ['#FFCC00', 3.6]]],
+    ['MV', 'Maldives', 'Indian Ocean / South Asia', 'Malé', 'Indian Ocean coral atoll nation', [['#D21034', 44.0], ['#007E3A', 49.6], ['#FFFFFF', 6.4]]],
+    ['ML', 'Mali', 'West Africa', 'Bamako', 'Niger River & Sahel West African state', [['#14B53A', 33.3], ['#FCD116', 33.3], ['#CE1126', 33.4]]],
+    ['MT', 'Malta', 'Mediterranean', 'Valletta', 'Central Mediterranean archipelago', [['#FFFFFF', 48.2], ['#CF142B', 49.6], ['#808080', 2.2]]],
+    ['MH', 'Marshall Islands', 'Oceania', 'Majuro', 'North Pacific atoll republic', [['#003893', 74.0], ['#DD7500', 11.4], ['#FFFFFF', 14.6]]],
+    ['MR', 'Mauritania', 'Northwest Africa', 'Nouakchott', 'Atlantic & Saharan Northwest African state', [['#00A95C', 74.0], ['#D01C1F', 18.0], ['#FFD700', 8.0]]],
+    ['MU', 'Mauritius', 'Indian Ocean', 'Port Louis', 'Mascarene island republic in Indian Ocean', [['#EA2839', 25.0], ['#1A206D', 25.0], ['#FFD500', 25.0], ['#00A551', 25.0]]],
+    ['MX', 'Mexico', 'North America', 'Mexico City', 'North American federal republic', [['#006847', 31.5], ['#FFFFFF', 31.8], ['#CE1126', 31.5], ['#8B5A2B', 2.8], ['#663300', 1.6], ['#0077B6', 0.8]]],
+    ['FM', 'Micronesia', 'Oceania', 'Palikir', 'Caroline Islands Pacific federation', [['#75B2DD', 93.4], ['#FFFFFF', 6.6]]],
+    ['MD', 'Moldova', 'Eastern Europe', 'Chișinău', 'Dniester-Prut Eastern European state', [['#0046AE', 31.8], ['#FFD100', 31.0], ['#CC092F', 31.8], ['#8B4513', 5.4]]],
+    ['MC', 'Monaco', 'Western Europe', 'Monaco', 'Mediterranean coastal principality', [['#CE1126', 50.0], ['#FFFFFF', 50.0]]],
+    ['MN', 'Mongolia', 'East / Central Asia', 'Ulaanbaatar', 'Mongolian Plateau republic', [['#DA2032', 58.6], ['#0066B3', 33.3], ['#FFD400', 8.1]]],
+    ['ME', 'Montenegro', 'Adriatic / Balkans', 'Podgorica', 'Adriatic Balkan republic', [['#D31E2B', 82.0], ['#D4AF37', 15.8], ['#FFFFFF', 1.4], ['#007A3D', 0.8]]],
+    ['MA', 'Morocco', 'North Africa', 'Rabat', 'Atlantic & Mediterranean Maghreb kingdom', [['#C1272D', 95.8], ['#006233', 4.2]]],
+    ['MZ', 'Mozambique', 'Southern / East Africa', 'Maputo', 'Mozambique Channel coastal state', [['#007168', 29.0], ['#000000', 27.6], ['#FCE100', 29.0], ['#D21034', 11.4], ['#FFFFFF', 2.4], ['#6B4423', 0.6]]],
+    ['MM', 'Myanmar', 'Southeast Asia', 'Naypyidaw', 'Bay of Bengal & Irrawaddy nation', [['#FECB00', 33.3], ['#34B233', 33.3], ['#EA2839', 26.8], ['#FFFFFF', 6.6]]],
+    ['NA', 'Namibia', 'Southern Africa', 'Windhoek', 'South Atlantic & Namib Desert nation', [['#003580', 36.0], ['#009543', 36.0], ['#D21034', 14.0], ['#FFFFFF', 9.2], ['#FFCE00', 4.8]]],
+    ['NR', 'Nauru', 'Oceania', 'Yaren (district)', 'Micronesian oval island republic', [['#002B7F', 91.2], ['#FFC61E', 3.4], ['#FFFFFF', 5.4]]],
+    ['NP', 'Nepal', 'Himalayas', 'Kathmandu', 'Double-pennant Himalayan republic', [['#DC143C', 69.0], ['#003893', 24.0], ['#FFFFFF', 7.0]]],
+    ['NL', 'Netherlands', 'Western Europe', 'Amsterdam / The Hague', 'North Sea Low Countries kingdom', [['#AE1C28', 33.3], ['#FFFFFF', 33.3], ['#21468B', 33.4]]],
+    ['NZ', 'New Zealand', 'Oceania', 'Wellington', 'Aotearoa southwestern Pacific nation', [['#00247D', 78.6], ['#FFFFFF', 12.2], ['#CC142B', 9.2]]],
+    ['NI', 'Nicaragua', 'Central America', 'Managua', 'Largest Central American nation', [['#0067C6', 64.6], ['#FFFFFF', 34.0], ['#00853F', 0.8], ['#FCD116', 0.6]]],
+    ['NE', 'Niger', 'West Africa', 'Niamey', 'Sahara & Niger River West African state', [['#E05206', 35.8], ['#FFFFFF', 30.8], ['#0DB02B', 33.4]]],
+    ['NG', 'Nigeria', 'West Africa', 'Abuja', 'Most populous nation in Africa', [['#008751', 66.7], ['#FFFFFF', 33.3]]],
+    ['MK', 'North Macedonia', 'Balkans', 'Skopje', 'Central Balkan landlocked republic', [['#D20000', 78.0], ['#FFE600', 22.0]]],
+    ['NO', 'Norway', 'Nordic Europe', 'Oslo', 'Scandinavian fjord & North Atlantic state', [['#EF2B2D', 69.4], ['#002868', 15.8], ['#FFFFFF', 14.8]]],
+    ['OM', 'Oman', 'Arabian Peninsula', 'Muscat', 'Southeastern Arabian sultanate', [['#FFFFFF', 26.8], ['#DB161B', 42.0], ['#008000', 26.8], ['#D4AF37', 4.4]]],
+    ['PK', 'Pakistan', 'South Asia', 'Islamabad', 'Indus & Arabian Sea South Asian nation', [['#01411C', 70.6], ['#FFFFFF', 29.4]]],
+    ['PW', 'Palau', 'Oceania', 'Ngerulmud', 'Western Pacific Caroline archipelago', [['#4AADD6', 78.0], ['#FFDE00', 22.0]]],
+    ['PA', 'Panama', 'Central America', 'Panama City', 'Isthmus linking Central & South America', [['#FFFFFF', 49.0], ['#D21034', 25.0], ['#005293', 25.0], ['#111111', 1.0]]],
+    ['PG', 'Papua New Guinea', 'Oceania', 'Port Moresby', 'Eastern New Guinea & Melanesian islands', [['#CE1126', 44.5], ['#000000', 44.5], ['#FCD116', 7.2], ['#FFFFFF', 3.8]]],
+    ['PY', 'Paraguay', 'South America', 'Asunción', 'Central South American republic', [['#D52B1E', 33.3], ['#FFFFFF', 31.2], ['#0038A8', 33.3], ['#00853F', 1.2], ['#FCD116', 1.0]]],
+    ['PE', 'Peru', 'South America', 'Lima', 'Andean & Pacific South American nation', [['#D91023', 66.7], ['#FFFFFF', 33.3]]],
+    ['PH', 'Philippines', 'Southeast Asia', 'Manila', 'Southeast Asian island archipelago', [['#0038A8', 38.0], ['#CE1126', 38.0], ['#FFFFFF', 18.8], ['#FCD116', 5.2]]],
+    ['PL', 'Poland', 'Central Europe', 'Warsaw', 'Baltic & Vistula Central European state', [['#FFFFFF', 50.0], ['#DC143C', 50.0]]],
+    ['PT', 'Portugal', 'Iberian Peninsula', 'Lisbon', 'Atlantic Iberian republic', [['#006600', 39.2], ['#FF0000', 55.8], ['#FFCC00', 3.4], ['#003399', 1.0], ['#FFFFFF', 0.6]]],
+    ['QA', 'Qatar', 'Persian Gulf', 'Doha', 'Persian Gulf peninsular state', [['#8D1B3D', 74.0], ['#FFFFFF', 26.0]]],
+    ['RO', 'Romania', 'Southeastern Europe', 'Bucharest', 'Carpathian & Lower Danube republic', [['#002B7F', 33.3], ['#FCD116', 33.3], ['#CE1126', 33.4]]],
+    ['RU', 'Russia', 'Eurasia', 'Moscow', 'Largest country in the world by area', [['#FFFFFF', 33.3], ['#0039A6', 33.3], ['#D52B1E', 33.4]]],
+    ['RW', 'Rwanda', 'East Africa', 'Kigali', 'East-Central African highland state', [['#00A1DE', 50.0], ['#FAD201', 21.8], ['#20603D', 25.0], ['#E5A100', 3.2]]],
+    ['KN', 'Saint Kitts and Nevis', 'Caribbean', 'Basseterre', 'Leeward Islands two-island federation', [['#009E49', 32.0], ['#CE1126', 32.0], ['#000000', 18.0], ['#FCD116', 15.2], ['#FFFFFF', 2.8]]],
+    ['LC', 'Saint Lucia', 'Caribbean', 'Castries', 'Eastern Caribbean island nation', [['#66CCFF', 72.0], ['#000000', 11.4], ['#FFFFFF', 6.8], ['#FCD116', 9.8]]],
+    ['VC', 'Saint Vincent and the Grenadines', 'Caribbean', 'Kingstown', 'Windward Islands multi-island nation', [['#00267F', 25.0], ['#FCD116', 50.0], ['#007A3D', 25.0]]],
+    ['WS', 'Samoa', 'Oceania', 'Apia', 'Polynesian South Pacific nation', [['#CE1126', 75.0], ['#002B7F', 22.2], ['#FFFFFF', 2.8]]],
+    ['SM', 'San Marino', 'Southern Europe', 'City of San Marino', 'Mount Titano microstate inside Italy', [['#FFFFFF', 47.4], ['#5EB6E4', 48.0], ['#007A3D', 2.4], ['#FCD116', 2.2]]],
+    ['ST', 'São Tomé and Príncipe', 'Central Africa', 'São Tomé', 'Gulf of Guinea equatorial island state', [['#12AD2B', 37.5], ['#FFCE00', 25.0], ['#D21034', 34.5], ['#000000', 3.0]]],
+    ['SA', 'Saudi Arabia', 'Arabian Peninsula', 'Riyadh', 'Arabian Peninsula kingdom', [['#006C35', 91.2], ['#FFFFFF', 8.8]]],
+    ['SN', 'Senegal', 'West Africa', 'Dakar', 'Westernmost mainland Afro-Eurasian state', [['#00853F', 35.8], ['#FDEF42', 33.3], ['#E31B23', 30.9]]],
+    ['RS', 'Serbia', 'Balkans', 'Belgrade', 'Danube-Sava Balkan republic', [['#C6363C', 32.2], ['#0C4076', 32.2], ['#FFFFFF', 31.2], ['#FCD116', 2.6], ['#111111', 1.8]]],
+    ['SC', 'Seychelles', 'Indian Ocean', 'Victoria', '115-island Indian Ocean archipelago', [['#003F87', 21.0], ['#FCD647', 16.0], ['#D62828', 24.0], ['#FFFFFF', 15.0], ['#007A3D', 24.0]]],
+    ['SL', 'Sierra Leone', 'West Africa', 'Freetown', 'Atlantic coast West African republic', [['#1EB53A', 33.3], ['#FFFFFF', 33.3], ['#0072C6', 33.4]]],
+    ['SG', 'Singapore', 'Southeast Asia', 'Singapore', 'Equatorial island city-state', [['#EF3340', 46.8], ['#FFFFFF', 53.2]]],
+    ['SK', 'Slovakia', 'Central Europe', 'Bratislava', 'Carpathian Central European republic', [['#FFFFFF', 32.0], ['#0B4EA2', 32.0], ['#EE1C25', 36.0]]],
+    ['SI', 'Slovenia', 'Central Europe / Alps', 'Ljubljana', 'Alpine & Adriatic European republic', [['#FFFFFF', 32.0], ['#005DA4', 32.0], ['#ED1C24', 36.0]]],
+    ['SB', 'Solomon Islands', 'Oceania', 'Honiara', 'Melanesian Pacific archipelago', [['#0051BA', 41.0], ['#215B33', 41.0], ['#FCD116', 14.0], ['#FFFFFF', 4.0]]],
+    ['SO', 'Somalia', 'Horn of Africa', 'Mogadishu', 'Indian Ocean & Gulf of Aden nation', [['#4189DD', 92.8], ['#FFFFFF', 7.2]]],
+    ['ZA', 'South Africa', 'Southern Africa', 'Pretoria / Cape Town / Bloemfontein', 'Southernmost mainland African state', [['#007749', 24.0], ['#FFB81C', 11.0], ['#000000', 11.0], ['#FFFFFF', 14.0], ['#E03C31', 20.0], ['#001489', 20.0]]],
+    ['SS', 'South Sudan', 'East / Central Africa', 'Juba', 'White Nile East-Central African republic', [['#078930', 27.6], ['#DA121A', 27.6], ['#0F0F0F', 27.6], ['#FFFFFF', 6.4], ['#0F47AF', 8.8], ['#FCDD09', 2.0]]],
+    ['ES', 'Spain', 'Iberian Peninsula', 'Madrid', 'Iberian & island kingdom', [['#AA151B', 50.0], ['#F1BF00', 46.2], ['#00529F', 2.2], ['#8B4513', 1.6]]],
+    ['LK', 'Sri Lanka', 'South Asia / Indian Ocean', 'Sri Jayawardenepura Kotte', 'Indian Ocean island nation', [['#8D153A', 52.0], ['#FFBE29', 26.0], ['#00534E', 11.0], ['#EB7400', 11.0]]],
+    ['SD', 'Sudan', 'Northeast Africa', 'Khartoum', 'Nile & Red Sea Northeast African state', [['#D21034', 28.0], ['#FFFFFF', 28.0], ['#000000', 28.0], ['#007229', 16.0]]],
+    ['SR', 'Suriname', 'South America', 'Paramaribo', 'Smallest sovereign South American state', [['#377E3F', 33.0], ['#FFFFFF', 14.0], ['#B40A2D', 48.0], ['#ECC81D', 5.0]]],
+    ['SE', 'Sweden', 'Nordic Europe', 'Stockholm', 'Scandinavian & Baltic Nordic kingdom', [['#006AA7', 76.2], ['#FECC02', 23.8]]],
+    ['CH', 'Switzerland', 'Central Europe', 'Bern', 'Alpine federal confederation', [['#DA291C', 74.0], ['#FFFFFF', 26.0]]],
+    ['SY', 'Syria', 'Western Asia', 'Damascus', 'Levant Eastern Mediterranean state', [['#007A3D', 33.3], ['#FFFFFF', 31.2], ['#000000', 33.3], ['#CE1126', 2.2]]],
+    ['TJ', 'Tajikistan', 'Central Asia', 'Dushanbe', 'Pamir & mountain Central Asian state', [['#CC0000', 25.0], ['#FFFFFF', 46.8], ['#006600', 25.0], ['#F8C300', 3.2]]],
+    ['TZ', 'Tanzania', 'East Africa', 'Dodoma', 'Kilimanjaro, Serengeti & Zanzibar state', [['#1EB53A', 36.0], ['#00A3DD', 36.0], ['#000000', 14.0], ['#FCD116', 14.0]]],
+    ['TH', 'Thailand', 'Southeast Asia', 'Bangkok', 'Mainland Southeast Asian kingdom', [['#A51931', 28.0], ['#F4F5F8', 22.0], ['#2D2A4A', 50.0]]],
+    ['TL', 'Timor-Leste', 'Southeast Asia', 'Dili', 'Eastern Timor & Atauro island state', [['#DC241F', 64.0], ['#000000', 16.0], ['#FFC726', 14.4], ['#FFFFFF', 5.6]]],
+    ['TG', 'Togo', 'West Africa', 'Lomé', 'Narrow Gulf of Guinea West African state', [['#006A4E', 30.0], ['#FFCE00', 30.0], ['#D21034', 32.0], ['#FFFFFF', 8.0]]],
+    ['TO', 'Tonga', 'Oceania', 'Nukuʻalofa', 'Polynesian Pacific kingdom', [['#C10000', 78.6], ['#FFFFFF', 21.4]]],
+    ['TT', 'Trinidad and Tobago', 'Caribbean', 'Port of Spain', 'Southern Caribbean twin-island nation', [['#CE1126', 68.0], ['#000000', 18.0], ['#FFFFFF', 14.0]]],
+    ['TN', 'Tunisia', 'North Africa', 'Tunis', 'Mediterranean Maghreb republic', [['#E70013', 75.0], ['#FFFFFF', 25.0]]],
+    ['TR', 'Turkey', 'Western Asia / Europe', 'Ankara', 'Anatolian & Thracian republic', [['#E30A17', 90.2], ['#FFFFFF', 9.8]]],
+    ['TM', 'Turkmenistan', 'Central Asia', 'Ashgabat', 'Caspian & Karakum Central Asian state', [['#00843D', 78.0], ['#D22630', 14.0], ['#FFFFFF', 6.4], ['#FCD116', 1.6]]],
+    ['TV', 'Tuvalu', 'Oceania', 'Funafuti', 'Polynesian coral atoll Pacific nation', [['#5B9BD5', 74.0], ['#00247D', 12.0], ['#FFFFFF', 8.0], ['#CE1126', 3.0], ['#FCE100', 3.0]]],
+    ['UG', 'Uganda', 'East Africa', 'Kampala', 'Lake Victoria & Nile headwaters state', [['#000000', 29.0], ['#FCDC04', 29.0], ['#D90000', 29.0], ['#FFFFFF', 10.2], ['#7A8288', 2.8]]],
+    ['UA', 'Ukraine', 'Eastern Europe', 'Kyiv', 'Eastern European republic north of Black Sea', [['#0057B7', 50.0], ['#FFD700', 50.0]]],
+    ['AE', 'United Arab Emirates', 'Persian Gulf', 'Abu Dhabi', 'Seven-emirate federation on Persian Gulf', [['#00732F', 25.0], ['#FFFFFF', 25.0], ['#000000', 25.0], ['#FF0000', 25.0]]],
+    ['GB', 'United Kingdom', 'Northern Europe', 'London', 'Union of England, Scotland, Wales & NI', [['#012169', 51.8], ['#FFFFFF', 28.4], ['#C8102E', 19.8]]],
+    ['US', 'United States', 'North America', 'Washington, D.C.', 'Fifty-state North American federal republic', [['#B31942', 41.2], ['#FFFFFF', 36.8], ['#0A3161', 22.0]]],
+    ['UY', 'Uruguay', 'South America', 'Montevideo', 'Río de la Plata South American republic', [['#FFFFFF', 56.0], ['#0038A8', 38.0], ['#FCD116', 5.2], ['#5B3A1E', 0.8]]],
+    ['UZ', 'Uzbekistan', 'Central Asia', 'Tashkent', 'Double-landlocked Central Asian state', [['#0099B5', 31.8], ['#FFFFFF', 32.2], ['#1EB53A', 31.8], ['#CE1126', 4.2]]],
+    ['VU', 'Vanuatu', 'Oceania', 'Port Vila', 'Melanesian Y-shaped archipelago', [['#D21034', 36.0], ['#009543', 36.0], ['#000000', 14.0], ['#FDCE12', 14.0]]],
+    ['VA', 'Vatican City', 'Southern Europe', 'Vatican City', 'City-state enclaved within Rome', [['#FFE11D', 50.0], ['#FFFFFF', 46.8], ['#D4AF37', 2.0], ['#CE1126', 1.2]]],
+    ['VE', 'Venezuela', 'South America', 'Caracas', 'Caribbean & Orinoco South American state', [['#FFCC00', 33.3], ['#00247D', 33.3], ['#CF142B', 31.2], ['#FFFFFF', 2.2]]],
+    ['VN', 'Vietnam', 'Southeast Asia', 'Hanoi', 'South China Sea Southeast Asian state', [['#DA251D', 92.4], ['#FFFF00', 7.6]]],
+    ['YE', 'Yemen', 'Arabian Peninsula', 'Sana’a', 'Red Sea & Gulf of Aden southern Arabia', [['#CE1126', 33.3], ['#FFFFFF', 33.3], ['#000000', 33.4]]],
+    ['ZM', 'Zambia', 'Southern Africa', 'Lusaka', 'Zambezi & Victoria Falls southern state', [['#198A00', 72.0], ['#EF7D00', 9.0], ['#000000', 9.0], ['#DE2010', 10.0]]],
+    ['ZW', 'Zimbabwe', 'Southern Africa', 'Harare', 'Zambezi-Limpopo Southern African state', [['#006400', 36.0], ['#FCD116', 18.0], ['#D40000', 22.0], ['#000000', 12.0], ['#FFFFFF', 12.0]]],
+    // Non-sovereign UN observer / associated states completing 197 sovereign nations count
+    ['PS', 'Palestine', 'Western Asia', 'Jerusalem (Ramallah)', 'Levant & eastern Mediterranean state', [['#000000', 26.6], ['#FFFFFF', 26.6], ['#007A3D', 26.8], ['#CE1126', 20.0]]],
+    ['CK', 'Cook Islands', 'Oceania', 'Avarua', 'Polynesian island nation in free association', [['#00247D', 78.4], ['#FFFFFF', 12.6], ['#CC142B', 9.0]]],
+    ['NU', 'Niue', 'Oceania', 'Alofi', 'Polynesian coral island in free association', [['#FFCD00', 78.2], ['#00247D', 12.2], ['#CC142B', 8.8], ['#FFFFFF', 0.8]]]
+  ];
+
+  // 15 Non-Country Categories (1 entry per category = 15 categories, deduplicated)
+  const EXTRA_CATEGORIES_DATA = [
+    ['NC_01', 'Bavaria', 'Sub-National NA & EU', 'Munich', 'Southeastern German state', [['#FFFFFF', 50.0], ['#0099FF', 50.0]]],
+    ['NC_02', 'Wales', 'Sub-National Global', 'Cardiff', 'Celtic nation with Y Ddraig Goch', [['#FFFFFF', 46.8], ['#00AB39', 46.4], ['#D21034', 6.2], ['#8B0000', 0.6]]],
+    ['NC_03', 'Amsterdam', 'Famous Cities', 'Amsterdam', 'Three St. Andrew’s saltires on red & black', [['#E0001B', 52.0], ['#000000', 33.4], ['#FFFFFF', 14.6]]],
+    ['NC_04', 'Kingdom of Prussia', 'Historical & Defunct', 'Berlin / Königsberg', 'Historic German state (1701–1918)', [['#FFFFFF', 50.0], ['#000000', 49.4], ['#D90012', 0.6]]],
+    ['NC_05', 'Principality of Sealand', 'Micronations & Unrecognized', 'HM Fort Roughs', 'North Sea micronation proclaimed in 1967', [['#CE1126', 44.0], ['#FFFFFF', 18.0], ['#000000', 38.0]]],
+    ['NC_06', 'United Nations', 'International Organizations', 'New York City', 'Global organization founded in 1945', [['#009EDB', 82.4], ['#FFFFFF', 17.6]]],
+    ['NC_07', 'Royal Standard of the UK', 'Heraldic & Royal Standards', 'London', 'Sovereign quartered banner', [['#CF142B', 46.8], ['#FFD700', 33.4], ['#00468C', 19.2], ['#FFFFFF', 0.6]]],
+    ['NC_08', 'ICS Flag O (Oscar)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Man overboard signal flag', [['#FFCD00', 50.0], ['#DA291C', 50.0]]],
+    ['NC_09', 'Motorsport Chequered Flag', 'Racing & Motorsport', 'Finish Line', 'Race completion signal', [['#000000', 50.0], ['#FFFFFF', 50.0]]],
+    ['NC_10', 'NATO', 'Military & Naval', 'Brussels', 'North Atlantic alliance founded in 1949', [['#00245D', 92.8], ['#FFFFFF', 7.2]]],
+    ['NC_11', 'Sámi Flag', 'Cultural & Indigenous', 'Sápmi', 'Indigenous banner of northern Fennoscandia', [['#D92B2B', 42.0], ['#005EB8', 24.0], ['#00843D', 18.0], ['#F4D200', 16.0]]],
+    ['NC_12', 'Esperanto Flag', 'Linguistic & Conlang', 'International Auxiliary', 'Constructed language symbol (1887)', [['#009900', 76.5], ['#FFFFFF', 22.0], ['#007700', 1.5]]],
+    ['NC_13', 'Olympic Flag', 'Sports & Yachting', 'Lausanne / Global', 'Five interlocked continental rings', [['#FFFFFF', 91.2], ['#0081C8', 1.8], ['#FCB131', 1.8], ['#000000', 1.8], ['#00A651', 1.7], ['#EE334E', 1.7]]],
+    ['NC_14', 'Greenland', 'Territories & Dependencies', 'Nuuk', 'Autonomous territory in the North Atlantic', [['#FFFFFF', 50.0], ['#D00C33', 50.0]]],
+    ['NC_15', 'Vexillological Triband Standard', 'Vexillological Standards', 'Reference Specimen', 'Proportion & sub-1% slice specimen', [['#0F47AF', 48.8], ['#FCD116', 48.8], ['#D21034', 1.8], ['#111111', 0.6]]]
+  ];
+
+  function buildDeduplicatedCatalog() {
+    const mapByKey = new Map();
+    const rawList = [];
+
+    SOVEREIGN_NATIONS.forEach((row) => {
+      rawList.push({
+        id: row[0],
+        name: row[1],
+        region: row[2],
+        capital: row[3],
+        cat: 'Sovereign Nations',
+        clue: row[4],
+        colors: row[5]
+      });
+    });
+
+    EXTRA_CATEGORIES_DATA.forEach((row) => {
+      rawList.push({
+        id: row[0],
+        name: row[1],
+        cat: row[2],
+        capital: row[3],
+        region: row[2],
+        clue: row[4],
+        colors: row[5]
+      });
+    });
+
+    rawList.forEach((item) => {
+      const normKey = item.name.trim().toLowerCase();
+      if (!mapByKey.has(normKey)) {
+        const normalizedColors = item.colors.map(([hex, pct]) => [
+          String(hex).toUpperCase(),
+          Number(pct)
+        ]);
+        const slug = encodeURIComponent(item.name.replace(/\s+/g, '_'));
+        mapByKey.set(normKey, {
+          id: item.id,
+          name: item.name,
+          cat: item.cat,
+          region: item.region,
+          capital: item.capital,
+          clue: item.clue,
+          colors: normalizedColors,
+          wikiFileUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_' + slug + '.svg?width=480'
+        });
+      }
+    });
+
+    return Array.from(mapByKey.values());
+  }
+
+  const FLAGS = buildDeduplicatedCatalog();
+  const FLAG_BY_ID = new Map(FLAGS.map((f) => [f.id, f]));
+  const SUBSETS = ['All Flags', 'Sovereign Nations', ...NON_COUNTRY_CATEGORIES];
+
+  /* ==========================================================================
+     5. SUB-1% (~2.6 DEG FLOOR) PIE ENGINE & DETERMINISTIC FLAG RENDERER
+     ========================================================================== */
+  const MIN_SLICE_DEG = 2.6;
+
+  function computePieSlices(colors) {
+    try {
+      const safeList = Array.isArray(colors) && colors.length ? colors : [['#38BDF8', 100]];
+      const totalRaw = safeList.reduce((acc, [, pct]) => acc + (Number(pct) > 0 ? Number(pct) : 0), 0) || 100;
+      const normalized = safeList.map(([hex, pct]) => ({
+        hex: String(hex).toUpperCase(),
+        pct: Number(pct) || 0,
+        deg: ((Number(pct) || 0) / totalRaw) * 360
+      }));
+
+      let deficit = 0;
+      let donorSum = 0;
+      normalized.forEach((s) => {
+        if (s.deg < MIN_SLICE_DEG) {
+          deficit += (MIN_SLICE_DEG - s.deg);
+          s.deg = MIN_SLICE_DEG;
+        } else {
+          donorSum += s.deg;
+        }
+      });
+
+      if (deficit > 0 && donorSum > deficit) {
+        normalized.forEach((s) => {
+          if (s.deg > MIN_SLICE_DEG) {
+            const share = s.deg / donorSum;
+            s.deg = Math.max(MIN_SLICE_DEG, s.deg - deficit * share);
+          }
+        });
+      }
+
+      const sumDeg = normalized.reduce((acc, s) => acc + s.deg, 0) || 360;
+      let cursor = 0;
+      return normalized.map((s) => {
+        const finalDeg = (s.deg / sumDeg) * 360;
+        const startDeg = cursor;
+        const endDeg = cursor + finalDeg;
+        cursor = endDeg;
+        return {
+          hex: s.hex,
+          pct: s.pct,
+          startDeg,
+          endDeg
+        };
+      });
+    } catch (_) {
+      return [{ hex: '#38BDF8', pct: 100, startDeg: 0, endDeg: 360 }];
+    }
+  }
+
+  function buildConicGradient(colors) {
+    const slices = computePieSlices(colors);
+    const stops = slices.map((s) => `${s.hex} ${s.startDeg.toFixed(2)}deg ${s.endDeg.toFixed(2)}deg`);
+    return `conic-gradient(${stops.join(', ')})`;
+  }
+
+  function getPieSignature(flag) {
+    const slices = computePieSlices(flag.colors);
+    return slices.map((s) => `${s.hex}:${s.pct.toFixed(1)}:${s.endDeg.toFixed(1)}`).join('|');
+  }
+
+  function buildFlagVectorSvgDataUri(flag) {
+    try {
+      const c = flag.colors.map(([h]) => h);
+      const c0 = c[0] || '#1E3A8A';
+      const c1 = c[1] || '#FFFFFF';
+      const c2 = c[2] || '#DC2626';
+      const c3 = c[3] || '#FACC15';
+      const c4 = c[4] || '#111827';
+      const hash = flag.id.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+      const patternType = hash % 6;
+
+      let body = `<rect width="300" height="200" fill="${c0}"/>`;
+      if (patternType === 0) {
+        body = `
+          <rect x="0" y="0" width="300" height="67" fill="${c0}"/>
+          <rect x="0" y="67" width="300" height="66" fill="${c1}"/>
+          <rect x="0" y="133" width="300" height="67" fill="${c2}"/>
+          <circle cx="150" cy="100" r="24" fill="${c3}" stroke="${c4}" stroke-width="2.5"/>
+        `;
+      } else if (patternType === 1) {
+        body = `
+          <rect x="0" y="0" width="100" height="200" fill="${c0}"/>
+          <rect x="100" y="0" width="100" height="200" fill="${c1}"/>
+          <rect x="200" y="0" width="100" height="200" fill="${c2}"/>
+          <polygon points="150,74 157,94 178,94 161,107 167,127 150,115 133,127 139,107 122,94 143,94" fill="${c3}"/>
+        `;
+      } else if (patternType === 2) {
+        body = `
+          <rect width="300" height="200" fill="${c0}"/>
+          <rect x="86" y="0" width="38" height="200" fill="${c1}"/>
+          <rect x="0" y="81" width="300" height="38" fill="${c1}"/>
+          <rect x="93" y="0" width="24" height="200" fill="${c2}"/>
+          <rect x="0" y="88" width="300" height="24" fill="${c2}"/>
+          <circle cx="105" cy="100" r="9" fill="${c3}"/>
+        `;
+      } else if (patternType === 3) {
+        body = `
+          <rect x="0" y="0" width="300" height="100" fill="${c0}"/>
+          <rect x="0" y="100" width="300" height="100" fill="${c1}"/>
+          <polygon points="0,0 138,100 0,200" fill="${c2}"/>
+          <circle cx="46" cy="100" r="18" fill="${c3}"/>
+          <circle cx="46" cy="100" r="7" fill="${c4}"/>
+        `;
+      } else if (patternType === 4) {
+        body = `
+          <rect x="0" y="0" width="300" height="40" fill="${c0}"/>
+          <rect x="0" y="40" width="300" height="40" fill="${c1}"/>
+          <rect x="0" y="80" width="300" height="40" fill="${c0}"/>
+          <rect x="0" y="120" width="300" height="40" fill="${c1}"/>
+          <rect x="0" y="160" width="300" height="40" fill="${c0}"/>
+          <rect x="0" y="0" width="132" height="110" fill="${c2}"/>
+          <circle cx="66" cy="55" r="24" fill="${c3}"/>
+        `;
+      } else {
+        body = `
+          <rect width="300" height="200" fill="${c0}"/>
+          <polygon points="0,200 300,0 300,200" fill="${c1}"/>
+          <polygon points="0,174 274,0 300,0 300,26 26,200 0,200" fill="${c2}"/>
+          <circle cx="150" cy="100" r="28" fill="${c3}" stroke="${c4}" stroke-width="3"/>
+          <circle cx="150" cy="100" r="10" fill="${c4}"/>
+        `;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">${body}</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  const resolvedImgCache = new Map();
+  function getFlagImageSource(flag) {
+    try {
+      if (resolvedImgCache.has(flag.id)) return resolvedImgCache.get(flag.id);
+      const cachedUrl = safeGetItem('vp_img_' + flag.id);
+      const fallbackSvg = buildFlagVectorSvgDataUri(flag);
+      const src = cachedUrl || fallbackSvg;
+      resolvedImgCache.set(flag.id, src);
+      return src;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderFlagImageHtml(flag, frameClass, extraAttrs) {
+    const fallback = buildFlagVectorSvgDataUri(flag);
+    const primary = safeGetItem('vp_img_' + flag.id) || flag.wikiFileUrl || fallback;
+    const safeName = flag.name.replace(/"/g, '&quot;');
+    return `
+      <div class="flag-frame ${frameClass || ''}" ${extraAttrs || ''}>
+        <img src="${primary}" alt="${safeName}" loading="lazy"
+          data-wiki="${flag.wikiFileUrl}"
+          data-fallback="${fallback}"
+          onload="try{var k='vp_img_${flag.id}';if(this.src&&this.src.indexOf('data:image/svg+xml')!==0){localStorage.setItem(k,this.src);}}catch(_){}"
+          onerror="try{if(this.dataset.triedWiki!=='1'&&this.dataset.wiki&&this.src!==this.dataset.wiki){this.dataset.triedWiki='1';this.src=this.dataset.wiki;}else{this.src=this.dataset.fallback;}}catch(_){}" />
+      </div>
+    `;
+  }
+
+  function renderHexPillsHtml(flag, activeIndex) {
+    const slices = computePieSlices(flag.colors);
+    return `<div class="hex-pills">${slices.map((s, idx) => {
+      const pctStr = Number.isInteger(s.pct) ? `${s.pct}.0%` : `${s.pct.toFixed(1)}%`;
+      const cls = idx === activeIndex ? 'hex-pill active-slice' : 'hex-pill';
+      return `<span class="${cls}" data-slice-idx="${idx}"><span class="hex-dot" style="background:${s.hex};"></span><span>${s.hex} ${pctStr}</span></span>`;
+    }).join('')}</div>`;
+  }
+
+  /* ==========================================================================
+     6. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
+     ========================================================================== */
+  const STATE_KEY = 'vexillopie_v13500_state';
+  const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
+  const DIFF_CONFIG = {
+    EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showFlagThumbInPill: true, lookalikes: 1 },
+    MEDIUM: { label: 'Med', points: 115, hintCost: 15, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
+    HARD: { label: 'Hard', points: 135, hintCost: 20, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
+    EXPERT: { label: 'Exp', points: 165, hintCost: 0, maxHints: 0, showFlagThumbInPill: false, lookalikes: 3 }
+  };
+
+  let appState = {
+    mode: 'PIE2FLAG',
+    difficulty: 'MEDIUM',
+    category: 'All Flags',
+    bestScore: 0,
+    streak: 0,
+    weakIds: [],
+    soundOn: true,
+    hapticsOn: true,
+    fullscreenOn: false,
+    lastSlot: -1,
+    decks: {},
+    recentTargets: {},
+    lastSession: null
+  };
+
+  function loadAppState() {
+    try {
+      const raw = safeGetItem(STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      appState = {
+        ...appState,
+        ...parsed,
+        mode: MODES.includes(parsed.mode) ? parsed.mode : 'PIE2FLAG',
+        difficulty: DIFF_CONFIG[parsed.difficulty] ? parsed.difficulty : 'MEDIUM',
+        category: SUBSETS.includes(parsed.category) ? parsed.category : 'All Flags',
+        weakIds: Array.isArray(parsed.weakIds) ? parsed.weakIds.filter((id) => FLAG_BY_ID.has(id)) : []
+      };
+    } catch (_) {}
+  }
+
+  function saveAppState() {
+    try {
+      safeSetItem(STATE_KEY, JSON.stringify({
+        mode: appState.mode,
+        difficulty: appState.difficulty,
+        category: appState.category,
+        bestScore: appState.bestScore,
+        streak: appState.streak,
+        weakIds: appState.weakIds.slice(0, 120),
+        soundOn: appState.soundOn,
+        hapticsOn: appState.hapticsOn,
+        fullscreenOn: appState.fullscreenOn,
+        lastSlot: appState.lastSlot,
+        decks: appState.decks,
+        recentTargets: appState.recentTargets,
+        lastSession: appState.lastSession
+      }));
+    } catch (_) {}
+  }
+
+  function shuffleArray(arr, rng) {
+    const out = arr.slice();
+    const rand = typeof rng === 'function' ? rng : () => Math.random();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function createSeededRng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function () {
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getSubsetPool(categoryName) {
+    if (!categoryName || categoryName === 'All Flags') return FLAGS.slice();
+    return FLAGS.filter((f) => f.cat === categoryName);
+  }
+
+  function getActivePool(mode, categoryName) {
+    if (mode === 'WEAK') {
+      const weakSet = new Set(appState.weakIds);
+      const weakList = FLAGS.filter((f) => weakSet.has(f.id));
+      if (weakList.length >= 2) return weakList;
+      showToast2s('Weak pool low — drawing from selected subset');
+    }
+    const base = getSubsetPool(categoryName);
+    return base.length >= 2 ? base : FLAGS.slice();
+  }
+
+  function pickNextTarget(pool, deckKey, rng) {
+    if (!Array.isArray(appState.decks[deckKey]) || appState.decks[deckKey].length === 0) {
+      appState.decks[deckKey] = shuffleArray(pool.map((f) => f.id), rng);
+    }
+    const recent = Array.isArray(appState.recentTargets[deckKey]) ? appState.recentTargets[deckKey] : [];
+    const cooldown = Math.min(8, Math.max(0, Math.floor(pool.length * 0.35)));
+    let chosenId = null;
+
+    for (let attempt = 0; attempt < appState.decks[deckKey].length; attempt++) {
+      const candidateId = appState.decks[deckKey].pop();
+      if (!recent.slice(-cooldown).includes(candidateId) || pool.length <= 2) {
+        chosenId = candidateId;
+        break;
+      }
+      appState.decks[deckKey].unshift(candidateId);
+    }
+
+    if (!chosenId) {
+      appState.decks[deckKey] = shuffleArray(pool.map((f) => f.id), rng);
+      chosenId = appState.decks[deckKey].pop() || pool[0].id;
+    }
+
+    const updatedRecent = recent.concat(chosenId).slice(-14);
+    appState.recentTargets[deckKey] = updatedRecent;
+    return FLAG_BY_ID.get(chosenId) || pool[0];
+  }
+
+  function hexToRgb(hex) {
+    const clean = String(hex || '#000000').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean.padEnd(6, '0').slice(0, 6);
+    const n = parseInt(full, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function colorSimilarityScore(flagA, flagB) {
+    if (flagA.id === flagB.id) return -999;
+    let score = 0;
+    if (flagA.cat === flagB.cat) score += 2.2;
+    if (flagA.region === flagB.region) score += 1.4;
+    flagA.colors.forEach(([hA, pA]) => {
+      const [r1, g1, b1] = hexToRgb(hA);
+      flagB.colors.forEach(([hB, pB]) => {
+        const [r2, g2, b2] = hexToRgb(hB);
+        const dist = Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2) / 441.67;
+        const pctDiff = Math.abs(pA - pB) / 100;
+        score += Math.max(0, (1 - dist) * 2.5 - pctDiff * 1.5);
+      });
+    });
+    return score;
+  }
+
+  function buildRoundOptions(target, pool, diffKey, rng) {
+    const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.MEDIUM;
+    const count = 4;
+    const sameSubsetCandidates = pool.filter((f) => f.id !== target.id);
+    const scored = shuffleArray(sameSubsetCandidates, rng)
+      .map((cand) => ({ flag: cand, sim: colorSimilarityScore(target, cand) }))
+      .sort((a, b) => b.sim - a.sim);
+
+    const usedIds = new Set([target.id]);
+    const usedSigs = new Set([getPieSignature(target)]);
+    const distractors = [];
+
+    const desiredLookalikes = Math.min(cfg.lookalikes, count - 1);
+    for (const item of scored) {
+      if (distractors.length >= desiredLookalikes) break;
+      const sig = getPieSignature(item.flag);
+      if (!usedIds.has(item.flag.id) && !usedSigs.has(sig)) {
+        usedIds.add(item.flag.id);
+        usedSigs.add(sig);
+        distractors.push(item.flag);
+      }
+    }
+
+    const distinctPool = shuffleArray(scored.slice().reverse(), rng);
+    for (const item of distinctPool) {
+      if (distractors.length >= count - 1) break;
+      const sig = getPieSignature(item.flag);
+      if (!usedIds.has(item.flag.id) && !usedSigs.has(sig)) {
+        usedIds.add(item.flag.id);
+        usedSigs.add(sig);
+        distractors.push(item.flag);
+      }
+    }
+
+    for (const item of scored) {
+      if (distractors.length >= count - 1) break;
+      if (!usedIds.has(item.flag.id)) {
+        usedIds.add(item.flag.id);
+        distractors.push(item.flag);
+      }
+    }
+
+    const combined = shuffleArray([target, ...distractors], rng);
+    const targetIdx = combined.findIndex((f) => f.id === target.id);
+    if (combined.length > 1 && targetIdx === appState.lastSlot) {
+      const swapIdx = (targetIdx + 1) % combined.length;
+      const tmp = combined[targetIdx];
+      combined[targetIdx] = combined[swapIdx];
+      combined[swapIdx] = tmp;
+    }
+    appState.lastSlot = combined.findIndex((f) => f.id === target.id);
+    return combined;
+  }
+
+  /* ==========================================================================
+     7. NAVIGATION STACK, POPSTATE & ANDROID BACK HANDLER
+     ========================================================================== */
+  const navHistoryStack = ['lobbyView'];
+  let activeViewId = 'lobbyView';
+
+  function isDrawerOpen() {
+    return Boolean(document.getElementById('drawerPanel')?.classList.contains('open'));
+  }
+
+  function isModalOpen() {
+    return Boolean(document.getElementById('detailModal')?.classList.contains('open'));
+  }
+
+  function isSplashOpen() {
+    return Boolean(document.getElementById('splashScreen')?.classList.contains('open'));
+  }
+
+  function setDrawerOpen(open) {
+    try {
+      const panel = document.getElementById('drawerPanel');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (panel) panel.classList.toggle('open', Boolean(open));
+      if (backdrop) backdrop.classList.toggle('open', Boolean(open));
+    } catch (_) {}
+  }
+
+  function clearAdvanceTimer() {
+    if (roundState.advanceTimer) {
+      clearTimeout(roundState.advanceTimer);
+      roundState.advanceTimer = null;
+    }
+    const fill = document.getElementById('advanceFill');
+    const nextNow = document.getElementById('nextNowBtn');
+    if (fill) {
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+    }
+    if (nextNow) nextNow.style.display = 'none';
+  }
+
+  function switchView(viewId, pushStateEntry) {
+    try {
+      clearAdvanceTimer();
+      setDrawerOpen(false);
+      document.querySelectorAll('.view-pane').forEach((pane) => {
+        pane.classList.toggle('active', pane.id === viewId);
+      });
+      activeViewId = viewId;
+      if (pushStateEntry !== false) {
+        if (navHistoryStack[navHistoryStack.length - 1] !== viewId) {
+          navHistoryStack.push(viewId);
+        }
+        try {
+          if (window.history && typeof window.history.pushState === 'function') {
+            window.history.pushState({ vpView: viewId, ts: Date.now() }, '', '');
+          }
+        } catch (_) {}
+      }
+      if (viewId === 'atlasView') renderAtlas(true);
+      if (viewId === 'scorecardView') renderScorecard();
+      if (viewId === 'lobbyView') syncLobbyUi();
+    } catch (_) {}
+  }
+
+  function handleAndroidOrBrowserBack() {
+    try {
+      if (isModalOpen()) {
+        closeDetailModal();
+        return true;
+      }
+      if (isDrawerOpen()) {
+        setDrawerOpen(false);
+        return true;
+      }
+      if (isSplashOpen()) {
+        dismissSplashScreen();
+        return true;
+      }
+      if (activeViewId !== 'lobbyView') {
+        roundState.active = false;
+        clearAdvanceTimer();
+        if (navHistoryStack.length > 1) navHistoryStack.pop();
+        const prev = navHistoryStack[navHistoryStack.length - 1] || 'lobbyView';
+        switchView(prev === activeViewId ? 'lobbyView' : prev, false);
+        return true;
+      }
+      showToast2s('Already on Lobby');
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    handleAndroidOrBrowserBack();
+  });
+  window.onAndroidBackPressed = handleAndroidOrBrowserBack;
+  window.VexilloPieBackHandler = { handleBack: handleAndroidOrBrowserBack };
+
+  /* ==========================================================================
+     8. FULLSCREEN MODE WITH PERSISTENCE & WEBVIEW FALLBACK
+     ========================================================================== */
+  function applyFullscreenState(enable) {
+    try {
+      appState.fullscreenOn = Boolean(enable);
+      saveAppState();
+      const docEl = document.documentElement;
+      if (appState.fullscreenOn) {
+        document.body.classList.add('webview-fullscreen-fallback');
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          const p = req.call(docEl);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else {
+        document.body.classList.remove('webview-fullscreen-fallback');
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
+          const p = exit.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      }
+      const lbl = document.getElementById('menuFsState');
+      if (lbl) lbl.textContent = appState.fullscreenOn ? 'On' : 'Off';
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     9. GAMEPLAY ENGINE — PIE2FLAG PRIMARY + FLAG2PIE, COMPARE, PEEL, DAILY, WEAK
+     ========================================================================== */
+  const TOTAL_ROUNDS = 10;
+  let roundState = {
+    active: false,
+    mode: 'PIE2FLAG',
+    category: 'All Flags',
+    difficulty: 'MEDIUM',
+    roundIndex: 0,
+    score: 0,
+    streak: 0,
+    correctCount: 0,
+    hintsUsedRound: 0,
+    totalHintsUsed: 0,
+    peelRevealed: false,
+    answered: false,
+    target: null,
+    comparePair: null,
+    options: [],
+    records: [],
+    advanceTimer: null,
+    rng: null
+  };
+
+  function startQuizSession(overrideMode) {
+    try {
+      clearAdvanceTimer();
+      const chosenMode = MODES.includes(overrideMode) ? overrideMode : appState.mode;
+      appState.mode = chosenMode;
+      saveAppState();
+
+      const todayStr = formatDDMMYYYY(new Date());
+      const rng = chosenMode === 'DAILY'
+        ? createSeededRng('VEXILLOPIE_DAILY_' + todayStr + '_' + appState.category)
+        : () => Math.random();
+
+      roundState = {
+        active: true,
+        mode: chosenMode,
+        category: appState.category,
+        difficulty: appState.difficulty,
+        roundIndex: 0,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        hintsUsedRound: 0,
+        totalHintsUsed: 0,
+        peelRevealed: false,
+        answered: false,
+        target: null,
+        comparePair: null,
+        options: [],
+        records: [],
+        advanceTimer: null,
+        rng
+      };
+
+      switchView('gameView');
+      setupRound(0);
+    } catch (err) {
+      console.error('startQuizSession error:', err);
+      showToast2s('Could not start session');
+    }
+  }
+
+  function getEffectiveRoundMode(sessionMode, idx) {
+    if (sessionMode === 'DAILY' || sessionMode === 'WEAK') {
+      const cycle = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'];
+      return cycle[idx % cycle.length];
+    }
+    return sessionMode;
+  }
+
+  function formatClueMarkup(flag) {
+    if (!flag) return '';
+    return `${flag.clue} • <span class="clue-region">Region: ${flag.region}</span>`;
+  }
+
+  function setupRound(idx) {
+    try {
+      clearAdvanceTimer();
+      roundState.roundIndex = idx;
+      roundState.hintsUsedRound = 0;
+      roundState.peelRevealed = false;
+      roundState.answered = false;
+
+      const effMode = getEffectiveRoundMode(roundState.mode, idx);
+      const pool = getActivePool(roundState.mode, roundState.category);
+      const deckKey = roundState.mode + '::' + roundState.category;
+      const target = pickNextTarget(pool, deckKey, roundState.rng);
+      roundState.target = target;
+
+      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
+      const hudStats = document.getElementById('hudStats');
+      if (hudStats) {
+        hudStats.textContent = `${idx + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
+      }
+
+      const tagLeft = document.getElementById('qTagLeft');
+      const tagRight = document.getElementById('qTagRight');
+      if (tagLeft) tagLeft.textContent = `${effMode} • ${roundState.category.toUpperCase()}`;
+      if (tagRight) tagRight.textContent = `${diffCfg.points} PTS`;
+
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBtn) {
+        if (diffCfg.maxHints === 0) {
+          hintBtn.disabled = true;
+          hintBtn.textContent = '🚫 No Hints';
+        } else {
+          hintBtn.disabled = false;
+          hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${diffCfg.maxHints}`;
+        }
+      }
+
+      const stimWrap = document.getElementById('stimulusWrap');
+      const ansGrid = document.getElementById('answersGrid');
+      const statusText = document.getElementById('advanceStatusText');
+      if (statusText) statusText.textContent = 'Select an answer';
+
+      if (effMode === 'COMPARE') {
+        const distractors = buildRoundOptions(target, pool, roundState.difficulty, roundState.rng);
+        let foil = distractors.find((d) => d.id !== target.id);
+        if (!foil) {
+          const catalogCandidates = shuffleArray(FLAGS.filter((f) => f.id !== target.id), roundState.rng);
+          foil = catalogCandidates[0] || target;
+        }
+        const pair = shuffleArray([target, foil], roundState.rng);
+        roundState.comparePair = pair;
+        roundState.options = [];
+
+        if (stimWrap) {
+          stimWrap.innerHTML = `
+            <div class="clue-box">${formatClueMarkup(target)}</div>
+            <div class="compare-pair">
+              ${pair.map((item, sIdx) => `
+                <button type="button" class="compare-slot" data-compare-id="${item.id}" data-compare-slot="${sIdx === 0 ? 'A' : 'B'}">
+                  <span class="compare-slot-badge">${sIdx === 0 ? 'A' : 'B'}</span>
+                  <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(item.colors)};"></div>
+                  <strong class="compare-caption" data-compare-caption></strong>
+                  ${renderHexPillsHtml(item, -1)}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          stimWrap.querySelectorAll('.compare-slot').forEach((btn) => {
+            btn.addEventListener('click', () => handleAnswerSubmit(btn.getAttribute('data-compare-id'), btn));
+          });
+        }
+        if (ansGrid) ansGrid.innerHTML = '';
+        showToast2s('Select the matching HEX pie');
+        return;
+      }
+
+      roundState.comparePair = null;
+      const options = buildRoundOptions(target, pool, roundState.difficulty, roundState.rng);
+      roundState.options = options;
+
+      if (effMode === 'PIE2FLAG') {
+        if (stimWrap) {
+          stimWrap.innerHTML = `
+            <div class="pie-circle pie-lg" id="mainPieCircle" style="background:${buildConicGradient(target.colors)};"></div>
+            ${renderHexPillsHtml(target, -1)}
+          `;
+        }
+        showToast2s('Match the HEX pie to the flag');
+      } else if (effMode === 'FLAG2PIE') {
+        if (stimWrap) {
+          stimWrap.innerHTML = renderFlagImageHtml(target, 'stim', '');
+        }
+        showToast2s('Select the matching HEX pie');
+      } else {
+        if (stimWrap) {
+          stimWrap.innerHTML = `
+            <div class="pie-circle pie-md" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(target.colors)};"></div>
+            <div class="flag-frame stim" style="position:relative;">
+              <img src="${getFlagImageSource(target)}" alt="Peel target" />
+              <div class="peel-veil" id="peelVeil">
+                <span class="peel-clue-text">${target.clue}</span>
+                <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('peelRevealBtn')?.addEventListener('click', () => {
+            if (roundState.answered || roundState.peelRevealed) return;
+            roundState.peelRevealed = true;
+            roundState.score = Math.max(0, roundState.score - 15);
+            document.getElementById('peelVeil')?.classList.add('hidden');
+            showToast2s('Flag peeled (-15 pts)');
+          });
+        }
+        showToast2s('Peel the veil or answer directly');
+      }
+
+      if (ansGrid) {
+        const slotLetters = ['A', 'B', 'C', 'D'];
+        const showThumbInEasy = Boolean(diffCfg.showFlagThumbInPill) && (effMode === 'PIE2FLAG' || effMode === 'PEEL');
+        ansGrid.innerHTML = options.map((opt, oIdx) => {
+          const pillCls = showThumbInEasy ? 'ans-pill' : 'ans-pill name-only';
+          const thumbHtml = showThumbInEasy ? renderFlagImageHtml(opt, 'tile', '') : '';
+          return `
+            <button type="button" class="${pillCls}" data-ans-id="${opt.id}">
+              <span class="ans-slot-tag">${slotLetters[oIdx] || ''}</span>
+              ${thumbHtml}
+              <span class="ans-label">${opt.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        ansGrid.querySelectorAll('.ans-pill').forEach((btn) => {
+          btn.addEventListener('click', () => handleAnswerSubmit(btn.getAttribute('data-ans-id'), btn));
+        });
+      }
+    } catch (err) {
+      console.error('setupRound error:', err);
+      showToast2s('Round rendering fallback');
+    }
+  }
+
+  function handleHintClick() {
+    try {
+      if (!roundState.active || roundState.answered) return;
+      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
+      if (diffCfg.maxHints <= 0) {
+        showToast2s('Hints disabled in Expert mode');
+        return;
+      }
+      if (roundState.hintsUsedRound >= diffCfg.maxHints) {
+        showToast2s('No hints left this round');
+        return;
+      }
+      roundState.hintsUsedRound += 1;
+      roundState.totalHintsUsed += 1;
+      roundState.score = Math.max(0, roundState.score - diffCfg.hintCost);
+
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBtn) hintBtn.textContent = `💡 Hint ${roundState.hintsUsedRound}/${diffCfg.maxHints}`;
+
+      const t = roundState.target;
+      const clueMsg = roundState.hintsUsedRound === 1
+        ? `Region: ${t.region}`
+        : roundState.hintsUsedRound === 2
+          ? `Clue: ${t.clue}`
+          : `Seat/Ref: ${t.capital}`;
+      showToast2s(clueMsg);
+    } catch (_) {}
+  }
+
+  function handleAnswerSubmit(pickedId, clickedEl) {
+    try {
+      if (!roundState.active || roundState.answered) return;
+      roundState.answered = true;
+
+      const target = roundState.target;
+      const pickedFlag = FLAG_BY_ID.get(pickedId) || null;
+      const isCorrect = pickedId === target.id;
+      const diffCfg = DIFF_CONFIG[roundState.difficulty] || DIFF_CONFIG.MEDIUM;
+
+      if (isCorrect) {
+        roundState.streak += 1;
+        roundState.correctCount += 1;
+        const streakBonus = Math.min(40, roundState.streak * 4);
+        roundState.score += diffCfg.points + streakBonus;
+        if (roundState.score > appState.bestScore) appState.bestScore = roundState.score;
+        if (roundState.streak > appState.streak) appState.streak = roundState.streak;
+        appState.weakIds = appState.weakIds.filter((id) => id !== target.id);
+        playTone(660, 0.14, 'triangle');
+        triggerHaptic(18);
+        showToast2s(`Correct! ${target.name}`);
+      } else {
+        roundState.streak = 0;
+        if (!appState.weakIds.includes(target.id)) {
+          appState.weakIds.unshift(target.id);
+        }
+        playTone(210, 0.2, 'sawtooth');
+        triggerHaptic([30, 35, 30]);
+        showToast2s(`Answer: ${target.name}`);
+      }
+
+      if (roundState.comparePair) {
+        const revealedNames = [];
+        document.querySelectorAll('.compare-slot').forEach((slot) => {
+          slot.disabled = true;
+          const cId = slot.getAttribute('data-compare-id');
+          const slotFlag = FLAG_BY_ID.get(cId);
+          const capEl = slot.querySelector('[data-compare-caption]');
+          const isMatch = cId === target.id;
+          if (isMatch) {
+            slot.classList.add(isCorrect && slot === clickedEl ? 'correct-pick' : 'reveal-correct');
+          } else if (slot === clickedEl && !isCorrect) {
+            slot.classList.add('wrong-pick');
+          }
+          if (slotFlag) {
+            revealedNames.push(slotFlag.name);
+            if (capEl) {
+              capEl.classList.add('revealed');
+              capEl.textContent = `${isMatch ? '✓' : '✕'} ${slotFlag.name}`;
+            }
+          }
+        });
+        if (revealedNames.length === 2) {
+          showToast2s(`${revealedNames[0]} vs ${revealedNames[1]}`);
+        }
+      } else {
+        document.querySelectorAll('.ans-pill').forEach((pill) => {
+          pill.disabled = true;
+          const aId = pill.getAttribute('data-ans-id');
+          if (aId === target.id) {
+            pill.classList.add(isCorrect && pill === clickedEl ? 'ans-correct' : 'ans-reveal');
+          } else if (pill === clickedEl && !isCorrect) {
+            pill.classList.add('ans-wrong');
+          }
+        });
+        if (roundState.peelRevealed) {
+          document.getElementById('peelVeil')?.classList.add('hidden');
+        }
+      }
+
+      roundState.records.push({
+        round: roundState.roundIndex + 1,
+        targetId: target.id,
+        targetName: target.name,
+        pickedName: pickedFlag ? pickedFlag.name : '—',
+        isCorrect
+      });
+
+      const hudStats = document.getElementById('hudStats');
+      if (hudStats) {
+        hudStats.textContent = `${roundState.roundIndex + 1}/${TOTAL_ROUNDS} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
+      }
+
+      saveAppState();
+      scheduleAutoAdvance();
+    } catch (err) {
+      console.error('handleAnswerSubmit error:', err);
+    }
+  }
+
+  function scheduleAutoAdvance() {
+    clearAdvanceTimer();
+    const delayMs = 1300;
+    const statusText = document.getElementById('advanceStatusText');
+    const fill = document.getElementById('advanceFill');
+    const nextNow = document.getElementById('nextNowBtn');
+
+    if (statusText) {
+      statusText.textContent = roundState.roundIndex + 1 >= TOTAL_ROUNDS
+        ? 'Finishing scorecard…'
+        : 'Advancing to next round…';
+    }
+    if (nextNow) {
+      nextNow.style.display = 'inline-flex';
+      nextNow.onclick = () => advanceRoundNow();
+    }
+    if (fill) {
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      requestAnimationFrame(() => {
+        fill.style.transition = `width ${delayMs}ms linear`;
+        fill.style.width = '100%';
+      });
+    }
+
+    roundState.advanceTimer = setTimeout(() => {
+      advanceRoundNow();
+    }, delayMs);
+  }
+
+  function advanceRoundNow() {
+    clearAdvanceTimer();
+    if (!roundState.active) return;
+    if (roundState.roundIndex + 1 < TOTAL_ROUNDS) {
+      setupRound(roundState.roundIndex + 1);
+    } else {
+      finishSessionToScorecard();
+    }
+  }
+
+  function finishSessionToScorecard() {
+    roundState.active = false;
+    appState.lastSession = {
+      date: formatDDMMYYYY(new Date()),
+      mode: roundState.mode,
+      category: roundState.category,
+      difficulty: roundState.difficulty,
+      score: roundState.score,
+      correctCount: roundState.correctCount,
+      totalRounds: TOTAL_ROUNDS,
+      hintsUsed: roundState.totalHintsUsed,
+      records: roundState.records.slice()
+    };
+    saveAppState();
+    switchView('scorecardView');
+  }
+
+  /* ==========================================================================
+     10. ATLAS BROWSER, HEX COLOR FILTER, PIE INSPECTOR & SCORECARD
+     ========================================================================== */
+  let activeHexFilter = 'ALL';
+  let modalFlagList = FLAGS.slice();
+  let modalFlagIndex = 0;
+
+  function renderHexFilterChips() {
+    const container = document.getElementById('hexChips');
+    if (!container) return;
+    const quickHexes = [
+      ['ALL', 'All Colors'],
+      ['#FF0000', 'Red'],
+      ['#0057B7', 'Blue'],
+      ['#008751', 'Green'],
+      ['#FCD116', 'Gold'],
+      ['#FFFFFF', 'White'],
+      ['#000000', 'Black']
+    ];
+    container.innerHTML = quickHexes.map(([hex, label]) => {
+      const act = activeHexFilter === hex ? 'chip-btn active' : 'chip-btn';
+      return `<button type="button" class="${act}" data-hex="${hex}">${label}</button>`;
+    }).join('');
+    container.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHexFilter = btn.getAttribute('data-hex') || 'ALL';
+        renderHexFilterChips();
+        renderAtlas();
+      });
+    });
+  }
+
+  let atlasSyncedCategory = null;
+
+  function renderAtlas(syncFromLobbyCategory) {
+    try {
+      const catSel = document.getElementById('atlasCatSelect');
+      if (catSel) {
+        if (catSel.options.length === 0) {
+          catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
+          catSel.addEventListener('change', () => renderAtlas(false));
+        }
+        if (syncFromLobbyCategory || atlasSyncedCategory !== appState.category) {
+          catSel.value = appState.category;
+          atlasSyncedCategory = appState.category;
+        }
+      }
+
+      const query = (document.getElementById('atlasSearchInput')?.value || '').trim().toLowerCase();
+      const selectedCat = catSel ? catSel.value : 'All Flags';
+
+      const filtered = FLAGS.filter((f) => {
+        if (selectedCat !== 'All Flags' && f.cat !== selectedCat) return false;
+        if (activeHexFilter !== 'ALL') {
+          const hasHex = f.colors.some(([h]) => h.toUpperCase() === activeHexFilter);
+          if (!hasHex) return false;
+        }
+        if (query) {
+          const hay = (f.name + ' ' + f.cat + ' ' + f.region + ' ' + f.colors.map((c) => c[0]).join(' ')).toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      modalFlagList = filtered.length ? filtered : FLAGS;
+      const grid = document.getElementById('atlasGrid');
+      if (!grid) return;
+
+      grid.innerHTML = modalFlagList.map((flag, idx) => `
+        <button type="button" class="atlas-card" data-modal-idx="${idx}">
+          ${renderFlagImageHtml(flag, 'atlas-thumb', '')}
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="pie-circle pie-sm" style="width:56px;height:56px;max-height:none;background:${buildConicGradient(flag.colors)};"></div>
+            <div style="min-width:0;flex:1;">
+              <div class="atlas-name">${flag.name}</div>
+              <div class="atlas-cat">${flag.cat}</div>
+            </div>
+          </div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.atlas-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const i = Number(card.getAttribute('data-modal-idx') || 0);
+          openDetailModal(modalFlagList, i);
+        });
+      });
+    } catch (_) {}
+  }
+
+  function openDetailModal(list, idx) {
+    try {
+      modalFlagList = Array.isArray(list) && list.length ? list : FLAGS;
+      modalFlagIndex = ((idx % modalFlagList.length) + modalFlagList.length) % modalFlagList.length;
+      const flag = modalFlagList[modalFlagIndex];
+      const modal = document.getElementById('detailModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      const twins = document.getElementById('modalTwins');
+      if (!modal || !flag) return;
+
+      if (title) title.textContent = `${flag.name} (${modalFlagIndex + 1}/${modalFlagList.length})`;
+      if (body) {
+        body.innerHTML = `
+          ${renderFlagImageHtml(flag, 'stim', '')}
+          <div class="pie-circle pie-md" id="modalPieCircle" style="max-height:28dvh;background:${buildConicGradient(flag.colors)};"></div>
+          ${renderHexPillsHtml(flag, -1)}
+          <div class="clue-box">
+            <strong>${flag.cat}</strong> • ${flag.region}<br/>
+            ${flag.clue}
+          </div>
+        `;
+        body.querySelectorAll('.hex-pill').forEach((pillEl) => {
+          pillEl.addEventListener('click', () => {
+            const sIdx = Number(pillEl.getAttribute('data-slice-idx'));
+            const slices = computePieSlices(flag.colors);
+            const targetSlice = slices[sIdx];
+            const pieEl = document.getElementById('modalPieCircle');
+            body.querySelectorAll('.hex-pill').forEach((p) => p.classList.remove('active-slice'));
+            pillEl.classList.add('active-slice');
+            if (pieEl && targetSlice) {
+              const midDeg = (targetSlice.startDeg + targetSlice.endDeg) * 0.5;
+              pieEl.style.transform = `rotate(${(90 - midDeg).toFixed(1)}deg)`;
+            }
+          });
+        });
+      }
+
+      if (twins) {
+        const similar = FLAGS
+          .filter((other) => other.id !== flag.id)
+          .map((other) => ({ other, sim: colorSimilarityScore(flag, other) }))
+          .sort((a, b) => b.sim - a.sim)
+          .slice(0, 3)
+          .map((x) => x.other);
+
+        twins.innerHTML = similar.map((simFlag) => `
+          <button type="button" class="twin-card" data-twin-id="${simFlag.id}">
+            <div class="pie-circle pie-sm" style="width:84px;height:84px;max-height:none;background:${buildConicGradient(simFlag.colors)};"></div>
+            <span style="width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${simFlag.name}</span>
+          </button>
+        `).join('');
+
+        twins.querySelectorAll('.twin-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tId = btn.getAttribute('data-twin-id');
+            const foundIdx = modalFlagList.findIndex((f) => f.id === tId);
+            if (foundIdx >= 0) {
+              openDetailModal(modalFlagList, foundIdx);
+            } else {
+              const single = FLAG_BY_ID.get(tId);
+              if (single) openDetailModal([single, ...modalFlagList], 0);
+            }
+          });
+        });
+      }
+
+      modal.classList.add('open');
+    } catch (_) {}
+  }
+
+  function closeDetailModal() {
+    try {
+      document.getElementById('detailModal')?.classList.remove('open');
+    } catch (_) {}
+  }
+
+  function stepModalFlag(delta) {
+    if (!modalFlagList.length) return;
+    openDetailModal(modalFlagList, modalFlagIndex + delta);
+  }
+
+  function renderScorecard() {
+    try {
+      const summaryEl = document.getElementById('scoreSummary');
+      const listEl = document.getElementById('roundList');
+      const sess = appState.lastSession;
+
+      if (!sess) {
+        if (summaryEl) summaryEl.innerHTML = '';
+        if (listEl) {
+          listEl.innerHTML = `<div class="clue-box">No completed session yet on ${formatDDMMYYYY(new Date())}. Start a session to record your scorecard.</div>`;
+        }
+        return;
+      }
+
+      const acc = Math.round(((sess.correctCount || 0) / (sess.totalRounds || 10)) * 100);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="stat-box"><div class="stat-val">${sess.score}</div><div class="stat-lbl">Score</div></div>
+          <div class="stat-box"><div class="stat-val">${acc}%</div><div class="stat-lbl">Accuracy</div></div>
+          <div class="stat-box"><div class="stat-val">${sess.date}</div><div class="stat-lbl">${sess.mode}</div></div>
+        `;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = (sess.records || []).map((r) => `
+          <div class="round-item ${r.isCorrect ? 'ok' : 'bad'}">
+            <div>
+              <strong>#${r.round} ${r.targetName}</strong><br/>
+              <span style="color:var(--text-muted);">Picked: ${r.pickedName}</span>
+            </div>
+            <strong style="color:${r.isCorrect ? 'var(--ok-text)' : 'var(--bad-text)'};">${r.isCorrect ? '✓ RIGHT' : '✕ WRONG'}</strong>
+          </div>
+        `).join('');
+      }
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     11. LOBBY SYNCHRONIZATION & 7-SECOND 3D WIREFRAME GLOBE SPLASH SCREEN
+     ========================================================================== */
+  const GLOBE_OMEGA_Y = 0.24; // calm angular velocity in rad/s
+  const ORBIT_OMEGA = 0.28;   // calm flag carousel angular velocity in rad/s
+  const BOB_OMEGA = 0.35;     // gentle vertical wave speed in rad/s
+
+  function syncLobbyUi() {
+    try {
+      const bestEl = document.getElementById('statBest');
+      const streakEl = document.getElementById('statStreak');
+      const weakEl = document.getElementById('statWeak');
+      const dailyEl = document.getElementById('statDailyDate');
+      const dailySub = document.getElementById('dailySubLabel');
+      const weakSub = document.getElementById('weakSubLabel');
+      const dateFormatted = formatDDMMYYYY(new Date());
+
+      if (bestEl) bestEl.textContent = String(appState.bestScore);
+      if (streakEl) streakEl.textContent = String(appState.streak);
+      if (weakEl) weakEl.textContent = String(appState.weakIds.length);
+      if (dailyEl) dailyEl.textContent = dateFormatted;
+      if (dailySub) dailySub.textContent = `Seeded ${dateFormatted}`;
+      if (weakSub) weakSub.textContent = `${appState.weakIds.length} saved missed banners`;
+
+      const catSel = document.getElementById('categorySelect');
+      if (catSel) {
+        if (catSel.options.length === 0) {
+          catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
+        }
+        catSel.value = appState.category;
+      }
+
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
+      });
+
+      document.querySelectorAll('.mode-card').forEach((card) => {
+        card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
+      });
+
+      const fsLbl = document.getElementById('menuFsState');
+      const sndLbl = document.getElementById('menuSoundState');
+      const hapLbl = document.getElementById('menuHapticsState');
+      if (fsLbl) fsLbl.textContent = appState.fullscreenOn ? 'On' : 'Off';
+      if (sndLbl) sndLbl.textContent = appState.soundOn ? 'On' : 'Off';
+      if (hapLbl) hapLbl.textContent = appState.hapticsOn ? 'On' : 'Off';
+    } catch (_) {}
+  }
+
+  let splashRafId = null;
+  let splashTimeoutId = null;
+  let splashWatchdogId = null;
+  let splashDismissed = false;
+
+  function stopSplashTimers() {
+    if (splashRafId) cancelAnimationFrame(splashRafId);
+    if (splashTimeoutId) clearTimeout(splashTimeoutId);
+    if (splashWatchdogId) clearInterval(splashWatchdogId);
+    splashRafId = null;
+    splashTimeoutId = null;
+    splashWatchdogId = null;
+  }
+
+  function dismissSplashScreen() {
+    try {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      stopSplashTimers();
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.remove('open');
+      syncLobbyUi();
+    } catch (_) {}
+  }
+
+  function startSplash7s() {
+    try {
+      stopSplashTimers();
+      splashDismissed = false;
+      const splash = document.getElementById('splashScreen');
+      const canvas = document.getElementById('splashCanvas');
+      const wrap = document.getElementById('splashCanvasWrap');
+      const barFill = document.getElementById('splashBarFill');
+      if (!splash || !canvas) return;
+
+      splash.classList.add('open');
+
+      const pool = getSubsetPool(appState.category);
+      const orbitFlags = shuffleArray(pool.length ? pool : FLAGS).slice(0, 12);
+      const orbitImgs = orbitFlags.map((f) => {
+        const im = new Image();
+        im.src = getFlagImageSource(f);
+        return { flag: f, img: im };
+      });
+
+      const durationMs = 7000;
+      const startedAt = performance.now();
+      let lastFrameNow = startedAt;
+      let globeAngleY = 0;
+      let carouselAngle = 0;
+      let bobPhase = 0;
+
+      function drawGlobeFrame(now) {
+        try {
+          const dtSec = Math.min(0.1, Math.max(0, (now - lastFrameNow) / 1000));
+          lastFrameNow = now;
+          globeAngleY += GLOBE_OMEGA_Y * dtSec;
+          carouselAngle += ORBIT_OMEGA * dtSec;
+          bobPhase += BOB_OMEGA * dtSec;
+
+          const rect = wrap ? wrap.getBoundingClientRect() : { width: 320, height: 260 };
+          const w = Math.max(240, Math.floor(rect.width || 320));
+          const h = Math.max(200, Math.floor(rect.height || 260));
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+          }
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+
+          const elapsed = Math.max(0, now - startedAt);
+          const ratio = Math.min(1, elapsed / durationMs);
+          if (barFill) barFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const radius = Math.min(w, h) * 0.28;
+
+          // Wireframe meridians & parallels
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          [-0.5, 0, 0.5].forEach((lat) => {
+            const ry = cy + lat * radius;
+            const rx = Math.max(6, Math.cos(Math.asin(lat)) * radius);
+            ctx.beginPath();
+            ctx.ellipse(cx, ry, rx, rx * 0.22, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+
+          for (let m = 0; m < 6; m++) {
+            const ang = globeAngleY + (m * Math.PI) / 6;
+            const mx = Math.abs(Math.cos(ang)) * radius;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, Math.max(2, mx), radius, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          const itemsToDraw = orbitImgs.map((entry, idx) => {
+            const theta = (idx / orbitImgs.length) * Math.PI * 2 + carouselAngle;
+            const phi = ((idx % 3) - 1) * 0.45 + Math.sin(bobPhase + idx) * 0.18;
+            const orbitR = radius * 1.38;
+            const x3 = orbitR * Math.cos(phi) * Math.cos(theta);
+            const y3 = orbitR * Math.sin(phi);
+            const z3 = orbitR * Math.cos(phi) * Math.sin(theta);
+            const depth = (z3 + orbitR) / (2 * orbitR);
+            const scale = 0.65 + depth * 0.55;
+            return { entry, sx: cx + x3, sy: cy + y3, z3, scale };
+          }).sort((a, b) => a.z3 - b.z3);
+
+          itemsToDraw.forEach(({ entry, sx, sy, scale }) => {
+            const fw = 34 * scale;
+            const fh = 22 * scale;
+            ctx.save();
+            ctx.translate(sx - fw * 0.5, sy - fh * 0.5);
+            ctx.fillStyle = entry.flag.colors[0][0] || '#1E3A8A';
+            ctx.fillRect(0, 0, fw, fh);
+            if (entry.img && entry.img.complete && entry.img.naturalWidth > 0) {
+              ctx.drawImage(entry.img, 0, 0, fw, fh);
+            }
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0, 0, fw, fh);
+            ctx.restore();
+          });
+
+          ctx.restore();
+
+          if (elapsed >= durationMs) {
+            dismissSplashScreen();
+          } else if (!splashDismissed) {
+            splashRafId = requestAnimationFrame(drawGlobeFrame);
+          }
+        } catch (_) {
+          dismissSplashScreen();
+        }
+      }
+
+      drawGlobeFrame(startedAt);
+      splashRafId = requestAnimationFrame(drawGlobeFrame);
+      splashTimeoutId = setTimeout(dismissSplashScreen, durationMs);
+      splashWatchdogId = setInterval(() => {
+        if (performance.now() - startedAt >= durationMs) {
+          dismissSplashScreen();
+        }
+      }, 250);
+    } catch (_) {
+      dismissSplashScreen();
+    }
+  }
+
+  /* ==========================================================================
+     12. EVENT WIRING & DEFENSIVE SINGLE-FIRE INITIALIZATION
+     ========================================================================== */
+  let eventsBound = false;
+  let appInitialized = false;
+
+  function bindEvents() {
+    if (eventsBound) return;
+    eventsBound = true;
+
+    window.addEventListener('resize', syncViewportMetrics, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      syncViewportMetrics();
+      setTimeout(syncViewportMetrics, 160);
+    }, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportMetrics, { passive: true });
+      window.visualViewport.addEventListener('scroll', syncViewportMetrics, { passive: true });
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      try {
+        const shellObserver = new ResizeObserver(() => syncViewportMetrics());
+        const shellNode = document.getElementById('appShell');
+        if (shellNode) shellObserver.observe(shellNode);
+      } catch (_) {}
+    }
+
+    document.getElementById('splashSkipBtn')?.addEventListener('click', dismissSplashScreen);
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => switchView('lobbyView'));
+    document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
+      applyFullscreenState(!appState.fullscreenOn);
+      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
+    });
+
+    document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawerOpen(true));
+    document.getElementById('closeDrawerBtn')?.addEventListener('click', () => setDrawerOpen(false));
+    document.getElementById('drawerBackdrop')?.addEventListener('click', () => setDrawerOpen(false));
+
+    document.getElementById('menuLobbyBtn')?.addEventListener('click', () => switchView('lobbyView'));
+    document.getElementById('menuAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
+    document.getElementById('menuScoreBtn')?.addEventListener('click', () => switchView('scorecardView'));
+    document.getElementById('menuReplaySplashBtn')?.addEventListener('click', () => {
+      setDrawerOpen(false);
+      startSplash7s();
+    });
+    document.getElementById('menuFullscreenBtn')?.addEventListener('click', () => {
+      applyFullscreenState(!appState.fullscreenOn);
+      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
+    });
+    document.getElementById('menuSoundBtn')?.addEventListener('click', () => {
+      appState.soundOn = !appState.soundOn;
+      saveAppState();
+      syncLobbyUi();
+      showToast2s(appState.soundOn ? 'Sound On' : 'Sound Off');
+    });
+    document.getElementById('menuHapticsBtn')?.addEventListener('click', () => {
+      appState.hapticsOn = !appState.hapticsOn;
+      saveAppState();
+      syncLobbyUi();
+      showToast2s(appState.hapticsOn ? 'Haptics On' : 'Haptics Off');
+    });
+    document.getElementById('menuResetWeakBtn')?.addEventListener('click', () => {
+      appState.weakIds = [];
+      saveAppState();
+      syncLobbyUi();
+      showToast2s('Weak flags cleared');
+    });
+
+    document.getElementById('categorySelect')?.addEventListener('change', (e) => {
+      appState.category = e.target.value;
+      saveAppState();
+      syncLobbyUi();
+    });
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.getAttribute('data-diff');
+        if (DIFF_CONFIG[d]) {
+          appState.difficulty = d;
+          saveAppState();
+          syncLobbyUi();
+        }
+      });
+    });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const m = card.getAttribute('data-mode');
+        if (MODES.includes(m)) {
+          appState.mode = m;
+          saveAppState();
+          syncLobbyUi();
+        }
+      });
+    });
+
+    document.getElementById('startQuizBtn')?.addEventListener('click', () => startQuizSession(appState.mode));
+    document.getElementById('openAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
+    document.getElementById('openScorecardBtn')?.addEventListener('click', () => switchView('scorecardView'));
+    document.getElementById('atlasBackBtn')?.addEventListener('click', () => handleAndroidOrBrowserBack());
+    document.getElementById('scoreBackBtn')?.addEventListener('click', () => handleAndroidOrBrowserBack());
+    document.getElementById('backLobbyBtn')?.addEventListener('click', () => {
+      roundState.active = false;
+      clearAdvanceTimer();
+      switchView('lobbyView');
+    });
+    document.getElementById('hintBtn')?.addEventListener('click', handleHintClick);
+
+    document.getElementById('atlasSearchInput')?.addEventListener('input', () => renderAtlas());
+    document.getElementById('modalCloseBtn')?.addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.getElementById('modalPrevBtn')?.addEventListener('click', () => stepModalFlag(-1));
+    document.getElementById('modalNextBtn')?.addEventListener('click', () => stepModalFlag(1));
+
+    let touchX = 0;
+    let touchY = 0;
+    const modalBox = document.getElementById('detailModalBox');
+    modalBox?.addEventListener('touchstart', (e) => {
+      try {
+        if (e.touches && e.touches.length === 1) {
+          touchX = e.touches[0].clientX;
+          touchY = e.touches[0].clientY;
+        }
+      } catch (_) {}
+    }, { passive: true });
+    modalBox?.addEventListener('touchend', (e) => {
+      try {
+        if (e.changedTouches && e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchX;
+          const dy = e.changedTouches[0].clientY - touchY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+            stepModalFlag(dx < 0 ? 1 : -1);
+          }
+        }
+      } catch (_) {}
+    }, { passive: true });
+  }
+
+  function initVexilloPie() {
+    if (appInitialized) return;
+    appInitialized = true;
+    try {
+      syncViewportMetrics();
+      loadAppState();
+      bindEvents();
+      syncLobbyUi();
+      renderHexFilterChips();
+      renderAtlas();
+      if (appState.fullscreenOn) applyFullscreenState(true);
+      startSplash7s();
+    } catch (err) {
+      console.error('initVexilloPie fallback:', err);
+      dismissSplashScreen();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVexilloPie, { once: true });
+  } else {
+    initVexilloPie();
+  }
+})();
+</script>
+</body>
+</html>
