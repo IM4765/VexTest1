@@ -321,6 +321,30 @@
     color: var(--text-muted);
   }
 
+  .hud-mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hud-mode-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .hud-mode-pill.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.18);
+    color: #e0f2fe;
+  }
+
   .lobby-cta-row {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1fr;
@@ -408,31 +432,40 @@
     color: #e2e8f0;
   }
 
-  .pie-circle {
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  .pie-svg-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
 
-  .pie-lg {
+  .pie-svg-wrap.pie-lg {
     width: clamp(128px, 34cqi, 176px);
     height: clamp(128px, 34cqi, 176px);
   }
 
-  .pie-md {
+  .pie-svg-wrap.pie-md {
     width: clamp(92px, 24cqi, 124px);
     height: clamp(92px, 24cqi, 124px);
   }
 
-  .pie-sm {
+  .pie-svg-wrap.pie-sm {
     width: 44px;
     height: 44px;
   }
 
-  .pie-twin {
+  .pie-svg-wrap.pie-twin {
     width: 46px;
     height: 46px;
+  }
+
+  .pie-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    display: block;
   }
 
   .hex-pills {
@@ -1164,6 +1197,14 @@
       <div class="panel-card">
         <div class="panel-title">Game Mode</div>
         <div class="mode-grid">
+          <button type="button" class="mode-card active" data-mode="UNLIMITED">
+            <span class="mode-name">Unlimited Subset</span>
+            <span class="mode-sub" id="unlimitedSubLabel">Unlimited rounds • 1 guess/round</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="TEN_ROUND">
+            <span class="mode-name">10-Round Challenge</span>
+            <span class="mode-sub">Ends after 3 wrong answers</span>
+          </button>
           <button type="button" class="mode-card" data-mode="PIE2FLAG">
             <span class="mode-name">Pie → Flag</span>
             <span class="mode-sub">HEX pie to flag</span>
@@ -1188,15 +1229,11 @@
             <span class="mode-name">Weak Drill</span>
             <span class="mode-sub" id="weakSubLabel">0 saved missed banners</span>
           </button>
-          <button type="button" class="mode-card" data-mode="UNLIMITED">
-            <span class="mode-name">Unlimited Subset</span>
-            <span class="mode-sub" id="unlimitedSubLabel">All flags in subset</span>
-          </button>
         </div>
       </div>
 
       <div class="lobby-cta-row">
-        <button type="button" class="primary-cta" id="startQuizBtn">Start 10-Round Session</button>
+        <button type="button" class="primary-cta" id="startQuizBtn">Start Unlimited Session</button>
         <button type="button" class="secondary-cta" id="openAtlasBtn">Flag Atlas</button>
         <button type="button" class="secondary-cta" id="openScorecardBtn">Scorecard</button>
       </div>
@@ -1206,12 +1243,18 @@
     <section class="view-pane" id="gameView">
       <div class="game-hud">
         <button type="button" class="icon-btn" id="backLobbyBtn">← Lobby</button>
-        <div class="hud-stats" id="hudStats">1/10 • 0 pts • Streak 0</div>
+        <div class="hud-stats" id="hudStats">Round #1 • 0 pts • Streak 0 • ∞</div>
         <button type="button" class="icon-btn" id="hintBtn">Hint 3/3</button>
       </div>
 
+      <div class="hud-mode-pills" id="hudModeSwitcher" aria-label="Quick Mode Switcher">
+        <button type="button" class="hud-mode-pill active" data-switch-mode="UNLIMITED">Unlimited Subset</button>
+        <button type="button" class="hud-mode-pill" data-switch-mode="TEN_ROUND">10-Round Challenge</button>
+        <button type="button" class="hud-mode-pill" data-switch-mode="WEAK">Weak Drill</button>
+      </div>
+
       <div class="q-meta">
-        <span id="qTagLeft">PIE → FLAG • ALL FLAGS</span>
+        <span id="qTagLeft">PIE → FLAG • UNLIMITED • ALL FLAGS</span>
         <span id="qTagRight">MED • 115 PTS</span>
       </div>
 
@@ -1221,7 +1264,7 @@
 
       <div class="advance-bar-wrap">
         <div class="advance-top">
-          <span id="advanceStatusText">Select an answer</span>
+          <span id="advanceStatusText">Select an answer (1 guess per round)</span>
           <button type="button" class="next-now-btn" id="nextNowBtn">Next →</button>
         </div>
         <div class="advance-track">
@@ -1313,7 +1356,7 @@
   'use strict';
 
   /* ==========================================================================
-1. SAFE STORAGE, ESCAPING, FORMATTING, AUDIO, HAPTICS & VIEWPORT HELPERS
+     1. SAFE STORAGE, ESCAPING, FORMATTING, AUDIO, HAPTICS & VIEWPORT HELPERS
      ========================================================================== */
   const memoryFallbackStore = new Map();
   let toastTimerId = null;
@@ -1423,7 +1466,7 @@
   }
 
   /* ==========================================================================
-2. SOVEREIGN & EXTRA CATEGORY FLAG CATALOGS
+     2. SOVEREIGN & EXTRA CATEGORY FLAG CATALOGS
      ========================================================================== */
   const SOVEREIGN_NATIONS = [
     ['AF', 'Afghanistan', 'South / Central Asia', 'Kabul', 'Landlocked mountainous nation in Asia', [['#000000', 33.3], ['#D32011', 33.3], ['#007A36', 33.4]]],
@@ -1625,10 +1668,7 @@
     ['NU', 'Niue', 'Oceania', 'Alofi', 'Polynesian coral island in free association', [['#FFCD00', 78.2], ['#00247D', 12.2], ['#CC142B', 8.8], ['#FFFFFF', 0.8]]]
   ];
 
-  // Expanded non-country catalog across Territories & Dependencies, International Organizations,
-  // Sub-National NA & EU, Sub-National Global, ICS Maritime Signal Flags, Historical & Defunct, and 9 more subsets
   const EXTRA_CATEGORIES_DATA = [
-    // Territories & Dependencies
     ['TD_01', 'Greenland', 'Territories & Dependencies', 'Nuuk', 'Autonomous territory in the North Atlantic (Erfalasorput)', [['#FFFFFF', 50.0], ['#D00C33', 50.0]]],
     ['TD_02', 'Faroe Islands', 'Territories & Dependencies', 'Tórshavn', 'Nordic cross flag of the Faroe Islands (Merkið)', [['#FFFFFF', 68.0], ['#0065BD', 18.0], ['#ED2939', 14.0]]],
     ['TD_03', 'Åland', 'Territories & Dependencies', 'Mariehamn', 'Autonomous Swedish-speaking archipelago of Finland', [['#0053A5', 69.4], ['#FFCE00', 18.4], ['#D21034', 12.2]]],
@@ -1639,41 +1679,29 @@
     ['TD_08', 'Aruba', 'Territories & Dependencies', 'Oranjestad', 'Cerulean blue field with two yellow stripes and red four-pointed star', [['#418FDE', 78.0], ['#F9E300', 14.0], ['#D52B1E', 4.5], ['#FFFFFF', 3.5]]],
     ['TD_09', 'Curaçao', 'Territories & Dependencies', 'Willemstad', 'Cobalt blue field with horizontal yellow stripe and two white stars', [['#002B7F', 80.0], ['#F9E814', 14.5], ['#FFFFFF', 5.5]]],
     ['TD_10', 'Sint Maarten', 'Territories & Dependencies', 'Philipsburg', 'Horizontal red and blue halves with white hoist triangle and arms', [['#C8102E', 38.0], ['#21468B', 38.0], ['#FFFFFF', 20.0], ['#FFD700', 2.5], ['#007A3D', 1.5]]],
-
-    // International Organizations
     ['IO_01', 'United Nations', 'International Organizations', 'New York City', 'UN blue field with white polar map and olive branches', [['#009EDB', 82.4], ['#FFFFFF', 17.6]]],
     ['IO_02', 'European Union', 'International Organizations', 'Brussels', 'Twelve gold stars in a circle on royal/reflex blue', [['#003399', 94.0], ['#FFCC00', 6.0]]],
     ['IO_03', 'African Union', 'International Organizations', 'Addis Ababa', 'Green field with gold sun, green map of Africa, and star ring', [['#009A44', 64.0], ['#FED100', 24.0], ['#FFFFFF', 8.0], ['#0072CE', 4.0]]],
     ['IO_04', 'ASEAN', 'International Organizations', 'Jakarta', 'Blue field with red border, white trim, and ten rice stalks', [['#003399', 64.0], ['#CE1126', 18.0], ['#FFFFFF', 10.0], ['#FCD116', 8.0]]],
     ['IO_05', 'Mercosur', 'International Organizations', 'Montevideo', 'Blue field with white band and Southern Cross stars', [['#0099DC', 76.0], ['#FFFFFF', 20.0], ['#008000', 2.0], ['#FFD700', 2.0]]],
-
-    // Sub-National NA & EU
     ['SN_01', 'Bavaria', 'Sub-National NA & EU', 'Munich', 'Southeastern German state (lozengy white and sky blue)', [['#FFFFFF', 50.0], ['#0099FF', 50.0]]],
     ['SN_02', 'Catalonia', 'Sub-National NA & EU', 'Barcelona', 'Senyera: nine alternating yellow and red horizontal stripes', [['#FCDD09', 55.6], ['#DA121A', 44.4]]],
     ['SN_03', 'Texas', 'Sub-National NA & EU', 'Austin', 'Lone Star State: blue hoist bar, white upper fly, red lower fly', [['#002868', 33.3], ['#FFFFFF', 33.3], ['#BF0A30', 33.4]]],
     ['SN_04', 'California', 'Sub-National NA & EU', 'Sacramento', 'Bear Flag with white field, red stripe, grizzly bear, and star', [['#FFFFFF', 76.0], ['#B71234', 15.0], ['#654321', 6.0], ['#008542', 3.0]]],
     ['SN_05', 'Quebec', 'Sub-National NA & EU', 'Quebec City', 'Fleurdelisé: azure blue field with white cross and four fleurs-de-lis', [['#003399', 68.0], ['#FFFFFF', 32.0]]],
-
-    // Sub-National Global
     ['SG_01', 'Wales', 'Sub-National Global', 'Cardiff', 'Celtic nation with white and green halves and red dragon', [['#FFFFFF', 46.8], ['#00AB39', 46.4], ['#D21034', 6.2], ['#8B0000', 0.6]]],
     ['SG_02', 'Scotland', 'Sub-National Global', 'Edinburgh', 'Saltire: white diagonal cross on azure/royal blue field', [['#005EB8', 65.0], ['#FFFFFF', 35.0]]],
     ['SG_03', 'British Columbia', 'Sub-National Global', 'Victoria', 'Wavy blue/white stripes, Union Jack, and setting sun crown', [['#00247D', 38.0], ['#FFFFFF', 34.0], ['#C8102E', 14.0], ['#FFD700', 14.0]]],
     ['SG_04', 'Hiroshima Prefecture', 'Sub-National Global', 'Hiroshima', 'Wine-red field with stylized white katakana Hi emblem', [['#800020', 78.0], ['#FFFFFF', 22.0]]],
-
-    // ICS Maritime Signal Flags
     ['MS_01', 'ICS Flag A (Alfa)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Diver down / trials underway signal (white and blue swallowtail)', [['#FFFFFF', 50.0], ['#0038A8', 50.0]]],
     ['MS_02', 'ICS Flag B (Bravo)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Dangerous cargo / explosives signal (red swallowtail)', [['#CE1126', 100.0]]],
     ['MS_03', 'ICS Flag H (Hotel)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Pilot on board signal (vertical white and red)', [['#FFFFFF', 50.0], ['#CE1126', 50.0]]],
     ['MS_04', 'ICS Flag O (Oscar)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Man overboard signal (diagonal red and yellow)', [['#FFCD00', 50.0], ['#DA291C', 50.0]]],
     ['MS_05', 'ICS Flag Q (Quebec)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Vessel healthy / free pratique signal (solid yellow)', [['#FFCD00', 100.0]]],
-
-    // Historical & Defunct
     ['HD_01', 'Kingdom of Prussia', 'Historical & Defunct', 'Berlin / Königsberg', 'Historic German kingdom banner (1701–1918)', [['#FFFFFF', 50.0], ['#000000', 49.4], ['#D90012', 0.6]]],
     ['HD_02', 'German Empire', 'Historical & Defunct', 'Berlin', 'Black-white-red horizontal tricolour (1871–1918)', [['#000000', 33.3], ['#FFFFFF', 33.3], ['#D00C27', 33.4]]],
     ['HD_03', 'United Principalities of Romania (1859–1866)', 'Historical & Defunct', 'Bucharest / Iași', 'Red-yellow-blue horizontal tricolour during union era', [['#CE1126', 33.3], ['#FCD116', 33.3], ['#002B7F', 33.4]]],
     ['HD_04', 'Gran Colombia', 'Historical & Defunct', 'Bogotá', 'Yellow-blue-red horizontal tricolour (1819–1831)', [['#FCD116', 50.0], ['#003893', 25.0], ['#CE1126', 25.0]]],
-
-    // Remaining 9 non-country categories
     ['FM_03', 'Amsterdam', 'Famous Cities', 'Amsterdam', 'Three St. Andrew’s saltires on red and black stripes', [['#E0001B', 52.0], ['#000000', 33.4], ['#FFFFFF', 14.6]]],
     ['MN_05', 'Principality of Sealand', 'Micronations & Unrecognized', 'HM Fort Roughs', 'North Sea micronation proclaimed in 1967', [['#CE1126', 44.0], ['#FFFFFF', 18.0], ['#000000', 38.0]]],
     ['HR_07', 'Royal Standard of the UK', 'Heraldic & Royal Standards', 'London', 'Sovereign quartered banner of England, Scotland & Ireland', [['#CF142B', 46.8], ['#FFD700', 33.4], ['#00468C', 19.2], ['#FFFFFF', 0.6]]],
@@ -1750,7 +1778,7 @@
   const SUBSETS = ['All Flags', 'Sovereign Nations', ...NON_COUNTRY_CATEGORIES];
 
   /* ==========================================================================
-3. SUB-1% (~2.6 DEG FLOOR) PIE ENGINE & AUTHENTIC EMBEDDED FLAG SVG RENDERER
+     3. SUB-1% (~2.6 DEG FLOOR) SVG PIE ENGINE & EMBEDDED FLAG SVG RENDERER
      ========================================================================== */
   const MIN_SLICE_DEG = 2.6;
 
@@ -1803,10 +1831,52 @@
     }
   }
 
-  function buildConicGradient(colors) {
+  function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    return {
+      x: cx + r * Math.cos(rad),
+      y: cy + r * Math.sin(rad)
+    };
+  }
+
+  function buildPieSvgHtml(colors, sizeClass, ariaLabel, activeSliceIdx) {
     const slices = computePieSlices(colors);
-    const stops = slices.map((s) => `${s.hex} ${s.startDeg.toFixed(2)}deg ${s.endDeg.toFixed(2)}deg`);
-    return `conic-gradient(${stops.join(', ')})`;
+    const cx = 50;
+    const cy = 50;
+    const r = 49;
+
+    const shapes = slices.map((s, idx) => {
+      const span = s.endDeg - s.startDeg;
+      const isHighlighted = idx === activeSliceIdx;
+      const strokeAttr = isHighlighted
+        ? ` stroke="#ffffff" stroke-width="2.4"`
+        : ` stroke="rgba(255,255,255,0.12)" stroke-width="0.5"`;
+      if (span >= 359.99) {
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(s.hex)}"${strokeAttr}/>`;
+      }
+      const startPt = polarToCartesian(cx, cy, r, s.startDeg);
+      const endPt = polarToCartesian(cx, cy, r, s.endDeg);
+      const largeArc = span > 180 ? 1 : 0;
+      const d = [
+        `M ${cx} ${cy}`,
+        `L ${startPt.x.toFixed(3)} ${startPt.y.toFixed(3)}`,
+        `A ${r} ${r} 0 ${largeArc} 1 ${endPt.x.toFixed(3)} ${endPt.y.toFixed(3)}`,
+        'Z'
+      ].join(' ');
+      return `<path d="${d}" fill="${escapeHtml(s.hex)}"${strokeAttr}/>`;
+    });
+
+    const roleAttr = ariaLabel
+      ? `role="img" aria-label="${escapeHtml(ariaLabel)}"`
+      : `aria-hidden="true"`;
+
+    return `
+      <div class="pie-svg-wrap ${escapeHtml(sizeClass || 'pie-lg')}">
+        <svg class="pie-svg" viewBox="0 0 100 100" ${roleAttr}>
+          ${shapes.join('')}
+        </svg>
+      </div>
+    `;
   }
 
   function getPieSignature(flag) {
@@ -1828,7 +1898,6 @@
     const id = flag.id;
     const c0 = (flag.colors[0] && flag.colors[0][0]) || '#002B7F';
     const c1 = (flag.colors[1] && flag.colors[1][0]) || '#FFFFFF';
-    const c2 = (flag.colors[2] && flag.colors[2][0]) || '#CE1126';
     const c3 = (flag.colors[3] && flag.colors[3][0]) || '#FCD116';
 
     switch (id) {
@@ -1999,10 +2068,10 @@
   }
 
   /* ==========================================================================
-4. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
+     4. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
      ========================================================================== */
   const STATE_KEY = 'vexillopie_v13500_state';
-  const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK', 'UNLIMITED'];
+  const MODES = ['UNLIMITED', 'TEN_ROUND', 'PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
   const DAILY_ROUND_MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'];
   const DIFF_CONFIG = {
     EASY: {
@@ -2044,7 +2113,7 @@
   };
 
   let appState = {
-    mode: 'PIE2FLAG',
+    mode: 'UNLIMITED',
     difficulty: 'MEDIUM',
     category: 'All Flags',
     bestScore: 0,
@@ -2067,7 +2136,7 @@
       appState = {
         ...appState,
         ...parsed,
-        mode: MODES.includes(parsed.mode) ? parsed.mode : 'PIE2FLAG',
+        mode: MODES.includes(parsed.mode) ? parsed.mode : 'UNLIMITED',
         difficulty: DIFF_CONFIG[parsed.difficulty] ? parsed.difficulty : 'MEDIUM',
         category: SUBSETS.includes(parsed.category) ? parsed.category : 'All Flags',
         bestScore: Math.max(0, Number(parsed.bestScore) || 0),
@@ -2311,7 +2380,7 @@
   }
 
   /* ==========================================================================
-5. QUIZ SESSION ENGINE (PIE2FLAG, FLAG2PIE, COMPARE, PEEL, DAILY, WEAK)
+     5. QUIZ SESSION ENGINE (UNLIMITED ROUNDS & 3-MISTAKE 10-ROUND MODE)
      ========================================================================== */
   const TOTAL_ROUNDS = 10;
   const MAX_MISTAKES_10_ROUND = 3;
@@ -2351,6 +2420,7 @@
     const cfg = DIFF_CONFIG[diffKey] || DIFF_CONFIG.MEDIUM;
     const isDaily = appState.mode === 'DAILY';
     const isUnlimited = appState.mode === 'UNLIMITED';
+    const isTenRound = appState.mode === 'TEN_ROUND';
     const dailyDateStr = formatDDMMYYYY(new Date());
     const rng = isDaily ? createSeededRng(`VEXILLOPIE_DAILY_${dailyDateStr}_${appState.category}_${diffKey}`) : null;
     const pool = getActivePool(appState.mode, appState.category);
@@ -2362,6 +2432,7 @@
       category: appState.category,
       isDaily,
       isUnlimited,
+      isTenRound,
       dailyDate: dailyDateStr,
       pool,
       unlimitedQueue,
@@ -2369,9 +2440,9 @@
       rng,
       seededState: isDaily ? { decks: {}, recentTargets: {} } : null,
       roundIndex: 0,
-      totalRounds: isUnlimited ? pool.length : TOTAL_ROUNDS,
+      totalRounds: isUnlimited ? Infinity : TOTAL_ROUNDS,
       mistakes: 0,
-      maxMistakes: isUnlimited ? Infinity : MAX_MISTAKES_10_ROUND,
+      maxMistakes: isTenRound ? MAX_MISTAKES_10_ROUND : Infinity,
       endedByMistakes: false,
       score: 0,
       streak: 0,
@@ -2389,7 +2460,7 @@
   function loadNextRound() {
     clearAdvanceTimer();
     if (!session) return;
-    if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+    if (session.isTenRound && session.mistakes >= session.maxMistakes) {
       session.endedByMistakes = true;
       finishSession();
       return;
@@ -2411,7 +2482,7 @@
         session.unlimitedIndex = 0;
         appState.decks[deckKey] = session.unlimitedQueue.map((f) => f.id);
         saveAppState();
-        showToast2s(`Subset completed — reshuffled ${session.unlimitedQueue.length} flags`);
+        showToast2s(`Subset cycled — reshuffled ${session.unlimitedQueue.length} flags`);
       }
       target = session.unlimitedQueue[session.unlimitedIndex] || session.pool[0];
       session.unlimitedIndex += 1;
@@ -2420,9 +2491,10 @@
     } else {
       target = pickNextTarget(session.pool, deckKey, session.rng, session.seededState);
     }
+
     const effectiveMode = session.mode === 'DAILY'
       ? DAILY_ROUND_MODES[session.roundIndex % DAILY_ROUND_MODES.length]
-      : ((session.mode === 'WEAK' || session.mode === 'UNLIMITED') ? 'PIE2FLAG' : session.mode);
+      : ((session.mode === 'WEAK' || session.mode === 'UNLIMITED' || session.mode === 'TEN_ROUND') ? 'PIE2FLAG' : session.mode);
 
     const isCompare = effectiveMode === 'COMPARE';
     const optionCount = isCompare ? 2 : 4;
@@ -2443,17 +2515,26 @@
     renderRound();
   }
 
-  function formatHudText(roundNum, totalRounds, score, streak, mistakes, maxMistakes, isUnlimited) {
+  function formatHudText(roundNum, totalRounds, score, streak, mistakes, maxMistakes, isUnlimited, isTenRound) {
     if (isUnlimited) {
-      const countLabel = totalRounds > 0 ? `${roundNum}/${totalRounds}` : `#${roundNum}`;
-      return `${countLabel} • ${score} pts • Streak ${streak}`;
+      return `Round #${roundNum} • ${score} pts • Streak ${streak} • ∞`;
     }
-    const remLives = Math.max(0, (maxMistakes || MAX_MISTAKES_10_ROUND) - (mistakes || 0));
-    return `${roundNum}/${totalRounds} • ${score} pts • Streak ${streak} • ♥ ${remLives}/${maxMistakes || MAX_MISTAKES_10_ROUND}`;
+    if (isTenRound) {
+      const remLives = Math.max(0, (maxMistakes || MAX_MISTAKES_10_ROUND) - (mistakes || 0));
+      return `${roundNum}/${totalRounds} • ${score} pts • Streak ${streak} • ♥ ${remLives}/${maxMistakes || MAX_MISTAKES_10_ROUND}`;
+    }
+    return `${roundNum}/${totalRounds} • ${score} pts • Streak ${streak}`;
   }
 
   function formatHintText(rem, maxHints, hintCost) {
     return `Hint ${rem}/${maxHints} (-${hintCost})`;
+  }
+
+  function syncHudModePills() {
+    const activeMode = session ? session.mode : appState.mode;
+    document.querySelectorAll('#hudModeSwitcher .hud-mode-pill').forEach((pill) => {
+      pill.classList.toggle('active', pill.getAttribute('data-switch-mode') === activeMode);
+    });
   }
 
   function syncSlicePillsDom(stimWrap, activeSliceIdx) {
@@ -2471,9 +2552,11 @@
     const cfg = DIFF_CONFIG[session.difficulty] || DIFF_CONFIG.MEDIUM;
     const t = r.target;
 
+    syncHudModePills();
+
     const hudStats = document.getElementById('hudStats');
     if (hudStats) {
-      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited);
+      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited, session.isTenRound);
     }
 
     const hintBtn = document.getElementById('hintBtn');
@@ -2493,16 +2576,23 @@
       FLAG2PIE: 'FLAG → PIE',
       COMPARE: 'COMPARE 2 PIES',
       PEEL: 'PEEL-BACK',
-      UNLIMITED: 'UNLIMITED SUBSET'
+      UNLIMITED: 'UNLIMITED SUBSET',
+      TEN_ROUND: '10-ROUND CHALLENGE'
     };
     const tagLeft = document.getElementById('qTagLeft');
     const tagRight = document.getElementById('qTagRight');
-    const scopeLabel = session.isUnlimited ? `UNLIMITED • ${session.category.toUpperCase()}` : session.category.toUpperCase();
+    const scopeLabel = session.isUnlimited
+      ? `UNLIMITED • ${session.category.toUpperCase()}`
+      : (session.isTenRound ? `10-ROUND (MAX 3 MISSES) • ${session.category.toUpperCase()}` : session.category.toUpperCase());
     if (tagLeft) tagLeft.textContent = `${modeLabels[r.effectiveMode] || r.effectiveMode} • ${scopeLabel}`;
     if (tagRight) tagRight.textContent = `${cfg.label.toUpperCase()} • ${cfg.points} PTS`;
 
     const statusText = document.getElementById('advanceStatusText');
-    if (statusText) statusText.textContent = 'Select an answer';
+    if (statusText) {
+      statusText.textContent = session.isUnlimited
+        ? 'Select an answer (1 guess per round • manual Next →)'
+        : 'Select an answer (1 guess per round)';
+    }
 
     const stimWrap = document.getElementById('stimulusWrap');
     const ansGrid = document.getElementById('answersGrid');
@@ -2512,7 +2602,7 @@
 
     if (r.effectiveMode === 'PIE2FLAG') {
       stimWrap.innerHTML = `
-        <div class="pie-circle pie-lg" style="background:${buildConicGradient(t.colors)};" aria-label="Target HEX Pie"></div>
+        ${buildPieSvgHtml(t.colors, 'pie-lg', 'Target HEX Pie', r.activeSliceIdx)}
         ${renderHexPillsHtml(t, r.activeSliceIdx)}
       `;
       ansGrid.innerHTML = r.options.map((opt, i) => {
@@ -2538,7 +2628,7 @@
         return `
           <button type="button" class="ans-pill ${isElim ? 'ans-pill--eliminated' : ''}" data-opt-id="${escapeHtml(opt.id)}" aria-label="Option ${slotChar} pie" ${isElim ? 'disabled' : ''}>
             <span class="ans-slot-tag">${slotChar}</span>
-            <div class="pie-circle pie-sm" style="background:${buildConicGradient(opt.colors)};" aria-hidden="true"></div>
+            ${buildPieSvgHtml(opt.colors, 'pie-sm', '', -1)}
           </button>
         `;
       }).join('');
@@ -2552,7 +2642,7 @@
             return `
               <button type="button" class="compare-slot" data-opt-id="${escapeHtml(opt.id)}" aria-label="Pie ${slotChar}">
                 <span class="compare-slot-badge">${slotChar}</span>
-                <div class="pie-circle pie-md" style="background:${buildConicGradient(opt.colors)};" aria-hidden="true"></div>
+                ${buildPieSvgHtml(opt.colors, 'pie-md', '', -1)}
                 <div class="compare-caption" id="cmpCap_${escapeHtml(opt.id)}">${escapeHtml(opt.name)}</div>
               </button>
             `;
@@ -2609,6 +2699,10 @@
         const idx = Number(pillEl.getAttribute('data-slice-idx'));
         r.activeSliceIdx = r.activeSliceIdx === idx ? -1 : idx;
         syncSlicePillsDom(stimWrap, r.activeSliceIdx);
+        const pieWrap = stimWrap.querySelector('.pie-svg-wrap.pie-lg');
+        if (pieWrap) {
+          pieWrap.outerHTML = buildPieSvgHtml(t.colors, 'pie-lg', 'Target HEX Pie', r.activeSliceIdx);
+        }
       });
     });
 
@@ -2647,7 +2741,7 @@
     } else {
       session.streak = 0;
       appState.streak = 0;
-      if (!session.isUnlimited) {
+      if (session.isTenRound) {
         session.mistakes = (session.mistakes || 0) + 1;
       }
       recordWeakFlag(r.target.id);
@@ -2697,20 +2791,36 @@
 
     const hudStats = document.getElementById('hudStats');
     if (hudStats) {
-      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited);
+      hudStats.textContent = formatHudText(r.roundNumber, session.totalRounds, session.score, session.streak, session.mistakes, session.maxMistakes, session.isUnlimited, session.isTenRound);
     }
 
-    const reachedThreeMistakes = !session.isUnlimited && session.mistakes >= session.maxMistakes;
+    const reachedThreeMistakes = session.isTenRound && session.mistakes >= session.maxMistakes;
+    if (reachedThreeMistakes) {
+      session.endedByMistakes = true;
+      finishSession();
+      return;
+    }
+
     const statusText = document.getElementById('advanceStatusText');
+    const nextBtn = document.getElementById('nextNowBtn');
+    if (nextBtn) nextBtn.style.display = 'inline-flex';
+
+    if (session.isUnlimited) {
+      if (statusText) {
+        statusText.textContent = isCorrect
+          ? `✓ ${r.target.name} (+${delta}) • Click Next → for next round`
+          : `✕ ${r.target.name} • Click Next → for next round`;
+      }
+      return;
+    }
+
     if (statusText) {
       statusText.textContent = isCorrect
         ? `✓ ${r.target.name} (+${delta})`
-        : (reachedThreeMistakes ? `✕ ${r.target.name} • 3 mistakes — ending round` : `✕ ${r.target.name}`);
+        : `✕ ${r.target.name}`;
     }
 
     const fill = document.getElementById('advanceFill');
-    const nextBtn = document.getElementById('nextNowBtn');
-    if (nextBtn) nextBtn.style.display = 'inline-flex';
     if (fill) {
       fill.style.transition = 'none';
       fill.style.width = '0%';
@@ -2721,7 +2831,7 @@
 
     advanceTimerId = setTimeout(() => {
       session.roundIndex += 1;
-      if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+      if (session.isTenRound && session.mistakes >= session.maxMistakes) {
         session.endedByMistakes = true;
         finishSession();
         return;
@@ -2777,7 +2887,7 @@
   }
 
   /* ==========================================================================
-6. ATLAS, DETAIL MODAL & SCORECARD RENDERERS
+     6. ATLAS, DETAIL MODAL & SCORECARD RENDERERS
      ========================================================================== */
   let activeHexFilter = 'ALL';
   let modalFlagList = FLAGS.slice();
@@ -2898,7 +3008,7 @@
     if (titleEl) titleEl.textContent = flag.name;
     bodyEl.innerHTML = `
       ${renderFlagImageHtml(flag, 'stim', '')}
-      <div class="pie-circle pie-md" style="background:${buildConicGradient(flag.colors)};"></div>
+      ${buildPieSvgHtml(flag.colors, 'pie-md', `${flag.name} pie chart`, -1)}
       <div class="modal-meta">${escapeHtml(flag.cat)} • ${escapeHtml(flag.region)} • ${escapeHtml(flag.capital)}</div>
       <div class="modal-clue">${escapeHtml(flag.clue)}</div>
       ${renderHexPillsHtml(flag, -1)}
@@ -2914,7 +3024,7 @@
 
       twinsEl.innerHTML = similar.map((simFlag) => `
         <button type="button" class="twin-card" data-twin-id="${escapeHtml(simFlag.id)}">
-          <div class="pie-circle pie-twin" style="background:${buildConicGradient(simFlag.colors)};"></div>
+          ${buildPieSvgHtml(simFlag.colors, 'pie-twin', '', -1)}
           <span class="twin-label">${escapeHtml(simFlag.name)}</span>
         </button>
       `).join('');
@@ -2952,7 +3062,9 @@
     }
 
     const accuracyLabel = last.totalRounds > 0 ? `${last.correctCount}/${last.totalRounds}` : `${last.correctCount}/0`;
-    const levelDetail = last.endedByMistakes ? `${escapeHtml(last.difficulty)} (3 Mistakes)` : escapeHtml(last.difficulty);
+    const levelDetail = last.endedByMistakes
+      ? `${escapeHtml(last.difficulty)} (3 Mistakes)`
+      : (last.isUnlimited ? `${escapeHtml(last.difficulty)} (Unlimited)` : escapeHtml(last.difficulty));
     summaryEl.innerHTML = `
       <div class="stat-box"><div class="stat-val">${last.score}</div><div class="stat-lbl">Score</div></div>
       <div class="stat-box"><div class="stat-val">${accuracyLabel}</div><div class="stat-lbl">Correct</div></div>
@@ -2971,7 +3083,7 @@
   }
 
   /* ==========================================================================
-7. NAVIGATION, FULLSCREEN & LOBBY SYNC
+     7. NAVIGATION, FULLSCREEN & LOBBY SYNC
      ========================================================================== */
   function switchView(viewId) {
     document.querySelectorAll('.view-pane').forEach((pane) => {
@@ -2984,6 +3096,8 @@
       renderAtlasGrid();
     } else if (viewId === 'scorecardView') {
       renderScorecard();
+    } else if (viewId === 'gameView') {
+      syncHudModePills();
     }
   }
 
@@ -3107,7 +3221,7 @@
     const subsetSize = getSubsetPool(appState.category).length;
     if (dailySub) dailySub.textContent = `Seeded ${todayStr}`;
     if (weakSub) weakSub.textContent = `${weakCount} saved missed banner${weakCount === 1 ? '' : 's'}`;
-    if (unlimitedSub) unlimitedSub.textContent = `${subsetSize} flags in subset`;
+    if (unlimitedSub) unlimitedSub.textContent = `Unlimited rounds • 1 guess/round (${subsetSize} flags)`;
 
     const activeFs = syncFullscreenState();
     if (fsState) fsState.textContent = activeFs ? 'On' : 'Off';
@@ -3120,10 +3234,19 @@
     document.querySelectorAll('.mode-card').forEach((card) => {
       card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
     });
+
+    const startBtn = document.getElementById('startQuizBtn');
+    if (startBtn) {
+      if (appState.mode === 'UNLIMITED') startBtn.textContent = 'Start Unlimited Session';
+      else if (appState.mode === 'TEN_ROUND') startBtn.textContent = 'Start 10-Round Session';
+      else startBtn.textContent = 'Start Quiz Session';
+    }
+
+    syncHudModePills();
   }
 
   /* ==========================================================================
-8. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE & FLAG CAROUSEL SPLASH SCREEN
+     8. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE & FLAG CAROUSEL SPLASH SCREEN
      ========================================================================== */
   let splashRafId = null;
   let splashActive = false;
@@ -3391,7 +3514,7 @@
   }
 
   /* ==========================================================================
-9. EVENT WIRING & INITIALIZATION
+     9. EVENT WIRING & INITIALIZATION
      ========================================================================== */
   let eventsBound = false;
 
@@ -3520,6 +3643,18 @@
       });
     });
 
+    document.querySelectorAll('#hudModeSwitcher .hud-mode-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const targetMode = pill.getAttribute('data-switch-mode');
+        if (MODES.includes(targetMode)) {
+          appState.mode = targetMode;
+          saveAppState();
+          updateLobbyStats();
+          startSession();
+        }
+      });
+    });
+
     document.getElementById('startQuizBtn')?.addEventListener('click', startSession);
     document.getElementById('openAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
     document.getElementById('openScorecardBtn')?.addEventListener('click', () => switchView('scorecardView'));
@@ -3533,7 +3668,7 @@
       if (!session) return;
       clearAdvanceTimer();
       session.roundIndex += 1;
-      if (!session.isUnlimited && session.mistakes >= session.maxMistakes) {
+      if (session.isTenRound && session.mistakes >= session.maxMistakes) {
         session.endedByMistakes = true;
         finishSession();
         return;
@@ -3582,4 +3717,3 @@
 </script>
 </body>
 </html>
-Processed and analysed in code
