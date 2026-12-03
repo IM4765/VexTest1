@@ -1621,23 +1621,64 @@
     ['NU', 'Niue', 'Oceania', 'Alofi', 'Polynesian coral island in free association', [['#FFCD00', 78.2], ['#00247D', 12.2], ['#CC142B', 8.8], ['#FFFFFF', 0.8]]]
   ];
 
-  // 15 Non-Country Categories (1 entry per category = 15 categories, deduplicated)
+  // Expanded non-country catalog across Territories & Dependencies, International Organizations,
+  // Sub-National NA & EU, Sub-National Global, ICS Maritime Signal Flags, Historical & Defunct, and 9 more subsets
   const EXTRA_CATEGORIES_DATA = [
-    ['NC_01', 'Bavaria', 'Sub-National NA & EU', 'Munich', 'Southeastern German state', [['#FFFFFF', 50.0], ['#0099FF', 50.0]]],
-    ['NC_02', 'Wales', 'Sub-National Global', 'Cardiff', 'Celtic nation with Y Ddraig Goch', [['#FFFFFF', 46.8], ['#00AB39', 46.4], ['#D21034', 6.2], ['#8B0000', 0.6]]],
-    ['NC_03', 'Amsterdam', 'Famous Cities', 'Amsterdam', 'Three St. Andrew’s saltires on red & black', [['#E0001B', 52.0], ['#000000', 33.4], ['#FFFFFF', 14.6]]],
-    ['NC_04', 'Kingdom of Prussia', 'Historical & Defunct', 'Berlin / Königsberg', 'Historic German state (1701–1918)', [['#FFFFFF', 50.0], ['#000000', 49.4], ['#D90012', 0.6]]],
-    ['NC_05', 'Principality of Sealand', 'Micronations & Unrecognized', 'HM Fort Roughs', 'North Sea micronation proclaimed in 1967', [['#CE1126', 44.0], ['#FFFFFF', 18.0], ['#000000', 38.0]]],
-    ['NC_06', 'United Nations', 'International Organizations', 'New York City', 'Global organization founded in 1945', [['#009EDB', 82.4], ['#FFFFFF', 17.6]]],
-    ['NC_07', 'Royal Standard of the UK', 'Heraldic & Royal Standards', 'London', 'Sovereign quartered banner', [['#CF142B', 46.8], ['#FFD700', 33.4], ['#00468C', 19.2], ['#FFFFFF', 0.6]]],
-    ['NC_08', 'ICS Flag O (Oscar)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Man overboard signal flag', [['#FFCD00', 50.0], ['#DA291C', 50.0]]],
-    ['NC_09', 'Motorsport Chequered Flag', 'Racing & Motorsport', 'Finish Line', 'Race completion signal', [['#000000', 50.0], ['#FFFFFF', 50.0]]],
-    ['NC_10', 'NATO', 'Military & Naval', 'Brussels', 'North Atlantic alliance founded in 1949', [['#00245D', 92.8], ['#FFFFFF', 7.2]]],
-    ['NC_11', 'Sámi Flag', 'Cultural & Indigenous', 'Sápmi', 'Indigenous banner of northern Fennoscandia', [['#D92B2B', 42.0], ['#005EB8', 24.0], ['#00843D', 18.0], ['#F4D200', 16.0]]],
-    ['NC_12', 'Esperanto Flag', 'Linguistic & Conlang', 'International Auxiliary', 'Constructed language symbol (1887)', [['#009900', 76.5], ['#FFFFFF', 22.0], ['#007700', 1.5]]],
-    ['NC_13', 'Olympic Flag', 'Sports & Yachting', 'Lausanne / Global', 'Five interlocked continental rings', [['#FFFFFF', 91.2], ['#0081C8', 1.8], ['#FCB131', 1.8], ['#000000', 1.8], ['#00A651', 1.7], ['#EE334E', 1.7]]],
-    ['NC_14', 'Greenland', 'Territories & Dependencies', 'Nuuk', 'Autonomous territory in the North Atlantic', [['#FFFFFF', 50.0], ['#D00C33', 50.0]]],
-    ['NC_15', 'Vexillological Triband Standard', 'Vexillological Standards', 'Reference Specimen', 'Proportion & sub-1% slice specimen', [['#0F47AF', 48.8], ['#FCD116', 48.8], ['#D21034', 1.8], ['#111111', 0.6]]]
+    // Territories & Dependencies
+    ['TD_01', 'Greenland', 'Territories & Dependencies', 'Nuuk', 'Autonomous territory in the North Atlantic (Erfalasorput)', [['#FFFFFF', 50.0], ['#D00C33', 50.0]]],
+    ['TD_02', 'Faroe Islands', 'Territories & Dependencies', 'Tórshavn', 'Nordic cross flag of the Faroe Islands (Merkið)', [['#FFFFFF', 68.0], ['#0065BD', 18.0], ['#ED2939', 14.0]]],
+    ['TD_03', 'Åland', 'Territories & Dependencies', 'Mariehamn', 'Autonomous Swedish-speaking archipelago of Finland', [['#0053A5', 69.4], ['#FFCE00', 18.4], ['#D21034', 12.2]]],
+    ['TD_04', 'Gibraltar', 'Territories & Dependencies', 'Gibraltar', 'White and red banner with three-towered castle and key', [['#FFFFFF', 66.7], ['#DC143C', 28.0], ['#FFD700', 3.5], ['#000000', 1.8]]],
+    ['TD_05', 'Puerto Rico', 'Territories & Dependencies', 'San Juan', 'Five alternating red and white stripes with blue canton and star', [['#ED0000', 40.0], ['#FFFFFF', 36.8], ['#0F47AF', 23.2]]],
+    ['TD_06', 'Guam', 'Territories & Dependencies', 'Hagåtña', 'Dark blue field with red border and central proa/palm emblem', [['#003366', 78.0], ['#CE1126', 12.0], ['#008000', 4.5], ['#87CEEB', 3.5], ['#FCD116', 2.0]]],
+    ['TD_07', 'American Samoa', 'Territories & Dependencies', 'Pago Pago', 'Navy blue with white-edged red triangle and bald eagle', [['#00205B', 56.0], ['#FFFFFF', 22.0], ['#C8102E', 18.0], ['#8B5A2B', 2.5], ['#FFD700', 1.5]]],
+    ['TD_08', 'Aruba', 'Territories & Dependencies', 'Oranjestad', 'Cerulean blue field with two yellow stripes and red four-pointed star', [['#418FDE', 78.0], ['#F9E300', 14.0], ['#D52B1E', 4.5], ['#FFFFFF', 3.5]]],
+    ['TD_09', 'Curaçao', 'Territories & Dependencies', 'Willemstad', 'Cobalt blue field with horizontal yellow stripe and two white stars', [['#002B7F', 80.0], ['#F9E814', 14.5], ['#FFFFFF', 5.5]]],
+    ['TD_10', 'Sint Maarten', 'Territories & Dependencies', 'Philipsburg', 'Horizontal red and blue halves with white hoist triangle and arms', [['#C8102E', 38.0], ['#21468B', 38.0], ['#FFFFFF', 20.0], ['#FFD700', 2.5], ['#007A3D', 1.5]]],
+
+    // International Organizations
+    ['IO_01', 'United Nations', 'International Organizations', 'New York City', 'UN blue field with white polar map and olive branches', [['#009EDB', 82.4], ['#FFFFFF', 17.6]]],
+    ['IO_02', 'European Union', 'International Organizations', 'Brussels', 'Twelve gold stars in a circle on royal/reflex blue', [['#003399', 94.0], ['#FFCC00', 6.0]]],
+    ['IO_03', 'African Union', 'International Organizations', 'Addis Ababa', 'Green field with gold sun, green map of Africa, and star ring', [['#009A44', 64.0], ['#FED100', 24.0], ['#FFFFFF', 8.0], ['#0072CE', 4.0]]],
+    ['IO_04', 'ASEAN', 'International Organizations', 'Jakarta', 'Blue field with red border, white trim, and ten rice stalks', [['#003399', 64.0], ['#CE1126', 18.0], ['#FFFFFF', 10.0], ['#FCD116', 8.0]]],
+    ['IO_05', 'Mercosur', 'International Organizations', 'Montevideo', 'Blue field with white band and Southern Cross stars', [['#0099DC', 76.0], ['#FFFFFF', 20.0], ['#008000', 2.0], ['#FFD700', 2.0]]],
+
+    // Sub-National NA & EU
+    ['SN_01', 'Bavaria', 'Sub-National NA & EU', 'Munich', 'Southeastern German state (lozengy white and sky blue)', [['#FFFFFF', 50.0], ['#0099FF', 50.0]]],
+    ['SN_02', 'Catalonia', 'Sub-National NA & EU', 'Barcelona', 'Senyera: nine alternating yellow and red horizontal stripes', [['#FCDD09', 55.6], ['#DA121A', 44.4]]],
+    ['SN_03', 'Texas', 'Sub-National NA & EU', 'Austin', 'Lone Star State: blue hoist bar, white upper fly, red lower fly', [['#002868', 33.3], ['#FFFFFF', 33.3], ['#BF0A30', 33.4]]],
+    ['SN_04', 'California', 'Sub-National NA & EU', 'Sacramento', 'Bear Flag with white field, red stripe, grizzly bear, and star', [['#FFFFFF', 76.0], ['#B71234', 15.0], ['#654321', 6.0], ['#008542', 3.0]]],
+    ['SN_05', 'Quebec', 'Sub-National NA & EU', 'Quebec City', 'Fleurdelisé: azure blue field with white cross and four fleurs-de-lis', [['#003399', 68.0], ['#FFFFFF', 32.0]]],
+
+    // Sub-National Global
+    ['SG_01', 'Wales', 'Sub-National Global', 'Cardiff', 'Celtic nation with white and green halves and red dragon', [['#FFFFFF', 46.8], ['#00AB39', 46.4], ['#D21034', 6.2], ['#8B0000', 0.6]]],
+    ['SG_02', 'Scotland', 'Sub-National Global', 'Edinburgh', 'Saltire: white diagonal cross on azure/royal blue field', [['#005EB8', 65.0], ['#FFFFFF', 35.0]]],
+    ['SG_03', 'British Columbia', 'Sub-National Global', 'Victoria', 'Wavy blue/white stripes, Union Jack, and setting sun crown', [['#00247D', 38.0], ['#FFFFFF', 34.0], ['#C8102E', 14.0], ['#FFD700', 14.0]]],
+    ['SG_04', 'Hiroshima Prefecture', 'Sub-National Global', 'Hiroshima', 'Wine-red field with stylized white katakana Hi emblem', [['#800020', 78.0], ['#FFFFFF', 22.0]]],
+
+    // ICS Maritime Signal Flags
+    ['MS_01', 'ICS Flag A (Alfa)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Diver down / trials underway signal (white and blue swallowtail)', [['#FFFFFF', 50.0], ['#0038A8', 50.0]]],
+    ['MS_02', 'ICS Flag B (Bravo)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Dangerous cargo / explosives signal (red swallowtail)', [['#CE1126', 100.0]]],
+    ['MS_03', 'ICS Flag H (Hotel)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Pilot on board signal (vertical white and red)', [['#FFFFFF', 50.0], ['#CE1126', 50.0]]],
+    ['MS_04', 'ICS Flag O (Oscar)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Man overboard signal (diagonal red and yellow)', [['#FFCD00', 50.0], ['#DA291C', 50.0]]],
+    ['MS_05', 'ICS Flag Q (Quebec)', 'ICS Maritime Signal Flags', 'Maritime Signal', 'Vessel healthy / free pratique signal (solid yellow)', [['#FFCD00', 100.0]]],
+
+    // Historical & Defunct
+    ['HD_01', 'Kingdom of Prussia', 'Historical & Defunct', 'Berlin / Königsberg', 'Historic German kingdom banner (1701–1918)', [['#FFFFFF', 50.0], ['#000000', 49.4], ['#D90012', 0.6]]],
+    ['HD_02', 'German Empire', 'Historical & Defunct', 'Berlin', 'Black-white-red horizontal tricolour (1871–1918)', [['#000000', 33.3], ['#FFFFFF', 33.3], ['#D00C27', 33.4]]],
+    ['HD_03', 'United Principalities of Romania (1859–1866)', 'Historical & Defunct', 'Bucharest / Iași', 'Red-yellow-blue horizontal tricolour during union era', [['#CE1126', 33.3], ['#FCD116', 33.3], ['#002B7F', 33.4]]],
+    ['HD_04', 'Gran Colombia', 'Historical & Defunct', 'Bogotá', 'Yellow-blue-red horizontal tricolour (1819–1831)', [['#FCD116', 50.0], ['#003893', 25.0], ['#CE1126', 25.0]]],
+
+    // Remaining 9 non-country categories
+    ['FM_03', 'Amsterdam', 'Famous Cities', 'Amsterdam', 'Three St. Andrew’s saltires on red and black stripes', [['#E0001B', 52.0], ['#000000', 33.4], ['#FFFFFF', 14.6]]],
+    ['MN_05', 'Principality of Sealand', 'Micronations & Unrecognized', 'HM Fort Roughs', 'North Sea micronation proclaimed in 1967', [['#CE1126', 44.0], ['#FFFFFF', 18.0], ['#000000', 38.0]]],
+    ['HR_07', 'Royal Standard of the UK', 'Heraldic & Royal Standards', 'London', 'Sovereign quartered banner of England, Scotland & Ireland', [['#CF142B', 46.8], ['#FFD700', 33.4], ['#00468C', 19.2], ['#FFFFFF', 0.6]]],
+    ['RM_09', 'Motorsport Chequered Flag', 'Racing & Motorsport', 'Finish Line', 'Alternating black and white chequered signal', [['#000000', 50.0], ['#FFFFFF', 50.0]]],
+    ['MN_10', 'NATO', 'Military & Naval', 'Brussels', 'North Atlantic alliance compass rose on dark blue', [['#00245D', 92.8], ['#FFFFFF', 7.2]]],
+    ['CI_11', 'Sámi Flag', 'Cultural & Indigenous', 'Sápmi', 'Red and blue field with yellow/green circle', [['#D92B2B', 42.0], ['#005EB8', 24.0], ['#00843D', 18.0], ['#F4D200', 16.0]]],
+    ['LC_12', 'Esperanto Flag', 'Linguistic & Conlang', 'International Auxiliary', 'Green field with white canton and green five-pointed star', [['#009900', 76.5], ['#FFFFFF', 22.0], ['#007700', 1.5]]],
+    ['SY_13', 'Olympic Flag', 'Sports & Yachting', 'Lausanne / Global', 'White field with five interlocked Olympic rings', [['#FFFFFF', 91.2], ['#0081C8', 1.8], ['#FCB131', 1.8], ['#000000', 1.8], ['#00A651', 1.7], ['#EE334E', 1.7]]],
+    ['VS_15', 'Vexillological Triband Standard', 'Vexillological Standards', 'Reference Specimen', 'Proportion and sub-1% slice specimen', [['#0F47AF', 48.8], ['#FCD116', 48.8], ['#D21034', 1.8], ['#111111', 0.6]]]
   ];
 
   const NON_COUNTRY_CATEGORIES = Array.from(new Set(EXTRA_CATEGORIES_DATA.map((row) => row[2])));
@@ -1705,7 +1746,7 @@
   const SUBSETS = ['All Flags', 'Sovereign Nations', ...NON_COUNTRY_CATEGORIES];
 
   /* ==========================================================================
-3. SUB-1% (~2.6 DEG FLOOR) PIE ENGINE & DETERMINISTIC FLAG RENDERER
+3. SUB-1% (~2.6 DEG FLOOR) PIE ENGINE & AUTHENTIC EMBEDDED FLAG SVG RENDERER
      ========================================================================== */
   const MIN_SLICE_DEG = 2.6;
 
@@ -1769,69 +1810,163 @@
     return slices.map((s) => `${s.hex}:${s.pct.toFixed(1)}:${s.endDeg.toFixed(1)}`).join('|');
   }
 
-  function buildFlagVectorSvgDataUri(flag) {
-    try {
-      const c = flag.colors.map(([h]) => h);
-      const c0 = c[0] || '#1E3A8A';
-      const c1 = c[1] || '#FFFFFF';
-      const c2 = c[2] || '#DC2626';
-      const c3 = c[3] || '#FACC15';
-      const c4 = c[4] || '#111827';
-      const hash = flag.id.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-      const patternType = hash % 6;
+  function svgStarPoints(cx, cy, outerR, innerR, pts = 5) {
+    const out = [];
+    for (let i = 0; i < pts * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const ang = (i * Math.PI) / pts - Math.PI / 2;
+      out.push(`${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r).toFixed(1)}`);
+    }
+    return out.join(' ');
+  }
 
-      let body = `<rect width="300" height="200" fill="${c0}"/>`;
-      if (patternType === 0) {
-        body = `
-          <rect x="0" y="0" width="300" height="67" fill="${c0}"/>
-          <rect x="0" y="67" width="300" height="66" fill="${c1}"/>
-          <rect x="0" y="133" width="300" height="67" fill="${c2}"/>
-          <circle cx="150" cy="100" r="24" fill="${c3}" stroke="${c4}" stroke-width="2.5"/>
-        `;
-      } else if (patternType === 1) {
-        body = `
-          <rect x="0" y="0" width="100" height="200" fill="${c0}"/>
-          <rect x="100" y="0" width="100" height="200" fill="${c1}"/>
-          <rect x="200" y="0" width="100" height="200" fill="${c2}"/>
-          <polygon points="150,74 157,94 178,94 161,107 167,127 150,115 133,127 139,107 122,94 143,94" fill="${c3}"/>
-        `;
-      } else if (patternType === 2) {
-        body = `
-          <rect width="300" height="200" fill="${c0}"/>
-          <rect x="86" y="0" width="38" height="200" fill="${c1}"/>
-          <rect x="0" y="81" width="300" height="38" fill="${c1}"/>
-          <rect x="93" y="0" width="24" height="200" fill="${c2}"/>
-          <rect x="0" y="88" width="300" height="24" fill="${c2}"/>
-          <circle cx="105" cy="100" r="9" fill="${c3}"/>
-        `;
-      } else if (patternType === 3) {
-        body = `
-          <rect x="0" y="0" width="300" height="100" fill="${c0}"/>
-          <rect x="0" y="100" width="300" height="100" fill="${c1}"/>
-          <polygon points="0,0 138,100 0,200" fill="${c2}"/>
-          <circle cx="46" cy="100" r="18" fill="${c3}"/>
-          <circle cx="46" cy="100" r="7" fill="${c4}"/>
-        `;
-      } else if (patternType === 4) {
-        body = `
-          <rect x="0" y="0" width="300" height="40" fill="${c0}"/>
-          <rect x="0" y="40" width="300" height="40" fill="${c1}"/>
-          <rect x="0" y="80" width="300" height="40" fill="${c0}"/>
-          <rect x="0" y="120" width="300" height="40" fill="${c1}"/>
-          <rect x="0" y="160" width="300" height="40" fill="${c0}"/>
-          <rect x="0" y="0" width="132" height="110" fill="${c2}"/>
-          <circle cx="66" cy="55" r="24" fill="${c3}"/>
-        `;
-      } else {
-        body = `
-          <rect width="300" height="200" fill="${c0}"/>
-          <polygon points="0,200 300,0 300,200" fill="${c1}"/>
-          <polygon points="0,174 274,0 300,0 300,26 26,200 0,200" fill="${c2}"/>
-          <circle cx="150" cy="100" r="28" fill="${c3}" stroke="${c4}" stroke-width="3"/>
-          <circle cx="150" cy="100" r="10" fill="${c4}"/>
+  function renderSpecificFlagBody(flag) {
+    const id = flag.id;
+    const c0 = (flag.colors[0] && flag.colors[0][0]) || '#002B7F';
+    const c1 = (flag.colors[1] && flag.colors[1][0]) || '#FFFFFF';
+    const c2 = (flag.colors[2] && flag.colors[2][0]) || '#CE1126';
+    const c3 = (flag.colors[3] && flag.colors[3][0]) || '#FCD116';
+
+    switch (id) {
+      case 'RO':
+        return `<rect x="0" y="0" width="100" height="200" fill="#002B7F"/><rect x="100" y="0" width="100" height="200" fill="#FCD116"/><rect x="200" y="0" width="100" height="200" fill="#CE1126"/>`;
+      case 'JP':
+        return `<rect width="300" height="200" fill="#FFFFFF"/><circle cx="150" cy="100" r="60" fill="#BC002D"/>`;
+      case 'BD':
+        return `<rect width="300" height="200" fill="#006A4E"/><circle cx="135" cy="100" r="60" fill="#F42A41"/>`;
+      case 'PW':
+        return `<rect width="300" height="200" fill="#4AADD6"/><circle cx="135" cy="100" r="56" fill="#FFDE00"/>`;
+      case 'CH':
+        return `<rect width="300" height="200" fill="#DA291C"/><rect x="132" y="38" width="36" height="124" fill="#FFFFFF"/><rect x="88" y="82" width="124" height="36" fill="#FFFFFF"/>`;
+      case 'SE':
+        return `<rect width="300" height="200" fill="#006AA7"/><rect x="88" y="0" width="32" height="200" fill="#FECC02"/><rect x="0" y="84" width="300" height="32" fill="#FECC02"/>`;
+      case 'NO':
+        return `<rect width="300" height="200" fill="#EF2B2D"/><rect x="80" y="0" width="44" height="200" fill="#FFFFFF"/><rect x="0" y="78" width="300" height="44" fill="#FFFFFF"/><rect x="88" y="0" width="28" height="200" fill="#002868"/><rect x="0" y="86" width="300" height="28" fill="#002868"/>`;
+      case 'DK':
+        return `<rect width="300" height="200" fill="#C8102E"/><rect x="92" y="0" width="28" height="200" fill="#FFFFFF"/><rect x="0" y="86" width="300" height="28" fill="#FFFFFF"/>`;
+      case 'FI':
+        return `<rect width="300" height="200" fill="#FFFFFF"/><rect x="82" y="0" width="36" height="200" fill="#003580"/><rect x="0" y="82" width="300" height="36" fill="#003580"/>`;
+      case 'IS':
+        return `<rect width="300" height="200" fill="#02529C"/><rect x="80" y="0" width="44" height="200" fill="#FFFFFF"/><rect x="0" y="78" width="300" height="44" fill="#FFFFFF"/><rect x="88" y="0" width="28" height="200" fill="#DC1E35"/><rect x="0" y="86" width="300" height="28" fill="#DC1E35"/>`;
+      case 'TD_02':
+        return `<rect width="300" height="200" fill="#FFFFFF"/><rect x="82" y="0" width="38" height="200" fill="#0065BD"/><rect x="0" y="81" width="300" height="38" fill="#0065BD"/><rect x="89" y="0" width="24" height="200" fill="#ED2939"/><rect x="0" y="88" width="300" height="24" fill="#ED2939"/>`;
+      case 'TD_03':
+        return `<rect width="300" height="200" fill="#0053A5"/><rect x="82" y="0" width="38" height="200" fill="#FFCE00"/><rect x="0" y="81" width="300" height="38" fill="#FFCE00"/><rect x="89" y="0" width="24" height="200" fill="#D21034"/><rect x="0" y="88" width="300" height="24" fill="#D21034"/>`;
+      case 'SG_02':
+        return `<rect width="300" height="200" fill="#005EB8"/><line x1="0" y1="0" x2="300" y2="200" stroke="#FFFFFF" stroke-width="34"/><line x1="300" y1="0" x2="0" y2="200" stroke="#FFFFFF" stroke-width="34"/>`;
+      case 'TD_01':
+      case 'NC_14':
+        return `<rect x="0" y="0" width="300" height="100" fill="#FFFFFF"/><rect x="0" y="100" width="300" height="100" fill="#D00C33"/><path d="M 110 42 A 58 58 0 1 0 110 158 Z" fill="#D00C33"/><path d="M 110 42 A 58 58 0 1 1 110 158 Z" fill="#FFFFFF"/>`;
+      case 'UA':
+        return `<rect x="0" y="0" width="300" height="100" fill="#0057B7"/><rect x="0" y="100" width="300" height="100" fill="#FFD700"/>`;
+      case 'PL':
+        return `<rect x="0" y="0" width="300" height="100" fill="#FFFFFF"/><rect x="0" y="100" width="300" height="100" fill="#DC143C"/>`;
+      case 'MC':
+      case 'ID':
+        return `<rect x="0" y="0" width="300" height="100" fill="#CE1126"/><rect x="0" y="100" width="300" height="100" fill="#FFFFFF"/>`;
+      case 'BE':
+        return `<rect x="0" y="0" width="100" height="200" fill="#000000"/><rect x="100" y="0" width="100" height="200" fill="#FDDA24"/><rect x="200" y="0" width="100" height="200" fill="#EF3340"/>`;
+      case 'FR':
+        return `<rect x="0" y="0" width="100" height="200" fill="#002654"/><rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/><rect x="200" y="0" width="100" height="200" fill="#ED2939"/>`;
+      case 'IT':
+        return `<rect x="0" y="0" width="100" height="200" fill="#009246"/><rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/><rect x="200" y="0" width="100" height="200" fill="#CE2B37"/>`;
+      case 'IE':
+        return `<rect x="0" y="0" width="100" height="200" fill="#169B62"/><rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/><rect x="200" y="0" width="100" height="200" fill="#FF883E"/>`;
+      case 'DE':
+      case 'HD_02':
+        return `<rect x="0" y="0" width="300" height="66.7" fill="#000000"/><rect x="0" y="66.7" width="300" height="66.7" fill="#DD0000"/><rect x="0" y="133.4" width="300" height="66.6" fill="#FFCE00"/>`;
+      case 'NL':
+        return `<rect x="0" y="0" width="300" height="66.7" fill="#AE1C28"/><rect x="0" y="66.7" width="300" height="66.7" fill="#FFFFFF"/><rect x="0" y="133.4" width="300" height="66.6" fill="#21468B"/>`;
+      case 'LU':
+        return `<rect x="0" y="0" width="300" height="66.7" fill="#EF3340"/><rect x="0" y="66.7" width="300" height="66.7" fill="#FFFFFF"/><rect x="0" y="133.4" width="300" height="66.6" fill="#00A3E0"/>`;
+      case 'AT':
+        return `<rect x="0" y="0" width="300" height="66.7" fill="#ED2939"/><rect x="0" y="66.7" width="300" height="66.6" fill="#FFFFFF"/><rect x="0" y="133.3" width="300" height="66.7" fill="#ED2939"/>`;
+      case 'NG':
+        return `<rect x="0" y="0" width="100" height="200" fill="#008751"/><rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/><rect x="200" y="0" width="100" height="200" fill="#008751"/>`;
+      case 'PE':
+        return `<rect x="0" y="0" width="100" height="200" fill="#D91023"/><rect x="100" y="0" width="100" height="200" fill="#FFFFFF"/><rect x="200" y="0" width="100" height="200" fill="#D91023"/>`;
+      case 'CO':
+        return `<rect x="0" y="0" width="300" height="100" fill="#FCD116"/><rect x="0" y="100" width="300" height="50" fill="#003893"/><rect x="0" y="150" width="300" height="50" fill="#CE1126"/>`;
+      case 'SN_03':
+        return `<rect x="0" y="0" width="100" height="200" fill="#002868"/><rect x="100" y="0" width="200" height="100" fill="#FFFFFF"/><rect x="100" y="100" width="200" height="100" fill="#BF0A30"/><polygon points="${svgStarPoints(50, 100, 34, 13, 5)}" fill="#FFFFFF"/>`;
+      case 'IO_01':
+      case 'NC_06':
+        return `<rect width="300" height="200" fill="#009EDB"/><circle cx="150" cy="100" r="46" fill="none" stroke="#FFFFFF" stroke-width="5"/><circle cx="150" cy="100" r="24" fill="none" stroke="#FFFFFF" stroke-width="3"/><line x1="104" y1="100" x2="196" y2="100" stroke="#FFFFFF" stroke-width="3"/><line x1="150" y1="54" x2="150" y2="146" stroke="#FFFFFF" stroke-width="3"/>`;
+      case 'IO_02': {
+        const stars = [];
+        for (let k = 0; k < 12; k++) {
+          const a = (k * Math.PI * 2) / 12 - Math.PI / 2;
+          const sx = 150 + Math.cos(a) * 52;
+          const sy = 100 + Math.sin(a) * 52;
+          stars.push(`<polygon points="${svgStarPoints(sx, sy, 8, 3.2, 5)}" fill="#FFCC00"/>`);
+        }
+        return `<rect width="300" height="200" fill="#003399"/>${stars.join('')}`;
+      }
+      case 'MN_10':
+      case 'NC_10':
+        return `<rect width="300" height="200" fill="#00245D"/><circle cx="150" cy="100" r="56" fill="none" stroke="#FFFFFF" stroke-width="3.5"/><polygon points="150,48 158,92 202,100 158,108 150,152 142,108 98,100 142,92" fill="#FFFFFF"/>`;
+      case 'MS_01':
+        return `<polygon points="0,0 150,0 150,200 0,200" fill="#FFFFFF"/><polygon points="150,0 300,0 245,100 300,200 150,200" fill="#0038A8"/>`;
+      case 'MS_02':
+        return `<polygon points="0,0 300,0 245,100 300,200 0,200" fill="#CE1126"/>`;
+      case 'MS_03':
+        return `<rect x="0" y="0" width="150" height="200" fill="#FFFFFF"/><rect x="150" y="0" width="150" height="200" fill="#CE1126"/>`;
+      case 'MS_04':
+      case 'NC_08':
+        return `<polygon points="0,0 300,0 0,200" fill="#FFCD00"/><polygon points="300,0 300,200 0,200" fill="#DA291C"/>`;
+      case 'MS_05':
+        return `<rect width="300" height="200" fill="#FFCD00"/>`;
+      case 'SG_01':
+      case 'NC_02':
+        return `<rect x="0" y="0" width="300" height="100" fill="#FFFFFF"/><rect x="0" y="100" width="300" height="100" fill="#00AB39"/><ellipse cx="156" cy="104" rx="58" ry="30" fill="#D21034"/><path d="M 105 110 L 195 96 L 212 114 L 122 126 Z" fill="#D21034"/>`;
+      case 'SN_01':
+      case 'NC_01': {
+        const tiles = [];
+        for (let r = -2; r <= 7; r++) {
+          for (let col = -4; col <= 12; col++) {
+            const fill = (r + col) % 2 === 0 ? '#FFFFFF' : '#0099FF';
+            const x = col * 36;
+            const y = r * 28;
+            tiles.push(`<polygon points="${x},${y - 14} ${x + 18},${y} ${x},${y + 14} ${x - 18},${y}" fill="${fill}"/>`);
+          }
+        }
+        return `<rect width="300" height="200" fill="#FFFFFF"/>${tiles.join('')}`;
+      }
+      case 'RM_09':
+      case 'NC_09': {
+        const sq = [];
+        const cols = 12;
+        const rows = 8;
+        const cw = 300 / cols;
+        const ch = 200 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            sq.push(`<rect x="${(col * cw).toFixed(1)}" y="${(r * ch).toFixed(1)}" width="${(cw + 0.5).toFixed(1)}" height="${(ch + 0.5).toFixed(1)}" fill="${(r + col) % 2 === 0 ? '#000000' : '#FFFFFF'}"/>`);
+          }
+        }
+        return sq.join('');
+      }
+      default: {
+        const slices = computePieSlices(flag.colors);
+        let xCursor = 0;
+        const bars = slices.map((s) => {
+          const w = ((s.endDeg - s.startDeg) / 360) * 300;
+          const rect = `<rect x="${xCursor.toFixed(2)}" y="0" width="${(w + 0.6).toFixed(2)}" height="200" fill="${s.hex}"/>`;
+          xCursor += w;
+          return rect;
+        });
+        return `
+          ${bars.join('')}
+          <circle cx="150" cy="100" r="34" fill="${c1}" fill-opacity="0.22" stroke="${c1}" stroke-width="3"/>
+          <polygon points="${svgStarPoints(150, 100, 18, 7, 5)}" fill="${c3}" stroke="${c0}" stroke-width="1.5"/>
         `;
       }
+    }
+  }
 
+  function buildFlagVectorSvgDataUri(flag) {
+    try {
+      const body = renderSpecificFlagBody(flag);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">${body}</svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch (_) {
