@@ -198,11 +198,11 @@
       gap:8px; position:relative; min-height:0;
     }
     .pie-wrap { position:relative; display:grid; place-items:center; }
-    .pie {
-      width:min(190px, 33vw, 23dvh); aspect-ratio:1; border-radius:50%; cursor:pointer;
-      box-shadow:0 0 0 3px #ffffff16, 0 12px 26px #000a;
-    }
-    .pie.sm { width:min(122px, 27vw); box-shadow:0 0 0 3px #ffffff16, 0 8px 20px #0008; }
+.pie {
+  width:min(190px, 33vw, 23dvh); aspect-ratio:1; border-radius:50%; overflow:hidden; background-clip:padding-box; cursor:pointer;
+  box-shadow:0 0 0 3px #ffffff16, 0 12px 26px #000a;
+}
+.pie.sm { width:min(122px, 27vw); overflow:hidden; background-clip:padding-box; box-shadow:0 0 0 3px #ffffff16, 0 8px 20px #0008; }
     .verdict-mark {
       position:absolute; inset:0; display:none; place-items:center;
       font-size:3.8rem; font-weight:900; line-height:1; pointer-events:none;
@@ -1612,15 +1612,51 @@
               if (filterBlocked && blocked.indexOf(k) !== -1) return false;
               return true;
             })
-            .map(function(x){
-              var hexes = (x.colors || []).map(function(c){ return String(c[2] || '').toLowerCase(); });
-              var sharedHex = 0;
-              targetHexes.forEach(function(h){ if (hexes.indexOf(h) !== -1) sharedHex++; });
-              var pctDiff = Math.abs(((item.colors && item.colors[0] && item.colors[0][1]) || 50) - ((x.colors && x.colors[0] && x.colors[0][1]) || 50));
-              var sameGroup = x.entityType === item.entityType ? 1 : 0;
-              var sameSig = colorSignature(x) === targetSig ? 20 : 0;
-              return { item:x, closeness: sameSig + sharedHex * 10 + sameGroup * 3 - pctDiff * 0.1 + Math.random() * 2 };
-            })
+    .map(function(x){
+      function hexToRgb(h){
+        var m = String(h || '').trim().replace(/^#/, '');
+        if (m.length === 3) m = m[0]+m[0]+m[1]+m[1]+m[2]+m[2];
+        if (!/^[0-9a-fA-F]{6}$/.test(m)) return null;
+        return [parseInt(m.slice(0,2),16), parseInt(m.slice(2,4),16), parseInt(m.slice(4,6),16)];
+      }
+      function weightedPaletteDist(aCols, bCols){
+        var aList = (aCols || []).filter(function(c){ return Array.isArray(c) && c[2] && hexToRgb(c[2]); });
+        var bList = (bCols || []).filter(function(c){ return Array.isArray(c) && c[2] && hexToRgb(c[2]); });
+        if (!aList.length || !bList.length) return 255;
+        var aSum = aList.reduce(function(s,c){ return s + Math.max(0, Number(c[1]) || 0); }, 0) || 100;
+        var bSum = bList.reduce(function(s,c){ return s + Math.max(0, Number(c[1]) || 0); }, 0) || 100;
+        var err = 0;
+        aList.forEach(function(ac){
+          var wa = (Math.max(0, Number(ac[1]) || 0) / aSum);
+          var rgbA = hexToRgb(ac[2]);
+          var best = Infinity;
+          bList.forEach(function(bc){
+            var rgbB = hexToRgb(bc[2]);
+            var dr = rgbA[0] - rgbB[0], dg = rgbA[1] - rgbB[1], db = rgbA[2] - rgbB[2];
+            var d = Math.sqrt(dr*dr + dg*dg + db*db);
+            if (d < best) best = d;
+          });
+          err += wa * best;
+        });
+        bList.forEach(function(bc){
+          var wb = (Math.max(0, Number(bc[1]) || 0) / bSum);
+          var rgbB = hexToRgb(bc[2]);
+          var best = Infinity;
+          aList.forEach(function(ac){
+            var rgbA = hexToRgb(ac[2]);
+            var dr = rgbA[0] - rgbB[0], dg = rgbA[1] - rgbB[1], db = rgbA[2] - rgbB[2];
+            var d = Math.sqrt(dr*dr + dg*dg + db*db);
+            if (d < best) best = d;
+          });
+          err += wb * best;
+        });
+        return err * 0.5;
+      }
+      var paletteSim = Math.max(0, 100 - weightedPaletteDist(item.colors, x.colors) * 0.45);
+      var sameGroup = x.entityType === item.entityType ? 2 : 0;
+      var sameSig = colorSignature(x) === targetSig ? 12 : 0;
+      return { item:x, closeness: paletteSim + sameSig + sameGroup };
+    })
             .sort(function(a, b){ return b.closeness - a.closeness; });
         }
 
@@ -1650,16 +1686,17 @@
         return { rawCols:rawCols, weights:weights, totalWeight:totalWeight };
       }
 
-      function pieCss(item){
-        var nw = normalizedColorWeights(item);
-        if (!nw.rawCols.length) return '#1d4ed8';
-        var acc = 0;
-        return 'conic-gradient(' + nw.rawCols.map(function(c, idx){
-          var a = acc;
-          acc += (nw.weights[idx] / nw.totalWeight) * 100;
-          return c[2] + ' ' + a.toFixed(2) + '% ' + acc.toFixed(2) + '%';
-        }).join(',') + ')';
-      }
+  function pieCss(item){
+    var rawCols = (item && item.colors || []).filter(function(c){ return Array.isArray(c) && c[2]; });
+    if (!rawCols.length) return '#1d4ed8';
+    var totalPct = rawCols.reduce(function(s, c){ return s + Math.max(0, Number(c[1]) || 0); }, 0) || 100;
+    var acc = 0;
+    return 'conic-gradient(' + rawCols.map(function(c){
+      var a = acc;
+      acc += (Math.max(0, Number(c[1]) || 0) / totalPct) * 100;
+      return c[2] + ' ' + a.toFixed(4) + '% ' + acc.toFixed(4) + '%';
+    }).join(',') + ')';
+  }
 
       function renderColorPills(item){
         var showPct = st.revealedAll || !!st.hinted.ratio || st.difficulty === 'easy';
