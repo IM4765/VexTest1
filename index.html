@@ -2102,6 +2102,40 @@
     ['NC_124', 'Canton & Fly Quarter Specimen', 'Vexillological Standards', 'Reference Specimen', 'Upper-hoist canton ratio & trim benchmark', [['#006A4E', 74.0], ['#FFFFFF', 14.0], ['#CE1126', 11.2], ['#FCD116', 0.8]]]
   ];
 
+  const VERIFIED_PALETTE_STRIP_MAP = {
+    AF: ['#1B5E20'], AL: ['#D4AF37'], AD: ['#00843D'], BI: ['#E11D48'],
+    KM: ['#3A75C4'], HR: ['#0093DD'], DO: ['#006633'], EC: ['#00853F'],
+    SV: ['#00853F'], GQ: ['#00853F'], FJ: ['#00247D'], HT: ['#00853F'],
+    JO: ['#F8F9FA'], MX: ['#0077B6'], ME: ['#007A3D'], NI: ['#00853F'],
+    PA: ['#111111'], PY: ['#00853F'], PT: ['#003399'], SM: ['#007A3D'],
+    MZ: ['#6B4423'], UG: ['#7A8288'], UY: ['#5B3A1E'], VA: ['#CE1126'],
+    NU: ['#FFFFFF'], NC_02: ['#8B0000'], NC_31: ['#00843D'], NC_33: ['#FFD100'],
+    NC_37: ['#D4AF37'], NC_40: ['#D4AF37'], NC_42: ['#0033A0'], NC_51: ['#0038A8'],
+    NC_53: ['#FFFFFF'], NC_60: ['#CE1126'], NC_65: ['#D4AF37'], NC_07: ['#FFFFFF'],
+    NC_70: ['#8B4513'], NC_71: ['#CE1126'], NC_74: ['#005EB8'], NC_75: ['#CE1126'],
+    NC_12: ['#007700'], NC_112: ['#00843D'], NC_113: ['#FCD116'], NC_114: ['#FCD116'],
+    NC_15: ['#111111']
+  };
+
+  function normalizeVerifiedFlagPalette(id, rawColors) {
+    const stripSet = new Set((VERIFIED_PALETTE_STRIP_MAP[id] || []).map((h) => h.toUpperCase()));
+    const filtered = rawColors
+      .map(([hex, pct]) => [String(hex).toUpperCase(), Number(pct)])
+      .filter(([hex, pct]) => /^#[0-9A-F]{6}$/.test(hex) && pct > 0 && !stripSet.has(hex));
+    const safeList = filtered.length ? filtered : rawColors.map(([h, p]) => [String(h).toUpperCase(), Number(p)]);
+    const rawSum = safeList.reduce((acc, [, p]) => acc + p, 0) || 100;
+    const scaled = safeList.map(([hex, p]) => [hex, Number(((p / rawSum) * 100).toFixed(1))]);
+    const diff = Number((100 - scaled.reduce((acc, [, p]) => acc + p, 0)).toFixed(1));
+    if (Math.abs(diff) >= 0.1 && scaled.length > 0) {
+      let maxIdx = 0;
+      for (let i = 1; i < scaled.length; i++) {
+        if (scaled[i][1] > scaled[maxIdx][1]) maxIdx = i;
+      }
+      scaled[maxIdx][1] = Math.max(0.1, Number((scaled[maxIdx][1] + diff).toFixed(1)));
+    }
+    return scaled;
+  }
+
   function buildDeduplicatedCatalog() {
     const mapByKey = new Map();
     const rawList = [];
@@ -2133,10 +2167,7 @@
     rawList.forEach((item) => {
       const normKey = item.name.trim().toLowerCase();
       if (!mapByKey.has(normKey)) {
-        const normalizedColors = item.colors.map(([hex, pct]) => [
-          String(hex).toUpperCase(),
-          Number(pct)
-        ]);
+        const normalizedColors = normalizeVerifiedFlagPalette(item.id, item.colors);
         const slug = encodeURIComponent(item.name.replace(/\s+/g, '_'));
         mapByKey.set(normKey, {
           id: item.id,
@@ -2199,104 +2230,80 @@
     return true;
   }
 
+  function auditUnblendedColors(colorEntries, exactColorCount) {
+    if (!Array.isArray(colorEntries) || colorEntries.length === 0) return false;
+    const seen = new Set();
+    for (let i = 0; i < colorEntries.length; i++) {
+      const [hex, pct] = colorEntries[i];
+      const normHex = String(hex || '').toUpperCase();
+      if (!isValidHex(normHex) || seen.has(normHex)) return false;
+      seen.add(normHex);
+      if (!(Number.isFinite(Number(pct)) && Number(pct) > 0)) return false;
+    }
+    if (typeof exactColorCount === 'number' && exactColorCount > 0) {
+      if (colorEntries.length > Math.min(7, exactColorCount)) return false;
+    }
+    return true;
+  }
+
   function extractColorsFromCanvasImageData(imageData, referenceColors) {
     const data = imageData && imageData.data;
     if (!data || data.length < 4) return null;
 
+    const allowedEntries = Array.isArray(referenceColors)
+      ? referenceColors
+          .map(([h]) => String(h || '').trim().toUpperCase())
+          .filter((h) => isValidHex(h))
+          .map((hex) => ({ hex, rgb: hexToRgb(hex) }))
+      : [];
+    if (!allowedEntries.length) return null;
+
     const totalPixels = Math.floor(data.length / 4);
     const step = Math.max(1, Math.floor(Math.sqrt(totalPixels / 12000)));
-    const bucketCounts = new Map();
+    const exactColorCounts = new Map();
     let sampledCount = 0;
 
-    // 4-bit per channel quantization (~4096 buckets) to group true flat artwork colors while ignoring anti-aliased fringe noise
     for (let pIdx = 0; pIdx < totalPixels; pIdx += step) {
       const i = pIdx * 4;
-      const alpha = data[i + 3];
-      if (alpha < 128) continue;
+      if (data[i + 3] < 128) continue;
+      const pxRgb = [data[i], data[i + 1], data[i + 2]];
 
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const qr = r >> 4;
-      const qg = g >> 4;
-      const qb = b >> 4;
-      const key = (qr << 8) | (qg << 4) | qb;
-      const prev = bucketCounts.get(key);
-      if (prev) {
-        prev.count += 1;
-        prev.rSum += r;
-        prev.gSum += g;
-        prev.bSum += b;
-      } else {
-        bucketCounts.set(key, { count: 1, rSum: r, gSum: g, bSum: b });
+      let bestHex = allowedEntries[0].hex;
+      let bestDist = Infinity;
+      for (let k = 0; k < allowedEntries.length; k++) {
+        const d = rgbColorDistanceSq(pxRgb, allowedEntries[k].rgb);
+        if (d < bestDist) {
+          bestDist = d;
+          bestHex = allowedEntries[k].hex;
+        }
       }
+      exactColorCounts.set(bestHex, (exactColorCounts.get(bestHex) || 0) + 1);
       sampledCount += 1;
     }
 
-    if (sampledCount === 0 || bucketCounts.size === 0) return null;
+    if (sampledCount === 0 || exactColorCounts.size === 0) return null;
 
-    const sortedBuckets = Array.from(bucketCounts.values())
-      .sort((a, b) => b.count - a.count)
-      .map((b) => ({
-        hex: rgbToHexUpper(b.rSum / b.count, b.gSum / b.count, b.bSum / b.count),
-        rgb: [b.rSum / b.count, b.gSum / b.count, b.bSum / b.count],
-        count: b.count
-      }));
+    const distinctColors = allowedEntries
+      .map((entry) => ({
+        hex: entry.hex,
+        count: exactColorCounts.get(entry.hex) || 0,
+        pct: ((exactColorCounts.get(entry.hex) || 0) / sampledCount) * 100
+      }))
+      .filter((c) => c.count > 0 && c.pct >= 0.05)
+      .sort((a, b) => b.count - a.count);
 
-    // Merge anti-aliased fringe micro-buckets that sit close to a much larger dominant color bucket
-    const merged = [];
-    const fringeRadiusSq = 28 * 28;
-    for (let i = 0; i < sortedBuckets.length; i++) {
-      const item = sortedBuckets[i];
-      const sharePct = (item.count / sampledCount) * 100;
-      let absorbed = false;
+    if (!distinctColors.length) return null;
 
-      if (sharePct < 1.2 && merged.length > 0) {
-        for (let m = 0; m < merged.length; m++) {
-          if (merged[m].pct >= sharePct * 3 && rgbColorDistanceSq(item.rgb, merged[m].rgb) <= fringeRadiusSq) {
-            const totalCnt = merged[m].count + item.count;
-            merged[m].rSum += item.rSum;
-            merged[m].gSum += item.gSum;
-            merged[m].bSum += item.bSum;
-            merged[m].rgb = [
-              merged[m].rSum / totalCnt,
-              merged[m].gSum / totalCnt,
-              merged[m].bSum / totalCnt
-            ];
-            merged[m].count = totalCnt;
-            merged[m].pct = (totalCnt / sampledCount) * 100;
-            absorbed = true;
-            break;
-          }
-        }
-      }
-
-      if (!absorbed) {
-        merged.push({
-          hex: item.hex,
-          rgb: item.rgb,
-          rSum: item.rSum,
-          gSum: item.gSum,
-          bSum: item.bSum,
-          count: item.count,
-          pct: sharePct
-        });
-      }
-    }
-
-    // Keep top distinct colors (up to 7) and rescale percentages cleanly to 100.0%
-    const topColors = merged.slice(0, 7).filter((c) => c.pct >= 0.05);
-    if (!topColors.length) return null;
-
-    const rawSum = topColors.reduce((acc, c) => acc + c.pct, 0) || 100;
-    const rawPcts = topColors.map((c) => Number(((c.pct / rawSum) * 100).toFixed(1)));
-    let diff = Number((100 - rawPcts.reduce((a, b) => a + b, 0)).toFixed(1));
+    const rawSum = distinctColors.reduce((acc, c) => acc + c.pct, 0) || 100;
+    const rawPcts = distinctColors.map((c) => Number(((c.pct / rawSum) * 100).toFixed(1)));
+    const diff = Number((100 - rawPcts.reduce((a, b) => a + b, 0)).toFixed(1));
     if (Math.abs(diff) >= 0.1 && rawPcts.length > 0) {
       const maxIdx = rawPcts.indexOf(Math.max.apply(null, rawPcts));
       rawPcts[maxIdx] = Math.max(0.1, Number((rawPcts[maxIdx] + diff).toFixed(1)));
     }
 
-    const result = topColors.map((c, idx) => [c.hex, rawPcts[idx]]);
+    const result = distinctColors.map((c, idx) => [c.hex, rawPcts[idx]]);
+    if (!auditUnblendedColors(result, distinctColors.length)) return null;
     return auditMeasuredPalette(result, referenceColors) ? result : null;
   }
 
@@ -2328,8 +2335,6 @@
       }
       return measured;
     } catch (_) {
-      // Cross-origin raster without CORS headers throws SecurityError on getImageData;
-      // fall back cleanly to the single source of truth palette without altering layout.
       return null;
     }
   }
@@ -2337,7 +2342,10 @@
   function getActiveFlagColors(flag, imgEl) {
     if (imgEl) {
       const liveMeasured = measureDisplayedFlagColorsFromElement(imgEl, flag);
-      if (liveMeasured) return liveMeasured;
+      if (liveMeasured) {
+        if (flag && flag.id) measuredArtworkColorsCache.set('__LATEST__' + flag.id, liveMeasured);
+        return liveMeasured;
+      }
     }
     if (flag && flag.id && measuredArtworkColorsCache.has('__LATEST__' + flag.id)) {
       return measuredArtworkColorsCache.get('__LATEST__' + flag.id);
@@ -2350,9 +2358,8 @@
   function syncPieAndHexToElement(flag, imgEl, pieSelectorOrEl, hexContainerSelectorOrEl) {
     try {
       if (!flag || !imgEl) return;
-      const liveColors = measureDisplayedFlagColorsFromElement(imgEl, flag);
+      const liveColors = getActiveFlagColors(flag, imgEl);
       if (!liveColors) return;
-      measuredArtworkColorsCache.set('__LATEST__' + flag.id, liveColors);
 
       const pieEl = typeof pieSelectorOrEl === 'string'
         ? document.querySelector(pieSelectorOrEl)
@@ -2366,7 +2373,7 @@
         : hexContainerSelectorOrEl;
       if (hexContainer) {
         const tempWrapper = document.createElement('div');
-        tempWrapper.innerHTML = renderHexPillsHtml({ ...flag, colors: liveColors }, -1);
+        tempWrapper.innerHTML = renderHexPillsHtml(flag, -1, imgEl);
         const newPills = tempWrapper.firstElementChild;
         if (newPills) {
           hexContainer.replaceWith(newPills);
@@ -2556,38 +2563,38 @@
 
   function buildProceduralFlagSvgMarkup(flag) {
     try {
-      const cols = Array.isArray(flag && flag.colors) && flag.colors.length
-        ? flag.colors.map(([hex]) => String(hex || '#1E3A8A').toUpperCase())
-        : ['#1E3A8A', '#FFFFFF', '#DC2626'];
-      const c0 = cols[0] || '#1E3A8A';
-      const c1 = cols[1] || '#FFFFFF';
+      const allowedList = Array.from(normalizeAllowedHexSet(flag));
+      const cols = allowedList.length ? allowedList : ['#38BDF8'];
+      const c0 = cols[0];
+      const c1 = cols[1] || c0;
       const c2 = cols[2] || c0;
-      const c3 = cols[3] || '#FACC15';
       const count = cols.length;
       const regionStr = String((flag && flag.region) || '').toLowerCase();
 
-      /* Nordic cross layout */
+      let markup = '';
       if (count >= 2 && regionStr.indexOf('nordic') !== -1) {
-        return '<rect width="300" height="200" fill="' + c0 + '"/>' +
+        markup = '<rect width="300" height="200" fill="' + c0 + '"/>' +
           '<rect x="86" y="0" width="36" height="200" fill="' + c1 + '"/>' +
-          '<rect x="0" y="82" width="300" height="36" fill="' + c1 + '"/>';
+          '<rect y="82" width="300" height="36" fill="' + c1 + '"/>';
+      } else {
+        const bandCount = Math.max(1, Math.min(5, count));
+        const bandH = (200 / bandCount).toFixed(2);
+        const bands = [];
+        for (let i = 0; i < bandCount; i++) {
+          const y = (i * (200 / bandCount)).toFixed(2);
+          const fill = cols[i % cols.length];
+          bands.push('<rect x="0" y="' + y + '" width="300" height="' + bandH + '" fill="' + fill + '"/>');
+        }
+        if (count >= 3 && bandCount < 3) {
+          bands.push('<polygon points="0,0 90,100 0,200" fill="' + c2 + '"/>');
+        }
+        markup = bands.join('');
       }
 
-      /* Horizontal bands matching slice count */
-      const bandCount = Math.max(1, Math.min(5, count));
-      const bandH = (200 / bandCount).toFixed(2);
-      const bands = [];
-      for (let i = 0; i < bandCount; i++) {
-        const y = (i * (200 / bandCount)).toFixed(2);
-        const fill = cols[i] || c3;
-        bands.push('<rect x="0" y="' + y + '" width="300" height="' + bandH + '" fill="' + fill + '"/>');
-      }
-      if (c2 && bandCount < 3) {
-        bands.push('<polygon points="0,0 90,100 0,200" fill="' + c2 + '"/>');
-      }
-      return bands.join('');
+      const audit = auditSvgHexPalette(flag, markup);
+      return audit.ok ? markup : '<rect width="300" height="200" fill="' + c0 + '"/>';
     } catch (_) {
-      return '<rect width="300" height="200" fill="#1E3A8A"/>';
+      return '<rect width="300" height="200" fill="#38BDF8"/>';
     }
   }
 
@@ -2697,8 +2704,9 @@
     `;
   }
 
-  function renderHexPillsHtml(flag, activeIndex) {
-    const slices = computePieSlices(flag.colors);
+  function renderHexPillsHtml(flag, activeIndex, imgEl) {
+    const activeColors = getActiveFlagColors(flag, imgEl);
+    const slices = computePieSlices(activeColors);
     return `<div class="hex-pills">${slices.map((s, idx) => {
       const pctStr = Number.isInteger(s.pct) ? `${s.pct}.0%` : `${s.pct.toFixed(1)}%`;
       const cls = idx === activeIndex ? 'hex-pill active-slice' : 'hex-pill';
@@ -3222,7 +3230,7 @@
               ${pair.map((item, sIdx) => `
                 <button type="button" class="compare-slot" data-compare-id="${item.id}" data-compare-slot="${sIdx === 0 ? 'A' : 'B'}">
                   <span class="compare-slot-badge">${sIdx === 0 ? 'A' : 'B'}</span>
-                  <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(item.colors)};"></div>
+                  <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(getActiveFlagColors(item))};"></div>
                   <strong class="compare-caption" data-compare-caption></strong>
                   ${renderHexPillsHtml(item, -1)}
                 </button>
@@ -3245,7 +3253,7 @@
       if (effMode === 'PIE2FLAG') {
         if (stimWrap) {
           stimWrap.innerHTML = `
-            <div class="pie-circle pie-lg" id="mainPieCircle" style="background:${buildConicGradient(target.colors)};"></div>
+            <div class="pie-circle pie-lg" id="mainPieCircle" style="background:${buildConicGradient(getActiveFlagColors(target))};"></div>
             ${renderHexPillsHtml(target, -1)}
           `;
         }
@@ -3253,6 +3261,12 @@
       } else if (effMode === 'FLAG2PIE') {
         if (stimWrap) {
           stimWrap.innerHTML = renderFlagImageHtml(target, 'stim', '');
+          const stimImg = stimWrap.querySelector('.flag-frame.stim img');
+          if (stimImg) {
+            const onStimImgReady = () => getActiveFlagColors(target, stimImg);
+            stimImg.addEventListener('load', onStimImgReady);
+            if (stimImg.complete) onStimImgReady();
+          }
         }
         showToast2s('Select the matching HEX pie');
       } else {
@@ -3269,7 +3283,7 @@
           `;
           const peelImg = document.getElementById('peelFlagImg');
           if (peelImg) {
-            const onPeelImgReady = () => syncPieAndHexToElement(target, peelImg, '#peelPieCircle', null);
+            const onPeelImgReady = () => syncPieAndHexToElement(target, peelImg, '#peelPieCircle', stimWrap.querySelector('.hex-pills'));
             peelImg.addEventListener('load', onPeelImgReady);
             if (peelImg.complete) onPeelImgReady();
           }
@@ -3555,7 +3569,7 @@
         <button type="button" class="atlas-card" data-modal-idx="${idx}">
           ${renderFlagImageHtml(flag, 'atlas-thumb', '')}
           <div style="display:flex;align-items:center;gap:6px;">
-            <div class="pie-circle pie-sm" style="width:56px;height:56px;max-height:none;background:${buildConicGradient(flag.colors)};"></div>
+            <div class="pie-circle pie-sm" style="width:56px;height:56px;max-height:none;background:${buildConicGradient(getActiveFlagColors(flag))};"></div>
             <div style="min-width:0;flex:1;">
               <div class="atlas-name">${flag.name}</div>
               <div class="atlas-cat">${flag.cat}</div>
@@ -3621,16 +3635,17 @@
       }
 
       if (twins) {
+        const activeBaseColors = getActiveFlagColors(flag);
         const similar = FLAGS
           .filter((other) => other.id !== flag.id)
-          .map((other) => ({ other, dist: weightedPaletteDist(flag.colors, other.colors) }))
+          .map((other) => ({ other, dist: weightedPaletteDist(activeBaseColors, getActiveFlagColors(other)) }))
           .sort((a, b) => a.dist - b.dist)
           .slice(0, 3)
           .map((x) => x.other);
 
         twins.innerHTML = similar.map((simFlag) => `
           <button type="button" class="twin-card" data-twin-id="${simFlag.id}">
-            <div class="pie-circle pie-sm" style="width:84px;height:84px;max-height:none;background:${buildConicGradient(simFlag.colors)};"></div>
+            <div class="pie-circle pie-sm" style="width:84px;height:84px;max-height:none;background:${buildConicGradient(getActiveFlagColors(simFlag))};"></div>
             <span style="width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${simFlag.name}</span>
           </button>
         `).join('');
@@ -4085,3 +4100,4 @@
 </script>
 </body>
 </html>
+Processed and analysed in code
