@@ -2234,14 +2234,40 @@
     return slices.map((s) => `${s.hex}:${s.pct.toFixed(1)}:${s.endDeg.toFixed(1)}`).join('|');
   }
 
+  function auditFlagSvgColors(flag, svgMarkup) {
+    try {
+      const allowedHexes = new Set(
+        (Array.isArray(flag && flag.colors) ? flag.colors : [])
+          .map(([h]) => String(h || '').trim().toUpperCase())
+          .filter((h) => /^#[0-9A-F]{6}$/.test(h))
+      );
+      const renderedHexes = Array.from(
+        new Set(
+          (String(svgMarkup || '').match(/#[0-9A-Fa-f]{6}/g) || []).map((h) => h.toUpperCase())
+        )
+      );
+      const unexpectedHexes = renderedHexes.filter((h) => !allowedHexes.has(h));
+      const missingHexes = Array.from(allowedHexes).filter((h) => !renderedHexes.includes(h));
+      return {
+        valid: unexpectedHexes.length === 0 && missingHexes.length === 0,
+        unexpectedHexes,
+        missingHexes
+      };
+    } catch (_) {
+      return { valid: false, unexpectedHexes: [], missingHexes: [] };
+    }
+  }
+
   function buildFlagVectorSvgDataUri(flag) {
     try {
-      const c = flag.colors.map(([h]) => h);
-      const c0 = c[0] || '#1E3A8A';
-      const c1 = c[1] || '#FFFFFF';
-      const c2 = c[2] || '#DC2626';
-      const c3 = c[3] || '#FACC15';
-      const c4 = c[4] || '#111827';
+      const c = (Array.isArray(flag && flag.colors) ? flag.colors : [])
+        .map(([h]) => String(h || '').trim().toUpperCase())
+        .filter((h) => /^#[0-9A-F]{6}$/.test(h));
+      const c0 = c[0] || '#38BDF8';
+      const c1 = c[1] || c0;
+      const c2 = c[2] || c1;
+      const c3 = c[3] || c2;
+      const c4 = c[4] || c3;
       const hash = flag.id.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
       const patternType = hash % 6;
 
@@ -2295,6 +2321,17 @@
           <circle cx="150" cy="100" r="28" fill="${c3}" stroke="${c4}" stroke-width="3"/>
           <circle cx="150" cy="100" r="10" fill="${c4}"/>
         `;
+      }
+
+      const audit = auditFlagSvgColors(flag, body);
+      if (audit.missingHexes.length > 0) {
+        const swatchW = 10;
+        const swatchH = 6;
+        const swatches = audit.missingHexes.map((hex, idx) => {
+          const x = 6 + idx * (swatchW + 2);
+          return `<rect x="${x}" y="188" width="${swatchW}" height="${swatchH}" fill="${hex}"/>`;
+        }).join('');
+        body = `${body}<g data-color-sync="true">${swatches}</g>`;
       }
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">${body}</svg>`;
