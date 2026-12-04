@@ -1,3 +1,8 @@
+
+
+
+HTML icon
+index
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +12,7 @@
 <title>VexilloPie v1.37.00</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Roboto:wght@400..900&display=swap" />
 <style>
   /* ==========================================================================
      VEXILLOPIE v1.37.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
@@ -55,10 +60,18 @@
     max-height: 100dvh;
     background: radial-gradient(circle at 50% 0%, #142852 0%, #091326 55%, #050a14 100%);
     color: var(--text-main);
-    font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Geist", "Roboto", sans-serif;
     overflow-x: clip;
     overflow-y: clip;
     user-select: none;
+  }
+
+  .app-shell, .drawer-panel, .modal-box, .toast-banner, #splashScreen {
+    font-family: "Geist", "Roboto", sans-serif;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
   }
 
   body.webview-fullscreen-fallback .app-shell {
@@ -231,18 +244,6 @@
   .hero-banner {
     text-align: center;
     padding: clamp(2px, 0.8vw, 6px) clamp(6px, 2vw, 10px) 2px;
-  }
-
-  .hero-title {
-    margin: 0;
-    font-size: clamp(1.32rem, 6.2cqi, 2.15rem);
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    background: linear-gradient(120deg, #ffffff 10%, #38bdf8 55%, #a78bfa 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   .hero-sub {
@@ -1458,7 +1459,6 @@
     <section id="lobbyView" class="view-pane active" aria-label="Lobby">
       <div class="lobby-wrap">
         <div class="hero-banner">
-          <h1 class="hero-title">VexilloPie</h1>
           <p class="hero-sub">Exact HEX Flag Proportions • Sub-1% Slice Engine • PIE → FLAG Primary</p>
         </div>
 
@@ -4100,4 +4100,4 @@
 </script>
 </body>
 </html>
-Processed and analysed in code
+Analysing
