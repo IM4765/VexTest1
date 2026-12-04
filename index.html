@@ -3154,6 +3154,7 @@
      9. GAMEPLAY ENGINE — PIE2FLAG PRIMARY + FLAG2PIE, COMPARE, PEEL, DAILY, WEAK
      ========================================================================== */
   const TOTAL_ROUNDS = 10;
+  const MAX_TEN_GUESS_WRONG = 3;
   let roundState = {
     active: false,
     mode: 'PIE2FLAG',
@@ -3167,6 +3168,7 @@
     score: 0,
     streak: 0,
     correctCount: 0,
+    wrongCount: 0,
     hintsUsedRound: 0,
     totalHintsUsed: 0,
     peelRevealed: false,
@@ -3212,6 +3214,7 @@
         score: 0,
         streak: 0,
         correctCount: 0,
+        wrongCount: 0,
         hintsUsedRound: 0,
         totalHintsUsed: 0,
         peelRevealed: false,
@@ -3235,6 +3238,10 @@
 
   function isUnlimitedSession() {
     return roundState.sessionLength === 'UNLIMITED' || roundState.mode === 'UNLIMITED';
+  }
+
+  function hasTenGuessKnockoutReached() {
+    return !isUnlimitedSession() && roundState.wrongCount >= MAX_TEN_GUESS_WRONG;
   }
 
   function formatRoundCounter(idx) {
@@ -3502,12 +3509,17 @@
         showToast2s(`Correct! ${target.name}`);
       } else {
         roundState.streak = 0;
+        roundState.wrongCount += 1;
         if (!appState.weakIds.includes(target.id)) {
           appState.weakIds.unshift(target.id);
         }
         playTone(210, 0.2, 'sawtooth');
         triggerHaptic([30, 35, 30]);
-        showToast2s(isTimeout ? `Time up! Answer: ${target.name}` : `Answer: ${target.name}`);
+        if (hasTenGuessKnockoutReached()) {
+          showToast2s(`3 wrong guesses! Answer: ${target.name}`);
+        } else {
+          showToast2s(isTimeout ? `Time up! Answer: ${target.name}` : `Answer: ${target.name}`);
+        }
       }
 
       if (roundState.comparePair) {
@@ -3577,9 +3589,10 @@
     const statusText = document.getElementById('advanceStatusText');
     const fill = document.getElementById('advanceFill');
     const nextNow = document.getElementById('nextNowBtn');
+    const isFinalRound = !isUnlimitedSession() && (hasTenGuessKnockoutReached() || roundState.roundIndex + 1 >= TOTAL_ROUNDS);
 
     if (statusText) {
-      statusText.textContent = (!isUnlimitedSession() && roundState.roundIndex + 1 >= TOTAL_ROUNDS)
+      statusText.textContent = isFinalRound
         ? 'Finishing scorecard…'
         : 'Advancing to next round…';
     }
@@ -3604,6 +3617,10 @@
   function advanceRoundNow() {
     clearAdvanceTimer();
     if (!roundState.active) return;
+    if (!isUnlimitedSession() && hasTenGuessKnockoutReached()) {
+      finishSessionToScorecard();
+      return;
+    }
     if (isUnlimitedSession() || roundState.roundIndex + 1 < TOTAL_ROUNDS) {
       setupRound(roundState.roundIndex + 1);
     } else {
@@ -3615,7 +3632,7 @@
     roundState.active = false;
     const playedRounds = isUnlimitedSession()
       ? Math.max(1, roundState.records.length)
-      : TOTAL_ROUNDS;
+      : Math.max(1, Math.min(TOTAL_ROUNDS, roundState.records.length || TOTAL_ROUNDS));
     appState.lastSession = {
       date: formatDDMMYYYY(new Date()),
       mode: roundState.mode,
@@ -3724,37 +3741,31 @@
           .filter((other) => other.id !== flag.id)
           .map((other) => ({ flag: other, sim: colorSimilarityScore(flag, other) }))
           .sort((a, b) => b.sim - a.sim)
-          .slice(0, 3);
+          .slice(0, 3)
+          .map((x) => x.flag);
 
-        twinsEl.innerHTML = twins.map(({ flag: tw }) => `
+        twinsEl.innerHTML = twins.map((tw) => `
           <button type="button" class="twin-card" data-twin-id="${tw.id}">
-            <div class="pie-circle pie-sm" style="width:52px;height:52px;max-height:none;background:${buildConicGradient(getActiveFlagColors(tw))};"></div>
+            <div class="pie-circle pie-sm" style="width:68px;height:68px;max-height:none;background:${buildConicGradient(getActiveFlagColors(tw))};"></div>
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${tw.name}</span>
           </button>
         `).join('');
 
-        twinsEl.querySelectorAll('.twin-card').forEach((tc) => {
-          tc.addEventListener('click', () => {
-            const twId = tc.getAttribute('data-twin-id');
-            const foundIdx = modalFlagList.findIndex((item) => item.id === twId);
+        twinsEl.querySelectorAll('.twin-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const twId = btn.getAttribute('data-twin-id');
+            const foundIdx = modalFlagList.findIndex((f) => f.id === twId);
             if (foundIdx >= 0) {
               openDetailModal(modalFlagList, foundIdx);
             } else {
-              const solo = FLAG_BY_ID.get(twId);
-              if (solo) openDetailModal([solo], 0);
+              const twFlag = FLAG_BY_ID.get(twId);
+              if (twFlag) openDetailModal([twFlag, ...modalFlagList], 0);
             }
           });
         });
       }
 
-      if (modal) {
-        modal.classList.add('open');
-        try {
-          if (window.history && typeof window.history.pushState === 'function') {
-            window.history.pushState({ vpModal: flag.id, ts: Date.now() }, '', '');
-          }
-        } catch (_) {}
-      }
+      if (modal) modal.classList.add('open');
     } catch (_) {}
   }
 
@@ -3766,41 +3777,41 @@
 
   function renderScorecard() {
     try {
-      const summary = document.getElementById('scoreSummary');
-      const list = document.getElementById('roundList');
+      const summaryEl = document.getElementById('scoreSummary');
+      const listEl = document.getElementById('roundList');
       const sess = appState.lastSession;
 
       if (!sess) {
-        if (summary) {
-          summary.innerHTML = `
-            <div class="stat-box"><div class="stat-val">${appState.bestScore}</div><div class="stat-lbl">Best</div></div>
-            <div class="stat-box"><div class="stat-val">${appState.streak}</div><div class="stat-lbl">Streak</div></div>
-            <div class="stat-box"><div class="stat-val">${appState.weakIds.length}</div><div class="stat-lbl">Weak</div></div>
+        if (summaryEl) {
+          summaryEl.innerHTML = `
+            <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Score</div></div>
+            <div class="stat-box"><div class="stat-val">0/10</div><div class="stat-lbl">Accuracy</div></div>
+            <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Hints</div></div>
           `;
         }
-        if (list) {
-          list.innerHTML = `<div class="stat-box" style="padding:14px;">No completed session yet. Start a session in the Lobby!</div>`;
+        if (listEl) {
+          listEl.innerHTML = `<div class="round-item"><span>No completed session yet. Start a quiz in Lobby!</span></div>`;
         }
         return;
       }
 
-      const acc = Math.round((sess.correctCount / (sess.totalRounds || TOTAL_ROUNDS)) * 100);
-      if (summary) {
-        summary.innerHTML = `
+      const accPct = Math.round(((sess.correctCount || 0) / Math.max(1, sess.totalRounds || TOTAL_ROUNDS)) * 100);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
           <div class="stat-box"><div class="stat-val">${sess.score}</div><div class="stat-lbl">Score</div></div>
-          <div class="stat-box"><div class="stat-val">${sess.correctCount}/${sess.totalRounds}</div><div class="stat-lbl">Accuracy (${acc}%)</div></div>
-          <div class="stat-box"><div class="stat-val">${sess.mode}</div><div class="stat-lbl">${sess.date}</div></div>
+          <div class="stat-box"><div class="stat-val">${sess.correctCount}/${sess.totalRounds} (${accPct}%)</div><div class="stat-lbl">Accuracy</div></div>
+          <div class="stat-box"><div class="stat-val">${sess.hintsUsed || 0}</div><div class="stat-lbl">Hints</div></div>
         `;
       }
 
-      if (list) {
-        list.innerHTML = (sess.records || []).map((r) => `
+      if (listEl) {
+        listEl.innerHTML = (sess.records || []).map((r) => `
           <div class="round-item ${r.isCorrect ? 'ok' : 'bad'}">
             <div>
               <strong>#${r.round} ${r.targetName}</strong><br/>
               <span style="color:var(--text-muted);">Picked: ${r.pickedName}</span>
             </div>
-            <div>${r.isCorrect ? '✅' : '❌'}</div>
+            <strong>${r.isCorrect ? '✓ +PTS' : '✕ MISS'}</strong>
           </div>
         `).join('');
       }
@@ -3808,30 +3819,21 @@
   }
 
   /* ==========================================================================
-     11. LOBBY SYNCHRONIZATION & 3-STRIPE MENU DRAWER ACTIONS
+     11. LOBBY UI SYNCHRONIZATION & EVENT BINDINGS
      ========================================================================== */
   function syncLobbyUi() {
     try {
       const todayStr = formatDDMMYYYY(new Date());
-      const bestEl = document.getElementById('statBest');
-      const streakEl = document.getElementById('statStreak');
-      const weakEl = document.getElementById('statWeak');
-      const dailyEl = document.getElementById('statDailyDate');
-      const dailySub = document.getElementById('dailySubLabel');
-      const weakSub = document.getElementById('weakSubLabel');
-      const badgeEl = document.getElementById('topBadge');
-
-      if (bestEl) bestEl.textContent = String(appState.bestScore);
-      if (streakEl) streakEl.textContent = String(appState.streak);
-      if (weakEl) weakEl.textContent = String(appState.weakIds.length);
-      if (dailyEl) dailyEl.textContent = todayStr;
-      if (dailySub) dailySub.textContent = 'Seeded ' + todayStr;
-      if (weakSub) weakSub.textContent = `${appState.weakIds.length} saved missed banners`;
-      if (badgeEl) badgeEl.textContent = `v1.37.01 • ${appState.category === 'All Flags' ? 'All' : appState.category.split(' ')[0]}`;
+      document.getElementById('statBest').textContent = String(appState.bestScore);
+      document.getElementById('statStreak').textContent = String(appState.streak);
+      document.getElementById('statWeak').textContent = String(appState.weakIds.length);
+      document.getElementById('statDailyDate').textContent = todayStr;
+      document.getElementById('dailySubLabel').textContent = `Seeded ${todayStr}`;
+      document.getElementById('weakSubLabel').textContent = `${appState.weakIds.length} saved missed banners`;
 
       const catSel = document.getElementById('categorySelect');
       if (catSel) {
-        if (catSel.options.length !== SUBSETS.length) {
+        if (catSel.options.length === 0) {
           catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
         }
         catSel.value = appState.category;
@@ -3847,8 +3849,7 @@
 
       const timerSel = document.getElementById('timerSelect');
       if (timerSel) {
-        const effTimer = getEffectiveRoundTimerSec(appState.difficulty, appState.timerSeconds);
-        timerSel.value = String(effTimer);
+        timerSel.value = String(TIMER_OPTIONS.includes(appState.timerSeconds) ? appState.timerSeconds : 0);
       }
 
       document.querySelectorAll('.mode-card').forEach((card) => {
@@ -3868,205 +3869,27 @@
     } catch (_) {}
   }
 
-  /* ==========================================================================
-     12. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
-     ========================================================================== */
-  let splashRafId = null;
-  let splashTimeoutId = null;
-  let splashStartPerf = 0;
-  const SPLASH_DURATION_MS = 7000;
-
-  function buildWireframeGlobeMesh() {
-    const verts = [];
-    const edges = [];
-    const latSteps = 12;
-    const lonSteps = 18;
-    const radius = 1.0;
-
-    for (let i = 0; i <= latSteps; i++) {
-      const phi = (i / latSteps) * Math.PI;
-      const sinPhi = Math.sin(phi);
-      const cosPhi = Math.cos(phi);
-      for (let j = 0; j < lonSteps; j++) {
-        const theta = (j / lonSteps) * Math.PI * 2;
-        const x = radius * sinPhi * Math.cos(theta);
-        const y = radius * cosPhi;
-        const z = radius * sinPhi * Math.sin(theta);
-        verts.push([x, y, z]);
-      }
-    }
-
-    for (let i = 0; i <= latSteps; i++) {
-      for (let j = 0; j < lonSteps; j++) {
-        const a = i * lonSteps + j;
-        const b = i * lonSteps + ((j + 1) % lonSteps);
-        edges.push([a, b]);
-        if (i < latSteps) {
-          const c = (i + 1) * lonSteps + j;
-          edges.push([a, c]);
-        }
-      }
-    }
-
-    return { verts, edges };
-  }
-
-  const GLOBE_MESH = buildWireframeGlobeMesh();
-
-  function launchSplashScreen(forceReplay) {
-    try {
-      const splash = document.getElementById('splashScreen');
-      const canvas = document.getElementById('splashCanvas');
-      const barFill = document.getElementById('splashBarFill');
-      if (!splash || !canvas) return;
-
-      if (!forceReplay && safeGetItem('vp_splash_seen_session') === '1') {
-        splash.classList.remove('open');
-        return;
-      }
-
-      splash.classList.add('open');
-      splashStartPerf = performance.now();
-
-      const palettePairs = [
-        ['#38bdf8', '#818cf8'],
-        ['#34d399', '#38bdf8'],
-        ['#fbbf24', '#f472b6'],
-        ['#a78bfa', '#22d3ee']
-      ];
-      const pair = palettePairs[Math.floor(Math.random() * palettePairs.length)];
-      const yawSpeed = (0.45 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1);
-      const pitchBase = -0.35 + Math.random() * 0.7;
-      const rollTilt = -0.25 + Math.random() * 0.5;
-
-      function resizeCanvas() {
-        const wrap = document.getElementById('splashCanvasWrap');
-        if (!wrap) return;
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const w = Math.max(120, wrap.clientWidth);
-        const h = Math.max(120, wrap.clientHeight);
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-      }
-      resizeCanvas();
-
-      function renderFrame(nowPerf) {
-        const elapsed = nowPerf - splashStartPerf;
-        const progress = Math.min(1, elapsed / SPLASH_DURATION_MS);
-        if (barFill) barFill.style.width = `${(progress * 100).toFixed(1)}%`;
-
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          const w = canvas.width;
-          const h = canvas.height;
-          ctx.clearRect(0, 0, w, h);
-
-          const cx = w * 0.5;
-          const cy = h * 0.5;
-          const scale = Math.min(w, h) * 0.36;
-          const yaw = (elapsed * 0.001) * yawSpeed;
-          const cosY = Math.cos(yaw);
-          const sinY = Math.sin(yaw);
-          const cosP = Math.cos(pitchBase);
-          const sinP = Math.sin(pitchBase);
-          const cosR = Math.cos(rollTilt);
-          const sinR = Math.sin(rollTilt);
-
-          const projected = GLOBE_MESH.verts.map(([vx, vy, vz]) => {
-            const x1 = vx * cosY - vz * sinY;
-            const z1 = vx * sinY + vz * cosY;
-            const y2 = vy * cosP - z1 * sinP;
-            const z2 = vy * sinP + z1 * cosP;
-            const x3 = x1 * cosR - y2 * sinR;
-            const y3 = x1 * sinR + y2 * cosR;
-            const fov = 2.6;
-            const persp = fov / (fov - z2);
-            return {
-              px: cx + x3 * scale * persp,
-              py: cy + y3 * scale * persp,
-              z: z2
-            };
-          });
-
-          ctx.lineWidth = Math.max(1, (w / 420) * 1.15);
-          for (let e = 0; e < GLOBE_MESH.edges.length; e++) {
-            const [ia, ib] = GLOBE_MESH.edges[e];
-            const pA = projected[ia];
-            const pB = projected[ib];
-            const depthAvg = (pA.z + pB.z) * 0.5;
-            const isFront = depthAvg >= 0;
-            ctx.strokeStyle = isFront ? pair[0] : pair[1];
-            ctx.globalAlpha = isFront ? 0.72 : 0.2;
-            ctx.beginPath();
-            ctx.moveTo(pA.px, pA.py);
-            ctx.lineTo(pB.px, pB.py);
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-        }
-
-        if (elapsed >= SPLASH_DURATION_MS) {
-          dismissSplashScreen();
-          return;
-        }
-        splashRafId = requestAnimationFrame(renderFrame);
-      }
-
-      if (splashRafId) cancelAnimationFrame(splashRafId);
-      if (splashTimeoutId) clearTimeout(splashTimeoutId);
-      splashRafId = requestAnimationFrame(renderFrame);
-      splashTimeoutId = setTimeout(() => dismissSplashScreen(), SPLASH_DURATION_MS + 120);
-    } catch (_) {
-      dismissSplashScreen();
-    }
-  }
-
-  function dismissSplashScreen() {
-    try {
-      if (splashRafId) {
-        cancelAnimationFrame(splashRafId);
-        splashRafId = null;
-      }
-      if (splashTimeoutId) {
-        clearTimeout(splashTimeoutId);
-        splashTimeoutId = null;
-      }
-      safeSetItem('vp_splash_seen_session', '1');
-      document.getElementById('splashScreen')?.classList.remove('open');
-    } catch (_) {}
-  }
-
-  /* ==========================================================================
-     13. EVENT WIRING & INITIALIZATION
-     ========================================================================== */
   function bindAllEvents() {
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => switchView('lobbyView'));
     document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
       applyFullscreenState(!appState.fullscreenOn);
       showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
     });
 
-    document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
-      roundState.active = false;
-      switchView('lobbyView');
-    });
-
-    document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawerOpen(true));
+    document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawerOpen(!isDrawerOpen()));
     document.getElementById('closeDrawerBtn')?.addEventListener('click', () => setDrawerOpen(false));
     document.getElementById('drawerBackdrop')?.addEventListener('click', () => setDrawerOpen(false));
 
-    document.getElementById('menuLobbyBtn')?.addEventListener('click', () => {
-      roundState.active = false;
-      switchView('lobbyView');
-    });
+    document.getElementById('menuLobbyBtn')?.addEventListener('click', () => switchView('lobbyView'));
     document.getElementById('menuAtlasBtn')?.addEventListener('click', () => switchView('atlasView'));
     document.getElementById('menuScoreBtn')?.addEventListener('click', () => switchView('scorecardView'));
     document.getElementById('menuReplaySplashBtn')?.addEventListener('click', () => {
       setDrawerOpen(false);
-      launchSplashScreen(true);
+      openSplashScreen7s();
     });
     document.getElementById('menuFullscreenBtn')?.addEventListener('click', () => {
       applyFullscreenState(!appState.fullscreenOn);
-      syncLobbyUi();
+      showToast2s(appState.fullscreenOn ? 'Fullscreen On' : 'Fullscreen Off');
     });
     document.getElementById('menuSoundBtn')?.addEventListener('click', () => {
       appState.soundOn = !appState.soundOn;
@@ -4086,19 +3909,17 @@
       saveAppState();
       syncLobbyUi();
       if (activeViewId === 'atlasView') renderAtlas();
-      if (activeViewId === 'gameView' && roundState.active) setupRound(roundState.roundIndex);
-      showToast2s(appState.vectorAssetsOn ? 'Vector SVG Assets On' : 'Vector SVG Assets Off');
+      showToast2s(appState.vectorAssetsOn ? 'Vector Assets On' : 'Vector Assets Off');
     });
     document.getElementById('menuOfflinePackBtn')?.addEventListener('click', () => {
-      const cur = getOfflineSvgPackMode();
-      const next = OFFLINE_SVG_PACK_MODES[(OFFLINE_SVG_PACK_MODES.indexOf(cur) + 1) % OFFLINE_SVG_PACK_MODES.length];
-      appState.offlineSvgPackMode = next;
+      const curIdx = OFFLINE_SVG_PACK_MODES.indexOf(getOfflineSvgPackMode());
+      const nextMode = OFFLINE_SVG_PACK_MODES[(curIdx + 1) % OFFLINE_SVG_PACK_MODES.length];
+      appState.offlineSvgPackMode = nextMode;
       resolvedImgCache.clear();
       saveAppState();
       syncLobbyUi();
       if (activeViewId === 'atlasView') renderAtlas();
-      if (activeViewId === 'gameView' && roundState.active) setupRound(roundState.roundIndex);
-      showToast2s(`Offline SVG Pack: ${OFFLINE_SVG_PACK_LABELS[next]}`);
+      showToast2s(`Offline SVG Pack: ${OFFLINE_SVG_PACK_LABELS[nextMode]}`);
     });
     document.getElementById('menuResetWeakBtn')?.addEventListener('click', () => {
       appState.weakIds = [];
@@ -4110,60 +3931,55 @@
     document.getElementById('categorySelect')?.addEventListener('change', (e) => {
       appState.category = e.target.value;
       saveAppState();
-      syncLobbyUi();
+      showToast2s(`Subset: ${appState.category}`);
     });
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const d = btn.getAttribute('data-diff');
-        if (DIFF_CONFIG[d]) {
-          appState.difficulty = d;
-          saveAppState();
-          syncLobbyUi();
-        }
+        appState.difficulty = btn.getAttribute('data-diff') || 'MEDIUM';
+        saveAppState();
+        syncLobbyUi();
+        showToast2s(`Difficulty: ${DIFF_CONFIG[appState.difficulty].label}`);
       });
     });
 
     document.querySelectorAll('.len-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const lenMode = btn.getAttribute('data-length');
-        if (SESSION_LENGTH_MODES.includes(lenMode)) {
-          appState.sessionLength = lenMode;
-          if (lenMode === 'TEN_GUESS' && appState.mode === 'UNLIMITED') {
-            appState.mode = appState.questionType || 'PIE2FLAG';
-          }
-          saveAppState();
-          syncLobbyUi();
+        const lenMode = btn.getAttribute('data-length') || 'TEN_GUESS';
+        appState.sessionLength = lenMode;
+        if (lenMode === 'UNLIMITED') {
+          appState.mode = 'UNLIMITED';
+        } else if (appState.mode === 'UNLIMITED') {
+          appState.mode = QUESTION_TYPES.includes(appState.questionType) ? appState.questionType : 'PIE2FLAG';
         }
+        saveAppState();
+        syncLobbyUi();
+        showToast2s(lenMode === 'UNLIMITED' ? 'Session: Unlimited' : 'Session: 10 Guess');
       });
     });
 
     document.getElementById('timerSelect')?.addEventListener('change', (e) => {
-      const parsed = Number(e.target.value);
-      if (TIMER_OPTIONS.includes(parsed)) {
-        appState.timerSeconds = parsed;
-        saveAppState();
-        syncLobbyUi();
-        showToast2s(parsed > 0 ? `Round timer set to ${parsed}s` : 'Round timer set to No Limit');
-      }
+      const sec = Number(e.target.value);
+      appState.timerSeconds = TIMER_OPTIONS.includes(sec) ? sec : 0;
+      saveAppState();
+      syncLobbyUi();
+      showToast2s(appState.timerSeconds > 0 ? `Timer: ${appState.timerSeconds}s` : 'Timer: No Limit');
     });
 
     document.querySelectorAll('.mode-card').forEach((card) => {
       card.addEventListener('click', () => {
-        const m = card.getAttribute('data-mode');
-        if (MODES.includes(m)) {
-          appState.mode = m;
-          if (QUESTION_TYPES.includes(m)) {
-            appState.questionType = m;
-          }
-          if (m === 'UNLIMITED') {
-            appState.sessionLength = 'UNLIMITED';
-          } else if (appState.sessionLength === 'UNLIMITED') {
+        const m = card.getAttribute('data-mode') || 'PIE2FLAG';
+        appState.mode = m;
+        if (QUESTION_TYPES.includes(m)) {
+          appState.questionType = m;
+          if (appState.sessionLength === 'UNLIMITED') {
             appState.sessionLength = 'TEN_GUESS';
           }
-          saveAppState();
-          syncLobbyUi();
+        } else if (m === 'UNLIMITED') {
+          appState.sessionLength = 'UNLIMITED';
         }
+        saveAppState();
+        syncLobbyUi();
       });
     });
 
@@ -4172,11 +3988,11 @@
     document.getElementById('openScorecardBtn')?.addEventListener('click', () => switchView('scorecardView'));
 
     document.getElementById('backLobbyBtn')?.addEventListener('click', () => {
+      roundState.active = false;
       clearAdvanceTimer();
-      if (isUnlimitedSession() && roundState.active && roundState.records.length > 0) {
+      if (isUnlimitedSession() && roundState.records.length > 0) {
         finishSessionToScorecard();
       } else {
-        roundState.active = false;
         switchView('lobbyView');
       }
     });
@@ -4187,7 +4003,7 @@
 
     document.getElementById('modalCloseBtn')?.addEventListener('click', closeDetailModal);
     document.getElementById('detailModal')?.addEventListener('click', (e) => {
-      if (e.target.id === 'detailModal') closeDetailModal();
+      if (e.target && e.target.id === 'detailModal') closeDetailModal();
     });
     document.getElementById('modalPrevBtn')?.addEventListener('click', () => {
       openDetailModal(modalFlagList, modalFlagIndex - 1);
@@ -4195,32 +4011,250 @@
     document.getElementById('modalNextBtn')?.addEventListener('click', () => {
       openDetailModal(modalFlagList, modalFlagIndex + 1);
     });
-
-    document.getElementById('splashSkipBtn')?.addEventListener('click', dismissSplashScreen);
   }
 
-  function initApp() {
+  /* ==========================================================================
+     12. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
+     ========================================================================== */
+  const SPLASH_DURATION_MS = 7000;
+  let splashTimerId = null;
+  let splashRafId = null;
+  let splashStartTs = 0;
+
+  function dismissSplashScreen() {
     try {
-      syncViewportMetrics();
-      window.addEventListener('resize', syncViewportMetrics, { passive: true });
-      window.addEventListener('orientationchange', () => {
-        syncViewportMetrics();
-        setTimeout(syncViewportMetrics, 180);
-      }, { passive: true });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncViewportMetrics, { passive: true });
+      if (splashTimerId) {
+        clearTimeout(splashTimerId);
+        splashTimerId = null;
       }
-      loadAppState();
-      bindAllEvents();
-      syncLobbyUi();
-      if (appState.fullscreenOn) {
-        document.body.classList.add('webview-fullscreen-fallback');
+      if (splashRafId) {
+        cancelAnimationFrame(splashRafId);
+        splashRafId = null;
       }
-      launchSplashScreen(false);
-    } catch (err) {
-      console.error('initApp error:', err);
-      syncLobbyUi();
+      document.getElementById('splashScreen')?.classList.remove('open');
+    } catch (_) {}
+  }
+
+  function openSplashScreen7s() {
+    try {
+      dismissSplashScreen();
+      const splashEl = document.getElementById('splashScreen');
+      const canvas = document.getElementById('splashCanvas');
+      const fillEl = document.getElementById('splashBarFill');
+      if (!splashEl || !canvas) return;
+
+      splashEl.classList.add('open');
+      splashStartTs = performance.now();
+
+      // Randomized initial orientation & angular velocity on every splash launch
+      let rotX = (Math.random() - 0.5) * 1.1;
+      let rotY = Math.random() * Math.PI * 2;
+      let rotZ = (Math.random() - 0.5) * 0.45;
+      const velX = ((Math.random() < 0.5 ? -1 : 1) * (0.22 + Math.random() * 0.35));
+      const velY = ((Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.65));
+      const velZ = ((Math.random() - 0.5) * 0.24);
+      const pulsePhase0 = Math.random() * Math.PI * 2;
+
+      const palettePool = FLAGS.flatMap((f) => f.colors.map(([h]) => h));
+      const nodes = Array.from({ length: 28 }, (_, idx) => {
+        const phi = Math.acos(1 - (2 * (idx + 0.5)) / 28);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * idx + (Math.random() * 0.6);
+        return {
+          lat: phi - Math.PI / 2,
+          lon: theta,
+          color: palettePool[Math.floor(Math.random() * palettePool.length)] || '#38BDF8',
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+
+      function project3D(x, y, z, cx, cy, r) {
+        const fov = r * 3.1;
+        const scale = fov / Math.max(80, fov - z);
+        return {
+          sx: cx + x * scale,
+          sy: cy + y * scale,
+          z,
+          scale
+        };
+      }
+
+      function rotatePoint(lat, lon, rx, ry, rz) {
+        let x = Math.cos(lat) * Math.cos(lon);
+        let y = Math.sin(lat);
+        let z = Math.cos(lat) * Math.sin(lon);
+
+        // Rotate around Y
+        const cosY = Math.cos(ry), sinY = Math.sin(ry);
+        let nx = x * cosY + z * sinY;
+        let nz = -x * sinY + z * cosY;
+        x = nx; z = nz;
+
+        // Rotate around X
+        const cosX = Math.cos(rx), sinX = Math.sin(rx);
+        let ny = y * cosX - z * sinX;
+        nz = y * sinX + z * cosX;
+        y = ny; z = nz;
+
+        // Rotate around Z
+        const cosZ = Math.cos(rz), sinZ = Math.sin(rz);
+        nx = x * cosZ - y * sinZ;
+        ny = x * sinZ + y * cosZ;
+        return { x: nx, y: ny, z: nz };
+      }
+
+      let lastFrameTs = splashStartTs;
+      function frame(now) {
+        const elapsed = now - splashStartTs;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+        lastFrameTs = now;
+
+        const progress = Math.min(1, elapsed / SPLASH_DURATION_MS);
+        if (fillEl) fillEl.style.width = `${(progress * 100).toFixed(1)}%`;
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(120, Math.floor(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const breathe = 1 + 0.03 * Math.sin(elapsed * 0.003 + pulsePhase0);
+          const radius = Math.min(w, h) * 0.36 * breathe;
+
+          rotX += velX * dt;
+          rotY += velY * dt;
+          rotZ += velZ * dt;
+
+          // Outer wireframe aura ring
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * 1.04, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Latitude wireframe parallels
+          const latSteps = [-Math.PI / 3, -Math.PI / 6, 0, Math.PI / 6, Math.PI / 3];
+          latSteps.forEach((lat) => {
+            ctx.beginPath();
+            let started = false;
+            for (let s = 0; s <= 48; s++) {
+              const lon = (s / 48) * Math.PI * 2;
+              const pt = rotatePoint(lat, lon, rotX, rotY, rotZ);
+              const pr = project3D(pt.x * radius, pt.y * radius, pt.z * radius, cx, cy, radius);
+              if (pt.z >= -0.15) {
+                if (!started) {
+                  ctx.moveTo(pr.sx, pr.sy);
+                  started = true;
+                } else {
+                  ctx.lineTo(pr.sx, pr.sy);
+                }
+              } else {
+                started = false;
+              }
+            }
+            ctx.strokeStyle = lat === 0 ? 'rgba(125, 211, 252, 0.42)' : 'rgba(148, 184, 255, 0.18)';
+            ctx.lineWidth = lat === 0 ? 1.4 : 0.9;
+            ctx.stroke();
+          });
+
+          // Longitude wireframe meridians
+          for (let m = 0; m < 8; m++) {
+            const baseLon = (m / 8) * Math.PI * 2;
+            ctx.beginPath();
+            let started = false;
+            for (let s = 0; s <= 40; s++) {
+              const lat = -Math.PI / 2 + (s / 40) * Math.PI;
+              const pt = rotatePoint(lat, baseLon, rotX, rotY, rotZ);
+              const pr = project3D(pt.x * radius, pt.y * radius, pt.z * radius, cx, cy, radius);
+              if (pt.z >= -0.15) {
+                if (!started) {
+                  ctx.moveTo(pr.sx, pr.sy);
+                  started = true;
+                } else {
+                  ctx.lineTo(pr.sx, pr.sy);
+                }
+              } else {
+                started = false;
+              }
+            }
+            ctx.strokeStyle = 'rgba(129, 140, 248, 0.22)';
+            ctx.lineWidth = 0.95;
+            ctx.stroke();
+          }
+
+          // Projected flag-color nodes on sphere surface
+          nodes.forEach((nd) => {
+            const pt = rotatePoint(nd.lat, nd.lon, rotX, rotY, rotZ);
+            if (pt.z > -0.05) {
+              const pr = project3D(pt.x * radius, pt.y * radius, pt.z * radius, cx, cy, radius);
+              const alpha = Math.max(0.25, Math.min(1, (pt.z + 0.35) / 1.35));
+              const dotR = (3.1 + 1.4 * Math.sin(elapsed * 0.004 + nd.phase)) * Math.max(0.75, pr.scale);
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = nd.color;
+              ctx.beginPath();
+              ctx.arc(pr.sx, pr.sy, dotR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            }
+          });
+
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+
+        if (elapsed < SPLASH_DURATION_MS && isSplashOpen()) {
+          splashRafId = requestAnimationFrame(frame);
+        } else {
+          dismissSplashScreen();
+        }
+      }
+
+      splashRafId = requestAnimationFrame(frame);
+      splashTimerId = setTimeout(() => {
+        dismissSplashScreen();
+      }, SPLASH_DURATION_MS);
+    } catch (_) {
+      dismissSplashScreen();
     }
+  }
+
+  document.getElementById('splashSkipBtn')?.addEventListener('click', dismissSplashScreen);
+
+  /* ==========================================================================
+     13. INITIALIZATION BOOTSTRAP
+     ========================================================================== */
+  function initApp() {
+    syncViewportMetrics();
+    loadAppState();
+    bindAllEvents();
+    syncLobbyUi();
+    if (appState.fullscreenOn) {
+      applyFullscreenState(true);
+    }
+    try {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({ vpView: 'lobbyView', ts: Date.now() }, '', '');
+      }
+    } catch (_) {}
+    openSplashScreen7s();
+  }
+
+  window.addEventListener('resize', syncViewportMetrics);
+  window.addEventListener('orientationchange', () => setTimeout(syncViewportMetrics, 120));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewportMetrics);
   }
 
   if (document.readyState === 'loading') {
