@@ -2163,6 +2163,218 @@
      ========================================================================== */
   const MIN_SLICE_DEG = 1.6;
 
+  const measuredArtworkColorsCache = new Map();
+
+  function rgbToHexUpper(r, g, b) {
+    const clamp = (n) => Math.max(0, Math.min(255, Math.round(Number(n) || 0)));
+    return (
+      '#' +
+      [clamp(r), clamp(g), clamp(b)]
+        .map((v) => v.toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase()
+    );
+  }
+
+  function rgbColorDistanceSq(a, b) {
+    const dr = a[0] - b[0];
+    const dg = a[1] - b[1];
+    const db = a[2] - b[2];
+    return dr * dr + dg * dg + db * db;
+  }
+
+  function auditMeasuredPalette(measuredList, fallbackColors) {
+    const clean = Array.isArray(measuredList)
+      ? measuredList.filter(([h, p]) => isValidHex(h) && Number.isFinite(Number(p)) && Number(p) > 0)
+      : [];
+    if (!clean.length) return false;
+    const sum = clean.reduce((acc, [, p]) => acc + Number(p), 0);
+    if (!(sum > 95 && sum < 105)) return false;
+    const uniqueHexes = new Set(clean.map(([h]) => String(h).toUpperCase()));
+    if (uniqueHexes.size !== clean.length) return false;
+    if (Array.isArray(fallbackColors) && fallbackColors.length > 0) {
+      const hasAny = clean.some(([h]) => isValidHex(h));
+      if (!hasAny) return false;
+    }
+    return true;
+  }
+
+  function extractColorsFromCanvasImageData(imageData, referenceColors) {
+    const data = imageData && imageData.data;
+    if (!data || data.length < 4) return null;
+
+    const totalPixels = Math.floor(data.length / 4);
+    const step = Math.max(1, Math.floor(Math.sqrt(totalPixels / 12000)));
+    const bucketCounts = new Map();
+    let sampledCount = 0;
+
+    // 4-bit per channel quantization (~4096 buckets) to group true flat artwork colors while ignoring anti-aliased fringe noise
+    for (let pIdx = 0; pIdx < totalPixels; pIdx += step) {
+      const i = pIdx * 4;
+      const alpha = data[i + 3];
+      if (alpha < 128) continue;
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const qr = r >> 4;
+      const qg = g >> 4;
+      const qb = b >> 4;
+      const key = (qr << 8) | (qg << 4) | qb;
+      const prev = bucketCounts.get(key);
+      if (prev) {
+        prev.count += 1;
+        prev.rSum += r;
+        prev.gSum += g;
+        prev.bSum += b;
+      } else {
+        bucketCounts.set(key, { count: 1, rSum: r, gSum: g, bSum: b });
+      }
+      sampledCount += 1;
+    }
+
+    if (sampledCount === 0 || bucketCounts.size === 0) return null;
+
+    const sortedBuckets = Array.from(bucketCounts.values())
+      .sort((a, b) => b.count - a.count)
+      .map((b) => ({
+        hex: rgbToHexUpper(b.rSum / b.count, b.gSum / b.count, b.bSum / b.count),
+        rgb: [b.rSum / b.count, b.gSum / b.count, b.bSum / b.count],
+        count: b.count
+      }));
+
+    // Merge anti-aliased fringe micro-buckets that sit close to a much larger dominant color bucket
+    const merged = [];
+    const fringeRadiusSq = 28 * 28;
+    for (let i = 0; i < sortedBuckets.length; i++) {
+      const item = sortedBuckets[i];
+      const sharePct = (item.count / sampledCount) * 100;
+      let absorbed = false;
+
+      if (sharePct < 1.2 && merged.length > 0) {
+        for (let m = 0; m < merged.length; m++) {
+          if (merged[m].pct >= sharePct * 3 && rgbColorDistanceSq(item.rgb, merged[m].rgb) <= fringeRadiusSq) {
+            const totalCnt = merged[m].count + item.count;
+            merged[m].rSum += item.rSum;
+            merged[m].gSum += item.gSum;
+            merged[m].bSum += item.bSum;
+            merged[m].rgb = [
+              merged[m].rSum / totalCnt,
+              merged[m].gSum / totalCnt,
+              merged[m].bSum / totalCnt
+            ];
+            merged[m].count = totalCnt;
+            merged[m].pct = (totalCnt / sampledCount) * 100;
+            absorbed = true;
+            break;
+          }
+        }
+      }
+
+      if (!absorbed) {
+        merged.push({
+          hex: item.hex,
+          rgb: item.rgb,
+          rSum: item.rSum,
+          gSum: item.gSum,
+          bSum: item.bSum,
+          count: item.count,
+          pct: sharePct
+        });
+      }
+    }
+
+    // Keep top distinct colors (up to 7) and rescale percentages cleanly to 100.0%
+    const topColors = merged.slice(0, 7).filter((c) => c.pct >= 0.05);
+    if (!topColors.length) return null;
+
+    const rawSum = topColors.reduce((acc, c) => acc + c.pct, 0) || 100;
+    const rawPcts = topColors.map((c) => Number(((c.pct / rawSum) * 100).toFixed(1)));
+    let diff = Number((100 - rawPcts.reduce((a, b) => a + b, 0)).toFixed(1));
+    if (Math.abs(diff) >= 0.1 && rawPcts.length > 0) {
+      const maxIdx = rawPcts.indexOf(Math.max.apply(null, rawPcts));
+      rawPcts[maxIdx] = Math.max(0.1, Number((rawPcts[maxIdx] + diff).toFixed(1)));
+    }
+
+    const result = topColors.map((c, idx) => [c.hex, rawPcts[idx]]);
+    return auditMeasuredPalette(result, referenceColors) ? result : null;
+  }
+
+  function measureDisplayedFlagColorsFromElement(imgEl, flag) {
+    try {
+      if (!imgEl || !imgEl.complete || !(imgEl.naturalWidth > 0) || !(imgEl.naturalHeight > 0)) {
+        return null;
+      }
+      const srcVal = String(imgEl.currentSrc || imgEl.src || '');
+      const cacheKey = `${flag && flag.id ? flag.id : 'ITEM'}::${srcVal}`;
+      if (measuredArtworkColorsCache.has(cacheKey)) {
+        return measuredArtworkColorsCache.get(cacheKey);
+      }
+
+      const canvas = document.createElement('canvas');
+      const targetW = 160;
+      const targetH = Math.max(80, Math.round(targetW * (imgEl.naturalHeight / imgEl.naturalWidth)));
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(imgEl, 0, 0, targetW, targetH);
+      const imageData = ctx.getImageData(0, 0, targetW, targetH);
+      const measured = extractColorsFromCanvasImageData(imageData, flag && flag.colors);
+      if (measured) {
+        measuredArtworkColorsCache.set(cacheKey, measured);
+      }
+      return measured;
+    } catch (_) {
+      // Cross-origin raster without CORS headers throws SecurityError on getImageData;
+      // fall back cleanly to the single source of truth palette without altering layout.
+      return null;
+    }
+  }
+
+  function getActiveFlagColors(flag, imgEl) {
+    if (imgEl) {
+      const liveMeasured = measureDisplayedFlagColorsFromElement(imgEl, flag);
+      if (liveMeasured) return liveMeasured;
+    }
+    if (flag && flag.id && measuredArtworkColorsCache.has('__LATEST__' + flag.id)) {
+      return measuredArtworkColorsCache.get('__LATEST__' + flag.id);
+    }
+    return Array.isArray(flag && flag.colors) && flag.colors.length
+      ? flag.colors
+      : [['#38BDF8', 100]];
+  }
+
+  function syncPieAndHexToElement(flag, imgEl, pieSelectorOrEl, hexContainerSelectorOrEl) {
+    try {
+      if (!flag || !imgEl) return;
+      const liveColors = measureDisplayedFlagColorsFromElement(imgEl, flag);
+      if (!liveColors) return;
+      measuredArtworkColorsCache.set('__LATEST__' + flag.id, liveColors);
+
+      const pieEl = typeof pieSelectorOrEl === 'string'
+        ? document.querySelector(pieSelectorOrEl)
+        : pieSelectorOrEl;
+      if (pieEl) {
+        pieEl.style.background = buildConicGradient(liveColors);
+      }
+
+      const hexContainer = typeof hexContainerSelectorOrEl === 'string'
+        ? document.querySelector(hexContainerSelectorOrEl)
+        : hexContainerSelectorOrEl;
+      if (hexContainer) {
+        const tempWrapper = document.createElement('div');
+        tempWrapper.innerHTML = renderHexPillsHtml({ ...flag, colors: liveColors }, -1);
+        const newPills = tempWrapper.firstElementChild;
+        if (newPills) {
+          hexContainer.replaceWith(newPills);
+        }
+      }
+    } catch (_) {}
+  }
+
   function computePieSlices(colors) {
     try {
       const safeList = Array.isArray(colors) && colors.length ? colors : [['#38BDF8', 100]];
@@ -2230,7 +2442,7 @@
   }
 
   function getPieSignature(flag) {
-    const slices = computePieSlices(flag.colors);
+    const slices = computePieSlices(getActiveFlagColors(flag));
     return slices.map((s) => `${s.hex}:${s.pct.toFixed(1)}:${s.endDeg.toFixed(1)}`).join('|');
   }
 
@@ -3046,15 +3258,21 @@
       } else {
         if (stimWrap) {
           stimWrap.innerHTML = `
-            <div class="pie-circle pie-md" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(target.colors)};"></div>
+            <div class="pie-circle pie-md" id="peelPieCircle" style="width:min(156px,40vw);height:min(156px,40vw);max-height:22dvh;background:${buildConicGradient(getActiveFlagColors(target))};"></div>
             <div class="flag-frame stim" style="position:relative;">
-              <img src="${getFlagImageSource(target)}" alt="Peel target" />
+              <img id="peelFlagImg" src="${getFlagImageSource(target)}" alt="Peel target" />
               <div class="peel-veil" id="peelVeil">
                 <span class="peel-clue-text">${target.clue}</span>
                 <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
               </div>
             </div>
           `;
+          const peelImg = document.getElementById('peelFlagImg');
+          if (peelImg) {
+            const onPeelImgReady = () => syncPieAndHexToElement(target, peelImg, '#peelPieCircle', null);
+            peelImg.addEventListener('load', onPeelImgReady);
+            if (peelImg.complete) onPeelImgReady();
+          }
           document.getElementById('peelRevealBtn')?.addEventListener('click', () => {
             if (roundState.answered || roundState.peelRevealed) return;
             roundState.peelRevealed = true;
@@ -3368,19 +3586,28 @@
 
       if (title) title.textContent = `${flag.name} (${modalFlagIndex + 1}/${modalFlagList.length})`;
       if (body) {
+        const activeModalColors = getActiveFlagColors(flag);
         body.innerHTML = `
           ${renderFlagImageHtml(flag, 'stim', '')}
-          <div class="pie-circle pie-md" id="modalPieCircle" style="max-height:28dvh;background:${buildConicGradient(flag.colors)};"></div>
-          ${renderHexPillsHtml(flag, -1)}
+          <div class="pie-circle pie-md" id="modalPieCircle" style="max-height:28dvh;background:${buildConicGradient(activeModalColors)};"></div>
+          ${renderHexPillsHtml({ ...flag, colors: activeModalColors }, -1)}
           <div class="clue-box">
             <strong>${flag.cat}</strong> • ${flag.region}<br/>
             ${flag.clue}
           </div>
         `;
+        const modalImg = body.querySelector('.flag-frame img');
+        if (modalImg) {
+          const onModalImgLoad = () => {
+            syncPieAndHexToElement(flag, modalImg, '#modalPieCircle', body.querySelector('.hex-pills'));
+          };
+          modalImg.addEventListener('load', onModalImgLoad);
+          if (modalImg.complete) onModalImgLoad();
+        }
         body.querySelectorAll('.hex-pill').forEach((pillEl) => {
           pillEl.addEventListener('click', () => {
             const sIdx = Number(pillEl.getAttribute('data-slice-idx'));
-            const slices = computePieSlices(flag.colors);
+            const slices = computePieSlices(getActiveFlagColors(flag, modalImg));
             const targetSlice = slices[sIdx];
             const pieEl = document.getElementById('modalPieCircle');
             body.querySelectorAll('.hex-pill').forEach((p) => p.classList.remove('active-slice'));
@@ -3858,4 +4085,3 @@
 </script>
 </body>
 </html>
-Analysing
