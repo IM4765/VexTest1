@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.37.00</title>
+<title>VexilloPie v1.37.01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap" />
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.37.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
+     VEXILLOPIE v1.37.01 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -1462,7 +1462,7 @@
     </div>
     <div class="brand-center" id="brandHomeBtn" title="VexilloPie"></div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.37.00</span>
+      <span class="status-badge" id="topBadge">v1.37.01</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -3728,331 +3728,321 @@
 
         twinsEl.innerHTML = twins.map(({ flag: tw }) => `
           <button type="button" class="twin-card" data-twin-id="${tw.id}">
-            <div class="pie-circle pie-sm" style="width:68px;height:68px;max-height:none;background:${buildConicGradient(getActiveFlagColors(tw))};"></div>
+            <div class="pie-circle pie-sm" style="width:52px;height:52px;max-height:none;background:${buildConicGradient(getActiveFlagColors(tw))};"></div>
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${tw.name}</span>
           </button>
         `).join('');
 
-        twinsEl.querySelectorAll('.twin-card').forEach((tBtn) => {
-          tBtn.addEventListener('click', () => {
-            const twId = tBtn.getAttribute('data-twin-id');
+        twinsEl.querySelectorAll('.twin-card').forEach((tc) => {
+          tc.addEventListener('click', () => {
+            const twId = tc.getAttribute('data-twin-id');
             const foundIdx = modalFlagList.findIndex((item) => item.id === twId);
             if (foundIdx >= 0) {
               openDetailModal(modalFlagList, foundIdx);
             } else {
-              const directFlag = FLAG_BY_ID.get(twId);
-              if (directFlag) openDetailModal([directFlag, ...modalFlagList], 0);
+              const solo = FLAG_BY_ID.get(twId);
+              if (solo) openDetailModal([solo], 0);
             }
           });
         });
       }
 
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        try {
+          if (window.history && typeof window.history.pushState === 'function') {
+            window.history.pushState({ vpModal: flag.id, ts: Date.now() }, '', '');
+          }
+        } catch (_) {}
+      }
     } catch (_) {}
   }
 
   function closeDetailModal() {
-    document.getElementById('detailModal')?.classList.remove('open');
+    try {
+      document.getElementById('detailModal')?.classList.remove('open');
+    } catch (_) {}
   }
 
   function renderScorecard() {
-    const summaryEl = document.getElementById('scoreSummary');
-    const listEl = document.getElementById('roundList');
-    const sess = appState.lastSession;
+    try {
+      const summary = document.getElementById('scoreSummary');
+      const list = document.getElementById('roundList');
+      const sess = appState.lastSession;
 
-    if (!sess) {
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <div class="stat-box"><div class="stat-val">${appState.bestScore}</div><div class="stat-lbl">Best</div></div>
-          <div class="stat-box"><div class="stat-val">${appState.streak}</div><div class="stat-lbl">Streak</div></div>
-          <div class="stat-box"><div class="stat-val">${appState.weakIds.length}</div><div class="stat-lbl">Weak</div></div>
+      if (!sess) {
+        if (summary) {
+          summary.innerHTML = `
+            <div class="stat-box"><div class="stat-val">${appState.bestScore}</div><div class="stat-lbl">Best</div></div>
+            <div class="stat-box"><div class="stat-val">${appState.streak}</div><div class="stat-lbl">Streak</div></div>
+            <div class="stat-box"><div class="stat-val">${appState.weakIds.length}</div><div class="stat-lbl">Weak</div></div>
+          `;
+        }
+        if (list) {
+          list.innerHTML = `<div class="stat-box" style="padding:14px;">No completed session yet. Start a session in the Lobby!</div>`;
+        }
+        return;
+      }
+
+      const acc = Math.round((sess.correctCount / (sess.totalRounds || TOTAL_ROUNDS)) * 100);
+      if (summary) {
+        summary.innerHTML = `
+          <div class="stat-box"><div class="stat-val">${sess.score}</div><div class="stat-lbl">Score</div></div>
+          <div class="stat-box"><div class="stat-val">${sess.correctCount}/${sess.totalRounds}</div><div class="stat-lbl">Accuracy (${acc}%)</div></div>
+          <div class="stat-box"><div class="stat-val">${sess.mode}</div><div class="stat-lbl">${sess.date}</div></div>
         `;
       }
-      if (listEl) {
-        listEl.innerHTML = `<div class="round-item"><span>No completed session yet. Start a session to record rounds.</span></div>`;
-      }
-      return;
-    }
 
-    if (summaryEl) {
-      summaryEl.innerHTML = `
-        <div class="stat-box"><div class="stat-val">${sess.score}</div><div class="stat-lbl">Score</div></div>
-        <div class="stat-box"><div class="stat-val">${sess.correctCount}/${sess.totalRounds}</div><div class="stat-lbl">Accuracy</div></div>
-        <div class="stat-box"><div class="stat-val">${sess.date}</div><div class="stat-lbl">Date</div></div>
-      `;
-    }
-
-    if (listEl) {
-      listEl.innerHTML = (sess.records || []).map((rec) => {
-        const cls = rec.isCorrect ? 'round-item ok' : 'round-item bad';
-        return `
-          <div class="${cls}">
+      if (list) {
+        list.innerHTML = (sess.records || []).map((r) => `
+          <div class="round-item ${r.isCorrect ? 'ok' : 'bad'}">
             <div>
-              <strong>#${rec.round} ${rec.targetName}</strong><br/>
-              <span style="color:var(--text-muted);">Picked: ${rec.pickedName}</span>
+              <strong>#${r.round} ${r.targetName}</strong><br/>
+              <span style="color:var(--text-muted);">Picked: ${r.pickedName}</span>
             </div>
-            <strong>${rec.isCorrect ? '✓' : '✕'}</strong>
+            <div>${r.isCorrect ? '✅' : '❌'}</div>
           </div>
-        `;
-      }).join('');
-    }
+        `).join('');
+      }
+    } catch (_) {}
   }
 
   /* ==========================================================================
-     11. LOBBY SYNCHRONIZATION
+     11. LOBBY SYNCHRONIZATION & 3-STRIPE MENU DRAWER ACTIONS
      ========================================================================== */
   function syncLobbyUi() {
-    const todayStr = formatDDMMYYYY(new Date());
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
+    try {
+      const todayStr = formatDDMMYYYY(new Date());
+      const bestEl = document.getElementById('statBest');
+      const streakEl = document.getElementById('statStreak');
+      const weakEl = document.getElementById('statWeak');
+      const dailyEl = document.getElementById('statDailyDate');
+      const dailySub = document.getElementById('dailySubLabel');
+      const weakSub = document.getElementById('weakSubLabel');
+      const badgeEl = document.getElementById('topBadge');
 
-    setText('statBest', String(appState.bestScore));
-    setText('statStreak', String(appState.streak));
-    setText('statWeak', String(appState.weakIds.length));
-    setText('statDailyDate', todayStr);
-    setText('dailySubLabel', `Seeded ${todayStr}`);
-    setText('weakSubLabel', `${appState.weakIds.length} saved missed banners`);
-    setText('menuSoundState', appState.soundOn ? 'On' : 'Off');
-    setText('menuHapticsState', appState.hapticsOn ? 'On' : 'Off');
-    setText('menuVectorState', isVectorAssetsEnabled() ? 'On' : 'Off');
-    setText('menuOfflinePackState', OFFLINE_SVG_PACK_LABELS[getOfflineSvgPackMode()] || 'Auto');
-    setText('menuFsState', appState.fullscreenOn ? 'On' : 'Off');
+      if (bestEl) bestEl.textContent = String(appState.bestScore);
+      if (streakEl) streakEl.textContent = String(appState.streak);
+      if (weakEl) weakEl.textContent = String(appState.weakIds.length);
+      if (dailyEl) dailyEl.textContent = todayStr;
+      if (dailySub) dailySub.textContent = 'Seeded ' + todayStr;
+      if (weakSub) weakSub.textContent = `${appState.weakIds.length} saved missed banners`;
+      if (badgeEl) badgeEl.textContent = `v1.37.01 • ${appState.category === 'All Flags' ? 'All' : appState.category.split(' ')[0]}`;
 
-    const catSel = document.getElementById('categorySelect');
-    if (catSel) {
-      if (catSel.options.length === 0) {
-        catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
+      const catSel = document.getElementById('categorySelect');
+      if (catSel) {
+        if (catSel.options.length !== SUBSETS.length) {
+          catSel.innerHTML = SUBSETS.map((s) => `<option value="${s}">${s}</option>`).join('');
+        }
+        catSel.value = appState.category;
       }
-      catSel.value = appState.category;
-    }
 
-    const timerSel = document.getElementById('timerSelect');
-    if (timerSel) {
-      const effectiveTimer = getEffectiveRoundTimerSec(appState.difficulty, appState.timerSeconds);
-      const valToShow = appState.difficulty === 'EXPERT' && Number(appState.timerSeconds) === 0
-        ? EXPERT_FORCED_TIMER_SEC
-        : effectiveTimer;
-      if (!Array.from(timerSel.options).some((opt) => Number(opt.value) === valToShow)) {
-        const opt = document.createElement('option');
-        opt.value = String(valToShow);
-        opt.textContent = `⏱️ Timer: ${valToShow}s`;
-        timerSel.appendChild(opt);
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
+      });
+
+      document.querySelectorAll('.len-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-length') === appState.sessionLength);
+      });
+
+      const timerSel = document.getElementById('timerSelect');
+      if (timerSel) {
+        const effTimer = getEffectiveRoundTimerSec(appState.difficulty, appState.timerSeconds);
+        timerSel.value = String(effTimer);
       }
-      timerSel.value = String(valToShow);
-      timerSel.disabled = false;
-    }
 
-    document.querySelectorAll('.diff-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
-    });
+      document.querySelectorAll('.mode-card').forEach((card) => {
+        card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
+      });
 
-    const activeLength = appState.mode === 'UNLIMITED' ? 'UNLIMITED' : appState.sessionLength;
-    document.querySelectorAll('.len-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-length') === activeLength);
-    });
-
-    document.querySelectorAll('.mode-card').forEach((card) => {
-      card.classList.toggle('active', card.getAttribute('data-mode') === appState.mode);
-    });
+      const soundLbl = document.getElementById('menuSoundState');
+      const hapLbl = document.getElementById('menuHapticsState');
+      const vecLbl = document.getElementById('menuVectorState');
+      const packLbl = document.getElementById('menuOfflinePackState');
+      const fsLbl = document.getElementById('menuFsState');
+      if (soundLbl) soundLbl.textContent = appState.soundOn ? 'On' : 'Off';
+      if (hapLbl) hapLbl.textContent = appState.hapticsOn ? 'On' : 'Off';
+      if (vecLbl) vecLbl.textContent = appState.vectorAssetsOn ? 'On' : 'Off';
+      if (packLbl) packLbl.textContent = OFFLINE_SVG_PACK_LABELS[getOfflineSvgPackMode()] || 'Auto';
+      if (fsLbl) fsLbl.textContent = appState.fullscreenOn ? 'On' : 'Off';
+    } catch (_) {}
   }
 
   /* ==========================================================================
      12. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
      ========================================================================== */
-  let splashTimerId = null;
   let splashRafId = null;
-  let splashStartTs = 0;
+  let splashTimeoutId = null;
+  let splashStartPerf = 0;
   const SPLASH_DURATION_MS = 7000;
 
-  function dismissSplashScreen() {
-    try {
-      if (splashTimerId) {
-        clearTimeout(splashTimerId);
-        splashTimerId = null;
+  function buildWireframeGlobeMesh() {
+    const verts = [];
+    const edges = [];
+    const latSteps = 12;
+    const lonSteps = 18;
+    const radius = 1.0;
+
+    for (let i = 0; i <= latSteps; i++) {
+      const phi = (i / latSteps) * Math.PI;
+      const sinPhi = Math.sin(phi);
+      const cosPhi = Math.cos(phi);
+      for (let j = 0; j < lonSteps; j++) {
+        const theta = (j / lonSteps) * Math.PI * 2;
+        const x = radius * sinPhi * Math.cos(theta);
+        const y = radius * cosPhi;
+        const z = radius * sinPhi * Math.sin(theta);
+        verts.push([x, y, z]);
       }
-      if (splashRafId) {
-        cancelAnimationFrame(splashRafId);
-        splashRafId = null;
+    }
+
+    for (let i = 0; i <= latSteps; i++) {
+      for (let j = 0; j < lonSteps; j++) {
+        const a = i * lonSteps + j;
+        const b = i * lonSteps + ((j + 1) % lonSteps);
+        edges.push([a, b]);
+        if (i < latSteps) {
+          const c = (i + 1) * lonSteps + j;
+          edges.push([a, c]);
+        }
       }
-      document.getElementById('splashScreen')?.classList.remove('open');
-    } catch (_) {}
+    }
+
+    return { verts, edges };
   }
 
-  function startRandomized3DGlobeSplash() {
+  const GLOBE_MESH = buildWireframeGlobeMesh();
+
+  function launchSplashScreen(forceReplay) {
     try {
-      const splashEl = document.getElementById('splashScreen');
+      const splash = document.getElementById('splashScreen');
       const canvas = document.getElementById('splashCanvas');
-      const fillEl = document.getElementById('splashBarFill');
-      if (!splashEl || !canvas) return;
+      const barFill = document.getElementById('splashBarFill');
+      if (!splash || !canvas) return;
 
-      dismissSplashScreen();
-      splashEl.classList.add('open');
-      if (fillEl) fillEl.style.width = '0%';
+      if (!forceReplay && safeGetItem('vp_splash_seen_session') === '1') {
+        splash.classList.remove('open');
+        return;
+      }
 
-      const seed = Math.random() * Math.PI * 2;
-      const tiltX = 0.24 + Math.random() * 0.36;
-      const spinSpeed = (0.00075 + Math.random() * 0.00055) * (Math.random() < 0.5 ? 1 : -1);
-      const wireHueShift = Math.floor(Math.random() * 36);
-      const sampleFlags = shuffleArray(FLAGS).slice(0, 12);
-      const nodes = sampleFlags.map((flag, i) => {
-        const phi = Math.acos(1 - (2 * (i + 0.5)) / sampleFlags.length);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i + seed;
-        return { flag, phi, theta };
-      });
+      splash.classList.add('open');
+      splashStartPerf = performance.now();
 
-      splashStartTs = performance.now();
+      const palettePairs = [
+        ['#38bdf8', '#818cf8'],
+        ['#34d399', '#38bdf8'],
+        ['#fbbf24', '#f472b6'],
+        ['#a78bfa', '#22d3ee']
+      ];
+      const pair = palettePairs[Math.floor(Math.random() * palettePairs.length)];
+      const yawSpeed = (0.45 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1);
+      const pitchBase = -0.35 + Math.random() * 0.7;
+      const rollTilt = -0.25 + Math.random() * 0.5;
 
-      function drawFrame(now) {
-        if (!isSplashOpen()) return;
-        const elapsed = now - splashStartTs;
-        const progress = Math.min(1, elapsed / SPLASH_DURATION_MS);
-        if (fillEl) fillEl.style.width = `${(progress * 100).toFixed(1)}%`;
-
+      function resizeCanvas() {
+        const wrap = document.getElementById('splashCanvasWrap');
+        if (!wrap) return;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(220, Math.floor(rect.width || 320));
-        const h = Math.max(150, Math.floor(rect.height || 220));
-        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
-        }
+        const w = Math.max(120, wrap.clientWidth);
+        const h = Math.max(120, wrap.clientHeight);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      resizeCanvas();
+
+      function renderFrame(nowPerf) {
+        const elapsed = nowPerf - splashStartPerf;
+        const progress = Math.min(1, elapsed / SPLASH_DURATION_MS);
+        if (barFill) barFill.style.width = `${(progress * 100).toFixed(1)}%`;
 
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          ctx.save();
-          ctx.scale(dpr, dpr);
+          const w = canvas.width;
+          const h = canvas.height;
           ctx.clearRect(0, 0, w, h);
 
           const cx = w * 0.5;
           const cy = h * 0.5;
-          const radius = Math.max(54, Math.min(w, h) * 0.36);
-          const rotY = seed + elapsed * spinSpeed;
+          const scale = Math.min(w, h) * 0.36;
+          const yaw = (elapsed * 0.001) * yawSpeed;
+          const cosY = Math.cos(yaw);
+          const sinY = Math.sin(yaw);
+          const cosP = Math.cos(pitchBase);
+          const sinP = Math.sin(pitchBase);
+          const cosR = Math.cos(rollTilt);
+          const sinR = Math.sin(rollTilt);
 
-          const grad = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.25, radius * 0.1, cx, cy, radius * 1.15);
-          grad.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
-          grad.addColorStop(0.7, 'rgba(15, 34, 72, 0.22)');
-          grad.addColorStop(1, 'rgba(4, 10, 24, 0.0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius * 1.04, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = `hsla(${198 + wireHueShift}, 92%, 68%, 0.52)`;
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-          ctx.stroke();
-
-          const project = (lat, lon) => {
-            const x0 = Math.cos(lat) * Math.cos(lon);
-            const y0 = Math.sin(lat);
-            const z0 = Math.cos(lat) * Math.sin(lon);
-
-            const x1 = x0 * Math.cos(rotY) + z0 * Math.sin(rotY);
-            const z1 = -x0 * Math.sin(rotY) + z0 * Math.cos(rotY);
-
-            const y2 = y0 * Math.cos(tiltX) - z1 * Math.sin(tiltX);
-            const z2 = y0 * Math.sin(tiltX) + z1 * Math.cos(tiltX);
-
+          const projected = GLOBE_MESH.verts.map(([vx, vy, vz]) => {
+            const x1 = vx * cosY - vz * sinY;
+            const z1 = vx * sinY + vz * cosY;
+            const y2 = vy * cosP - z1 * sinP;
+            const z2 = vy * sinP + z1 * cosP;
+            const x3 = x1 * cosR - y2 * sinR;
+            const y3 = x1 * sinR + y2 * cosR;
+            const fov = 2.6;
+            const persp = fov / (fov - z2);
             return {
-              x: cx + x1 * radius,
-              y: cy + y2 * radius,
+              px: cx + x3 * scale * persp,
+              py: cy + y3 * scale * persp,
               z: z2
             };
-          };
-
-          for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
-            const lat = (latDeg * Math.PI) / 180;
-            ctx.beginPath();
-            for (let step = 0; step <= 48; step++) {
-              const lon = (step / 48) * Math.PI * 2;
-              const p = project(lat, lon);
-              if (step === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
-            }
-            ctx.strokeStyle = `hsla(${202 + wireHueShift}, 85%, 65%, 0.24)`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-
-          for (let m = 0; m < 6; m++) {
-            const lonBase = (m / 6) * Math.PI;
-            ctx.beginPath();
-            for (let step = 0; step <= 48; step++) {
-              const lat = -Math.PI * 0.5 + (step / 48) * Math.PI;
-              const p = project(lat, lonBase);
-              if (step === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
-            }
-            ctx.strokeStyle = `hsla(${215 + wireHueShift}, 88%, 70%, 0.26)`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-
-          const projectedNodes = nodes.map((n) => {
-            const lat = Math.PI * 0.5 - n.phi;
-            const p = project(lat, n.theta);
-            return { ...p, flag: n.flag };
-          }).sort((a, b) => a.z - b.z);
-
-          projectedNodes.forEach((pt) => {
-            const depthScale = 0.72 + ((pt.z + 1) * 0.22);
-            const r = Math.max(7, Math.min(15, radius * 0.115 * depthScale));
-            const alpha = pt.z < -0.15 ? 0.35 : 0.96;
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-
-            const slices = computePieSlices(getActiveFlagColors(pt.flag));
-            slices.forEach((sl) => {
-              const a0 = ((sl.startDeg - 90) * Math.PI) / 180;
-              const a1 = ((sl.endDeg - 90) * Math.PI) / 180;
-              ctx.beginPath();
-              ctx.moveTo(pt.x, pt.y);
-              ctx.arc(pt.x, pt.y, r + 1, a0, a1);
-              ctx.closePath();
-              ctx.fillStyle = sl.hex;
-              ctx.fill();
-            });
-
-            ctx.restore();
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(255,255,255,${(alpha * 0.75).toFixed(2)})`;
-            ctx.lineWidth = 1.15;
-            ctx.stroke();
           });
 
-          ctx.restore();
+          ctx.lineWidth = Math.max(1, (w / 420) * 1.15);
+          for (let e = 0; e < GLOBE_MESH.edges.length; e++) {
+            const [ia, ib] = GLOBE_MESH.edges[e];
+            const pA = projected[ia];
+            const pB = projected[ib];
+            const depthAvg = (pA.z + pB.z) * 0.5;
+            const isFront = depthAvg >= 0;
+            ctx.strokeStyle = isFront ? pair[0] : pair[1];
+            ctx.globalAlpha = isFront ? 0.72 : 0.2;
+            ctx.beginPath();
+            ctx.moveTo(pA.px, pA.py);
+            ctx.lineTo(pB.px, pB.py);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
         }
 
-        if (progress < 1) {
-          splashRafId = requestAnimationFrame(drawFrame);
-        } else {
+        if (elapsed >= SPLASH_DURATION_MS) {
           dismissSplashScreen();
+          return;
         }
+        splashRafId = requestAnimationFrame(renderFrame);
       }
 
-      splashRafId = requestAnimationFrame(drawFrame);
-      splashTimerId = setTimeout(() => {
-        dismissSplashScreen();
-      }, SPLASH_DURATION_MS + 80);
+      if (splashRafId) cancelAnimationFrame(splashRafId);
+      if (splashTimeoutId) clearTimeout(splashTimeoutId);
+      splashRafId = requestAnimationFrame(renderFrame);
+      splashTimeoutId = setTimeout(() => dismissSplashScreen(), SPLASH_DURATION_MS + 120);
     } catch (_) {
       dismissSplashScreen();
     }
   }
 
+  function dismissSplashScreen() {
+    try {
+      if (splashRafId) {
+        cancelAnimationFrame(splashRafId);
+        splashRafId = null;
+      }
+      if (splashTimeoutId) {
+        clearTimeout(splashTimeoutId);
+        splashTimeoutId = null;
+      }
+      safeSetItem('vp_splash_seen_session', '1');
+      document.getElementById('splashScreen')?.classList.remove('open');
+    } catch (_) {}
+  }
+
   /* ==========================================================================
-     13. EVENT BINDINGS & INITIALIZATION
+     13. EVENT WIRING & INITIALIZATION
      ========================================================================== */
-  function bindEvents() {
-    document.getElementById('splashSkipBtn')?.addEventListener('click', () => {
-      dismissSplashScreen();
+  function bindAllEvents() {
+    document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
+      applyFullscreenState(!appState.fullscreenOn);
+      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
     });
 
     document.getElementById('brandHomeBtn')?.addEventListener('click', () => {
@@ -4060,14 +4050,7 @@
       switchView('lobbyView');
     });
 
-    document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
-      applyFullscreenState(!appState.fullscreenOn);
-      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
-    });
-
-    document.getElementById('burgerBtn')?.addEventListener('click', () => {
-      setDrawerOpen(!isDrawerOpen());
-    });
+    document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawerOpen(true));
     document.getElementById('closeDrawerBtn')?.addEventListener('click', () => setDrawerOpen(false));
     document.getElementById('drawerBackdrop')?.addEventListener('click', () => setDrawerOpen(false));
 
@@ -4079,11 +4062,11 @@
     document.getElementById('menuScoreBtn')?.addEventListener('click', () => switchView('scorecardView'));
     document.getElementById('menuReplaySplashBtn')?.addEventListener('click', () => {
       setDrawerOpen(false);
-      startRandomized3DGlobeSplash();
+      launchSplashScreen(true);
     });
     document.getElementById('menuFullscreenBtn')?.addEventListener('click', () => {
       applyFullscreenState(!appState.fullscreenOn);
-      showToast2s(appState.fullscreenOn ? 'Fullscreen enabled' : 'Fullscreen exited');
+      syncLobbyUi();
     });
     document.getElementById('menuSoundBtn')?.addEventListener('click', () => {
       appState.soundOn = !appState.soundOn;
@@ -4098,24 +4081,24 @@
       showToast2s(appState.hapticsOn ? 'Haptics On' : 'Haptics Off');
     });
     document.getElementById('menuVectorBtn')?.addEventListener('click', () => {
-      appState.vectorAssetsOn = !isVectorAssetsEnabled();
+      appState.vectorAssetsOn = !appState.vectorAssetsOn;
       resolvedImgCache.clear();
       saveAppState();
       syncLobbyUi();
       if (activeViewId === 'atlasView') renderAtlas();
       if (activeViewId === 'gameView' && roundState.active) setupRound(roundState.roundIndex);
-      showToast2s(appState.vectorAssetsOn ? 'Vector Assets On' : 'Vector Assets Off');
+      showToast2s(appState.vectorAssetsOn ? 'Vector SVG Assets On' : 'Vector SVG Assets Off');
     });
     document.getElementById('menuOfflinePackBtn')?.addEventListener('click', () => {
-      const curIdx = OFFLINE_SVG_PACK_MODES.indexOf(getOfflineSvgPackMode());
-      const nextMode = OFFLINE_SVG_PACK_MODES[(curIdx + 1) % OFFLINE_SVG_PACK_MODES.length];
-      appState.offlineSvgPackMode = nextMode;
+      const cur = getOfflineSvgPackMode();
+      const next = OFFLINE_SVG_PACK_MODES[(OFFLINE_SVG_PACK_MODES.indexOf(cur) + 1) % OFFLINE_SVG_PACK_MODES.length];
+      appState.offlineSvgPackMode = next;
       resolvedImgCache.clear();
       saveAppState();
       syncLobbyUi();
       if (activeViewId === 'atlasView') renderAtlas();
       if (activeViewId === 'gameView' && roundState.active) setupRound(roundState.roundIndex);
-      showToast2s(`Offline SVG Pack: ${OFFLINE_SVG_PACK_LABELS[nextMode]}`);
+      showToast2s(`Offline SVG Pack: ${OFFLINE_SVG_PACK_LABELS[next]}`);
     });
     document.getElementById('menuResetWeakBtn')?.addEventListener('click', () => {
       appState.weakIds = [];
@@ -4127,36 +4110,16 @@
     document.getElementById('categorySelect')?.addEventListener('change', (e) => {
       appState.category = e.target.value;
       saveAppState();
-      if (roundState.active) {
-        roundState.category = appState.category;
-        setupRound(roundState.roundIndex);
-      }
-    });
-
-    document.getElementById('timerSelect')?.addEventListener('change', (e) => {
-      const sec = Number(e.target.value);
-      appState.timerSeconds = TIMER_OPTIONS.includes(sec) ? sec : 0;
-      saveAppState();
       syncLobbyUi();
-      if (roundState.active) {
-        roundState.timerSeconds = getEffectiveRoundTimerSec(roundState.difficulty, appState.timerSeconds);
-        startRoundCountdown();
-      }
-      showToast2s(appState.timerSeconds > 0 ? `Round timer: ${appState.timerSeconds}s` : 'Round timer: No limit');
     });
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const diff = btn.getAttribute('data-diff');
-        if (DIFF_CONFIG[diff]) {
-          appState.difficulty = diff;
+        const d = btn.getAttribute('data-diff');
+        if (DIFF_CONFIG[d]) {
+          appState.difficulty = d;
           saveAppState();
           syncLobbyUi();
-          if (roundState.active) {
-            roundState.difficulty = diff;
-            roundState.timerSeconds = getEffectiveRoundTimerSec(diff, appState.timerSeconds);
-            setupRound(roundState.roundIndex);
-          }
         }
       });
     });
@@ -4164,31 +4127,25 @@
     document.querySelectorAll('.len-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const lenMode = btn.getAttribute('data-length');
-        if (!SESSION_LENGTH_MODES.includes(lenMode)) return;
-        appState.sessionLength = lenMode;
-        if (lenMode === 'TEN_GUESS' && appState.mode === 'UNLIMITED') {
-          appState.mode = QUESTION_TYPES.includes(appState.questionType) ? appState.questionType : 'PIE2FLAG';
-        } else if (lenMode === 'UNLIMITED') {
-          appState.mode = 'UNLIMITED';
+        if (SESSION_LENGTH_MODES.includes(lenMode)) {
+          appState.sessionLength = lenMode;
+          if (lenMode === 'TEN_GUESS' && appState.mode === 'UNLIMITED') {
+            appState.mode = appState.questionType || 'PIE2FLAG';
+          }
+          saveAppState();
+          syncLobbyUi();
         }
+      });
+    });
+
+    document.getElementById('timerSelect')?.addEventListener('change', (e) => {
+      const parsed = Number(e.target.value);
+      if (TIMER_OPTIONS.includes(parsed)) {
+        appState.timerSeconds = parsed;
         saveAppState();
         syncLobbyUi();
-        if (roundState.active) {
-          roundState.sessionLength = lenMode;
-          if (lenMode === 'TEN_GUESS' && roundState.mode === 'UNLIMITED') {
-            roundState.mode = appState.mode;
-          }
-          const backBtn = document.getElementById('backLobbyBtn');
-          if (backBtn) {
-            backBtn.textContent = isUnlimitedSession() ? '🏁 Finish' : '← Lobby';
-          }
-          const hudStats = document.getElementById('hudStats');
-          if (hudStats) {
-            hudStats.textContent = `${formatRoundCounter(roundState.roundIndex)} • ${roundState.score} pts • 🔥 ${roundState.streak}`;
-          }
-        }
-        showToast2s(lenMode === 'UNLIMITED' ? 'Session: Unlimited rounds' : 'Session: 10 Guesses');
-      });
+        showToast2s(parsed > 0 ? `Round timer set to ${parsed}s` : 'Round timer set to No Limit');
+      }
     });
 
     document.querySelectorAll('.mode-card').forEach((card) => {
@@ -4215,26 +4172,22 @@
     document.getElementById('openScorecardBtn')?.addEventListener('click', () => switchView('scorecardView'));
 
     document.getElementById('backLobbyBtn')?.addEventListener('click', () => {
+      clearAdvanceTimer();
       if (isUnlimitedSession() && roundState.active && roundState.records.length > 0) {
         finishSessionToScorecard();
-        return;
+      } else {
+        roundState.active = false;
+        switchView('lobbyView');
       }
-      roundState.active = false;
-      clearAdvanceTimer();
-      switchView('lobbyView');
     });
     document.getElementById('hintBtn')?.addEventListener('click', handleHintClick);
-
-    document.getElementById('atlasBackBtn')?.addEventListener('click', () => handleAndroidOrBrowserBack());
+    document.getElementById('atlasBackBtn')?.addEventListener('click', () => switchView('lobbyView'));
+    document.getElementById('scoreBackBtn')?.addEventListener('click', () => switchView('lobbyView'));
     document.getElementById('atlasSearchInput')?.addEventListener('input', () => renderAtlas());
-    document.getElementById('scoreBackBtn')?.addEventListener('click', () => {
-      roundState.active = false;
-      switchView('lobbyView');
-    });
 
     document.getElementById('modalCloseBtn')?.addEventListener('click', closeDetailModal);
     document.getElementById('detailModal')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'detailModal') closeDetailModal();
+      if (e.target.id === 'detailModal') closeDetailModal();
     });
     document.getElementById('modalPrevBtn')?.addEventListener('click', () => {
       openDetailModal(modalFlagList, modalFlagIndex - 1);
@@ -4243,37 +4196,31 @@
       openDetailModal(modalFlagList, modalFlagIndex + 1);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (isModalOpen()) {
-          closeDetailModal();
-          return;
-        }
-        if (isDrawerOpen()) {
-          setDrawerOpen(false);
-          return;
-        }
-        if (isSplashOpen()) {
-          dismissSplashScreen();
-        }
-      }
-    });
+    document.getElementById('splashSkipBtn')?.addEventListener('click', dismissSplashScreen);
   }
 
   function initApp() {
-    syncViewportMetrics();
-    window.addEventListener('resize', syncViewportMetrics);
-    window.addEventListener('orientationchange', () => {
+    try {
       syncViewportMetrics();
-      setTimeout(syncViewportMetrics, 120);
-    });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncViewportMetrics);
+      window.addEventListener('resize', syncViewportMetrics, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        syncViewportMetrics();
+        setTimeout(syncViewportMetrics, 180);
+      }, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportMetrics, { passive: true });
+      }
+      loadAppState();
+      bindAllEvents();
+      syncLobbyUi();
+      if (appState.fullscreenOn) {
+        document.body.classList.add('webview-fullscreen-fallback');
+      }
+      launchSplashScreen(false);
+    } catch (err) {
+      console.error('initApp error:', err);
+      syncLobbyUi();
     }
-    loadAppState();
-    syncLobbyUi();
-    bindEvents();
-    startRandomized3DGlobeSplash();
   }
 
   if (document.readyState === 'loading') {
@@ -4285,4 +4232,3 @@
 </script>
 </body>
 </html>
-Analysing
