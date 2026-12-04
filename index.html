@@ -1,8 +1,3 @@
-
-
-
-HTML icon
-VexilloPie v1.37.00_4
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2306,6 +2301,43 @@ VexilloPie v1.37.00_4
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch (_) {
       return '';
+    }
+  }
+
+  function buildProceduralFlagSvgMarkup(flag) {
+    try {
+      const cols = Array.isArray(flag && flag.colors) && flag.colors.length
+        ? flag.colors.map(([hex]) => String(hex || '#1E3A8A').toUpperCase())
+        : ['#1E3A8A', '#FFFFFF', '#DC2626'];
+      const c0 = cols[0] || '#1E3A8A';
+      const c1 = cols[1] || '#FFFFFF';
+      const c2 = cols[2] || c0;
+      const c3 = cols[3] || '#FACC15';
+      const count = cols.length;
+      const regionStr = String((flag && flag.region) || '').toLowerCase();
+
+      /* Nordic cross layout */
+      if (count >= 2 && regionStr.indexOf('nordic') !== -1) {
+        return '<rect width="300" height="200" fill="' + c0 + '"/>' +
+          '<rect x="86" y="0" width="36" height="200" fill="' + c1 + '"/>' +
+          '<rect x="0" y="82" width="300" height="36" fill="' + c1 + '"/>';
+      }
+
+      /* Horizontal bands matching slice count */
+      const bandCount = Math.max(1, Math.min(5, count));
+      const bandH = (200 / bandCount).toFixed(2);
+      const bands = [];
+      for (let i = 0; i < bandCount; i++) {
+        const y = (i * (200 / bandCount)).toFixed(2);
+        const fill = cols[i] || c3;
+        bands.push('<rect x="0" y="' + y + '" width="300" height="' + bandH + '" fill="' + fill + '"/>');
+      }
+      if (c2 && bandCount < 3) {
+        bands.push('<polygon points="0,0 90,100 0,200" fill="' + c2 + '"/>');
+      }
+      return bands.join('');
+    } catch (_) {
+      return '<rect width="300" height="200" fill="#1E3A8A"/>';
     }
   }
 
