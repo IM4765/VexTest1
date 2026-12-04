@@ -2234,41 +2234,48 @@
     return slices.map((s) => `${s.hex}:${s.pct.toFixed(1)}:${s.endDeg.toFixed(1)}`).join('|');
   }
 
-  function auditFlagSvgColors(flag, svgMarkup) {
-    try {
-      const allowedHexes = new Set(
-        (Array.isArray(flag && flag.colors) ? flag.colors : [])
-          .map(([h]) => String(h || '').trim().toUpperCase())
-          .filter((h) => /^#[0-9A-F]{6}$/.test(h))
-      );
-      const renderedHexes = Array.from(
-        new Set(
-          (String(svgMarkup || '').match(/#[0-9A-Fa-f]{6}/g) || []).map((h) => h.toUpperCase())
-        )
-      );
-      const unexpectedHexes = renderedHexes.filter((h) => !allowedHexes.has(h));
-      const missingHexes = Array.from(allowedHexes).filter((h) => !renderedHexes.includes(h));
-      return {
-        valid: unexpectedHexes.length === 0 && missingHexes.length === 0,
-        unexpectedHexes,
-        missingHexes
-      };
-    } catch (_) {
-      return { valid: false, unexpectedHexes: [], missingHexes: [] };
+  function isValidHex(hex) {
+    return /^#[0-9A-F]{6}$/.test(String(hex || '').trim().toUpperCase());
+  }
+
+  function normalizeAllowedHexSet(flag) {
+    const rawColors = Array.isArray(flag && flag.colors) ? flag.colors : [];
+    const allowed = new Set();
+    for (let i = 0; i < rawColors.length; i++) {
+      const hex = String(rawColors[i][0] || '').trim().toUpperCase();
+      if (isValidHex(hex)) {
+        allowed.add(hex);
+      }
     }
+    return allowed;
+  }
+
+  function auditSvgHexPalette(flag, svgMarkup) {
+    const allowedHexes = normalizeAllowedHexSet(flag);
+    const renderedHexes = Array.from(
+      new Set(
+        (String(svgMarkup || '').match(/#[0-9A-Fa-f]{6}/g) || []).map((h) => h.toUpperCase())
+      )
+    );
+    const unexpectedHexes = renderedHexes.filter((h) => !allowedHexes.has(h));
+    const missingHexes = Array.from(allowedHexes).filter((h) => !renderedHexes.includes(h));
+    return {
+      ok: unexpectedHexes.length === 0,
+      unexpectedHexes,
+      missingHexes
+    };
   }
 
   function buildFlagVectorSvgDataUri(flag) {
     try {
-      const c = (Array.isArray(flag && flag.colors) ? flag.colors : [])
-        .map(([h]) => String(h || '').trim().toUpperCase())
-        .filter((h) => /^#[0-9A-F]{6}$/.test(h));
-      const c0 = c[0] || '#38BDF8';
-      const c1 = c[1] || c0;
-      const c2 = c[2] || c1;
-      const c3 = c[3] || c2;
-      const c4 = c[4] || c3;
-      const hash = flag.id.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+      const allowedList = Array.from(normalizeAllowedHexSet(flag));
+      const c0 = allowedList[0] || '#38BDF8';
+      const c1 = allowedList[1] || c0;
+      const c2 = allowedList[2] || c1;
+      const c3 = allowedList[3] || c2;
+      const c4 = allowedList[4] || c3;
+      const safeId = String((flag && flag.id) || 'FLAG');
+      const hash = safeId.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
       const patternType = hash % 6;
 
       let body = `<rect width="300" height="200" fill="${c0}"/>`;
@@ -2323,15 +2330,9 @@
         `;
       }
 
-      const audit = auditFlagSvgColors(flag, body);
-      if (audit.missingHexes.length > 0) {
-        const swatchW = 10;
-        const swatchH = 6;
-        const swatches = audit.missingHexes.map((hex, idx) => {
-          const x = 6 + idx * (swatchW + 2);
-          return `<rect x="${x}" y="188" width="${swatchW}" height="${swatchH}" fill="${hex}"/>`;
-        }).join('');
-        body = `${body}<g data-color-sync="true">${swatches}</g>`;
+      const audit = auditSvgHexPalette(flag, body);
+      if (!audit.ok) {
+        body = `<rect width="300" height="200" fill="${c0}"/>`;
       }
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">${body}</svg>`;
@@ -3857,4 +3858,4 @@
 </script>
 </body>
 </html>
-Processed and analysed in code
+Analysing
