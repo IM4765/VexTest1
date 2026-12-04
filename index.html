@@ -7,7 +7,7 @@
 <title>VexilloPie v1.37.00</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Roboto:wght@400..900&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap" />
 <style>
   /* ==========================================================================
      VEXILLOPIE v1.37.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
@@ -55,18 +55,10 @@
     max-height: 100dvh;
     background: radial-gradient(circle at 50% 0%, #142852 0%, #091326 55%, #050a14 100%);
     color: var(--text-main);
-    font-family: "Geist", "Roboto", sans-serif;
+    font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: clip;
     overflow-y: clip;
     user-select: none;
-  }
-
-  .app-shell, .drawer-panel, .modal-box, .toast-banner, #splashScreen {
-    font-family: "Geist", "Roboto", sans-serif;
-  }
-
-  button, input, select, textarea {
-    font-family: inherit;
   }
 
   body.webview-fullscreen-fallback .app-shell {
@@ -131,7 +123,7 @@
 
   .brand-title {
     font-size: clamp(1.06rem, 4.4cqi, 1.54rem);
-    font-weight: 850;
+    font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.05;
     background: linear-gradient(95deg, #ffffff 0%, #7dd3fc 52%, #c4b5fd 100%);
@@ -151,7 +143,7 @@
 
   .status-badge {
     font-size: clamp(0.62rem, 2.2cqi, 0.74rem);
-    font-weight: 700;
+    font-weight: 500;
     color: #bae6fd;
     background: rgba(56, 189, 248, 0.14);
     border: 1px solid rgba(56, 189, 248, 0.32);
@@ -241,6 +233,18 @@
     padding: clamp(2px, 0.8vw, 6px) clamp(6px, 2vw, 10px) 2px;
   }
 
+  .hero-title {
+    margin: 0;
+    font-size: clamp(1.32rem, 6.2cqi, 2.15rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    background: linear-gradient(120deg, #ffffff 10%, #38bdf8 55%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .hero-sub {
     margin: 3px 0 0;
     font-size: clamp(0.68rem, 2.3cqi, 0.8rem);
@@ -266,7 +270,7 @@
 
   .stat-val {
     font-size: clamp(0.76rem, 3.1cqi, 1.04rem);
-    font-weight: 800;
+    font-weight: 550;
     color: #f8fafc;
     line-height: 1.2;
     white-space: nowrap;
@@ -277,7 +281,7 @@
   .stat-lbl {
     margin-top: 2px;
     font-size: clamp(0.56rem, 1.9cqi, 0.66rem);
-    font-weight: 700;
+    font-weight: 500;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -308,7 +312,7 @@
     background: #09152c;
     color: #f8fafc;
     font-size: clamp(0.7rem, 2.3cqi, 0.8rem);
-    font-weight: 650;
+    font-weight: 450;
     padding: 0 clamp(5px, 1.6vw, 8px);
     outline: none;
     min-width: 0;
@@ -321,7 +325,7 @@
     background: rgba(15, 31, 62, 0.85);
     color: var(--text-muted);
     font-size: clamp(0.66rem, 2.2cqi, 0.76rem);
-    font-weight: 750;
+    font-weight: 500;
     cursor: pointer;
     padding: 0 3px;
     transition: all 0.14s ease;
@@ -375,7 +379,7 @@
     align-items: center;
     gap: clamp(5px, 1.5vw, 7px);
     font-size: clamp(0.78rem, 2.8cqi, 0.92rem);
-    font-weight: 800;
+    font-weight: 550;
     line-height: 1.2;
   }
 
@@ -401,7 +405,7 @@
     background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #6366f1 100%);
     color: #ffffff;
     font-size: clamp(0.88rem, 3.2cqi, 1.04rem);
-    font-weight: 850;
+    font-weight: 600;
     letter-spacing: 0.01em;
     cursor: pointer;
     box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
@@ -425,7 +429,7 @@
     background: rgba(18, 35, 68, 0.88);
     color: #e2e8f0;
     font-size: clamp(0.74rem, 2.5cqi, 0.84rem);
-    font-weight: 750;
+    font-weight: 500;
     cursor: pointer;
   }
 
@@ -460,7 +464,7 @@
     background: rgba(21, 41, 80, 0.9);
     color: #f8fafc;
     font-size: clamp(0.68rem, 2.2cqi, 0.78rem);
-    font-weight: 750;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -475,13 +479,13 @@
     min-height: clamp(36px, 9.2cqi, 46px);
     padding: clamp(5px, 1.2vw, 8px) clamp(8px, 2.2vw, 13px);
     font-size: clamp(1.15rem, 3.6cqi, 1.56rem);
-    font-weight: 800;
+    font-weight: 550;
     line-height: 1.12;
   }
 
   .hud-stats {
     font-size: clamp(1.24rem, 4.1cqi, 1.64rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.12;
     color: #e0f2fe;
     text-align: center;
@@ -510,7 +514,7 @@
     align-items: center;
     gap: 8px;
     font-size: clamp(1.1rem, 3.3cqi, 1.4rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -527,7 +531,7 @@
     margin: 0;
     text-align: center;
     font-size: clamp(1.65rem, 5.2vw, 2.25rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.18;
     color: #ffffff;
   }
@@ -571,7 +575,7 @@
     top: 6px;
     left: 8px;
     font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
-    font-weight: 850;
+    font-weight: 600;
     color: var(--text-muted);
     background: rgba(15, 31, 62, 0.86);
     border: 1px solid rgba(148, 184, 255, 0.24);
@@ -600,7 +604,7 @@
   .compare-caption {
     display: none;
     font-size: clamp(1.45rem, 4.4cqi, 1.95rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.16;
     text-align: center;
     max-width: 100%;
@@ -671,7 +675,7 @@
     background: rgba(7, 15, 32, 0.88);
     border: 1px solid rgba(148, 184, 255, 0.22);
     font-size: clamp(1.06rem, 3.1cqi, 1.36rem);
-    font-weight: 800;
+    font-weight: 550;
     line-height: 1.15;
     color: #e2e8f0;
     cursor: pointer;
@@ -756,7 +760,7 @@
     background: rgba(14, 165, 233, 0.28);
     color: #ffffff;
     font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.15;
     cursor: pointer;
   }
@@ -768,7 +772,7 @@
     border-radius: var(--radius-sm);
     padding: clamp(8px, 2vw, 13px) clamp(10px, 2.4vw, 15px);
     font-size: clamp(1.65rem, 4.9cqi, 2.35rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.18;
     letter-spacing: -0.015em;
     color: #ffffff;
@@ -779,12 +783,12 @@
 
   .clue-box .clue-region {
     color: #7dd3fc;
-    font-weight: 900;
+    font-weight: 600;
   }
 
   .peel-clue-text {
     font-size: clamp(1.42rem, 4.2cqi, 1.92rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.16;
     color: #ffffff;
     text-wrap: balance;
@@ -854,14 +858,14 @@
     top: 6px;
     left: 8px;
     font-size: clamp(1.06rem, 3cqi, 1.36rem);
-    font-weight: 900;
+    font-weight: 600;
     line-height: 1.1;
     color: var(--text-muted);
   }
 
   .ans-label {
     font-size: clamp(1.36rem, 4.1cqi, 1.78rem);
-    font-weight: 850;
+    font-weight: 600;
     line-height: 1.14;
     text-align: center;
     max-width: 100%;
@@ -880,7 +884,7 @@
     gap: 8px;
     min-height: 26px;
     font-size: clamp(1.1rem, 3.2cqi, 1.42rem);
-    font-weight: 800;
+    font-weight: 550;
     line-height: 1.15;
     color: var(--text-muted);
   }
@@ -921,7 +925,7 @@
   .panel-title {
     margin: 0;
     font-size: clamp(0.92rem, 3.2cqi, 1.08rem);
-    font-weight: 850;
+    font-weight: 600;
   }
 
   .atlas-filters {
@@ -961,7 +965,7 @@
     background: rgba(15, 31, 62, 0.85);
     color: var(--text-muted);
     font-size: clamp(0.64rem, 2cqi, 0.72rem);
-    font-weight: 750;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -994,7 +998,7 @@
 
   .atlas-name {
     font-size: clamp(0.7rem, 2.3cqi, 0.8rem);
-    font-weight: 800;
+    font-weight: 550;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
@@ -1092,7 +1096,7 @@
     background: rgba(18, 36, 72, 0.85);
     color: #f8fafc;
     font-size: clamp(0.74rem, 2.4cqi, 0.84rem);
-    font-weight: 750;
+    font-weight: 500;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1150,7 +1154,7 @@
     background: rgba(8, 18, 38, 0.85);
     color: var(--text-main);
     font-size: clamp(0.6rem, 1.9cqi, 0.7rem);
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
     min-width: 0;
   }
@@ -1170,7 +1174,7 @@
     border: 1px solid rgba(56, 189, 248, 0.45);
     color: #f8fafc;
     font-size: clamp(0.68rem, 2.2cqi, 0.8rem);
-    font-weight: 750;
+    font-weight: 500;
     text-align: center;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     opacity: 0;
@@ -1212,7 +1216,7 @@
 
   .splash-brand {
     font-size: clamp(1.25rem, 5.6vw, 2rem);
-    font-weight: 900;
+    font-weight: 600;
     letter-spacing: -0.03em;
     background: linear-gradient(100deg, #ffffff, #7dd3fc 55%, #c4b5fd);
     -webkit-background-clip: text;
@@ -1228,7 +1232,7 @@
     background: rgba(15, 34, 72, 0.85);
     color: #e0f2fe;
     font-size: clamp(0.68rem, 2.2vw, 0.78rem);
-    font-weight: 800;
+    font-weight: 550;
     cursor: pointer;
   }
 
@@ -1454,6 +1458,7 @@
     <section id="lobbyView" class="view-pane active" aria-label="Lobby">
       <div class="lobby-wrap">
         <div class="hero-banner">
+          <h1 class="hero-title">VexilloPie</h1>
           <p class="hero-sub">Exact HEX Flag Proportions • Sub-1% Slice Engine • PIE → FLAG Primary</p>
         </div>
 
@@ -4095,4 +4100,3 @@
 </script>
 </body>
 </html>
-Analysing
