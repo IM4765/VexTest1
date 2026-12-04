@@ -1,3 +1,8 @@
+
+
+
+HTML icon
+index
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -995,35 +1000,6 @@
     min-width: 0;
   }
 
-  .hex-chips {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .chip-btn {
-    flex: 0 0 auto;
-    height: clamp(26px, 7cqi, 30px);
-    padding: 0 10px;
-    border-radius: 999px;
-    border: 1px solid var(--card-border);
-    background: rgba(15, 31, 62, 0.85);
-    color: var(--text-muted);
-    font-size: clamp(0.64rem, 2cqi, 0.72rem);
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .chip-btn.active {
-    border-color: #38bdf8;
-    background: rgba(14, 165, 233, 0.25);
-    color: #ffffff;
-  }
-
   .atlas-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1630,7 +1606,6 @@
         <input type="search" id="atlasSearchInput" class="search-input" placeholder="Search country, group, or #color..." />
         <select id="atlasCatSelect" class="cat-select" style="width:auto;min-width:118px;"></select>
       </div>
-      <div class="hex-chips" id="hexChips"></div>
       <div class="atlas-grid" id="atlasGrid"></div>
     </section>
 
@@ -3664,34 +3639,8 @@
   /* ==========================================================================
      10. ATLAS BROWSER, HEX COLOR FILTER, PIE INSPECTOR & SCORECARD
      ========================================================================== */
-  let activeHexFilter = 'ALL';
   let modalFlagList = FLAGS.slice();
   let modalFlagIndex = 0;
-
-  function renderHexFilterChips() {
-    const container = document.getElementById('hexChips');
-    if (!container) return;
-    const quickHexes = [
-      ['ALL', 'All Colors'],
-      ['#FF0000', 'Red'],
-      ['#0057B7', 'Blue'],
-      ['#008751', 'Green'],
-      ['#FCD116', 'Gold'],
-      ['#FFFFFF', 'White'],
-      ['#000000', 'Black']
-    ];
-    container.innerHTML = quickHexes.map(([hex, label]) => {
-      const act = activeHexFilter === hex ? 'chip-btn active' : 'chip-btn';
-      return `<button type="button" class="${act}" data-hex="${hex}">${label}</button>`;
-    }).join('');
-    container.querySelectorAll('.chip-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeHexFilter = btn.getAttribute('data-hex') || 'ALL';
-        renderHexFilterChips();
-        renderAtlas();
-      });
-    });
-  }
 
   function renderAtlas() {
     try {
@@ -3707,10 +3656,6 @@
 
       const filtered = FLAGS.filter((f) => {
         if (selectedCat !== 'All Flags' && f.cat !== selectedCat) return false;
-        if (activeHexFilter !== 'ALL') {
-          const hasHex = f.colors.some(([h]) => h.toUpperCase() === activeHexFilter);
-          if (!hasHex) return false;
-        }
         if (query) {
           const hay = (f.name + ' ' + f.cat + ' ' + f.region + ' ' + f.colors.map((c) => c[0]).join(' ')).toLowerCase();
           if (!hay.includes(query)) return false;
@@ -4331,7 +4276,6 @@
       window.visualViewport.addEventListener('resize', syncViewportMetrics);
     }
     loadAppState();
-    renderHexFilterChips();
     syncLobbyUi();
     bindEvents();
     startRandomized3DGlobeSplash();
@@ -4346,3 +4290,4 @@
 </script>
 </body>
 </html>
+Analysing
